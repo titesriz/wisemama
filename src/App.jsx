@@ -1212,8 +1212,12 @@ export default function App() {
 
   const openLessonEditorFromLanding = () => {
     setShowDailyRituel(false);
-    setStandaloneView(STANDALONE_VIEW.LESSON_EDITOR);
-    setEnteredApp(false);
+    openParentGate(() => {
+      setLessonEditorReturnTo('landing');
+      setLessonEditorInitialId('');
+      setStandaloneView(STANDALONE_VIEW.LESSON_EDITOR);
+      setEnteredApp(false);
+    });
   };
 
   // Edit button on the lesson text page: gated behind the parent code,
