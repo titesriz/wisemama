@@ -8,6 +8,7 @@ import { buildLessonsSyncEnvelope, extractLessonsFromPayload, isSyncEnvelope } f
 import { useUiSounds } from '../hooks/useUiSounds.js';
 import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 import { normalizeLessonText, segmentLessonText } from '../lib/lessonTextSegmentation.js';
+import { sortVocabByTextAppearance } from '../lib/vocabularyOrder.js';
 import { speakHanzi } from '../lib/ttsFallback.js';
 import { getLessonsByOrder, normalizeLessonOrder } from '../utils/lessons/lessonOrder.js';
 import { getAllWords as getAllVocabWords, upsertWord as upsertVocabWord } from '../utils/database/vocabularyDB.js';
@@ -280,6 +281,13 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
   const vocabRefHanziSet = useMemo(
     () => new Set(vocabularyRefs.map((entry) => entry.hanzi)),
     [vocabularyRefs],
+  );
+  // Sorted by where each word first appears in the text being edited,
+  // instead of insertion order - stays correct automatically as sourceText
+  // changes, no manual reordering needed.
+  const sortedVocabulary = useMemo(
+    () => sortVocabByTextAppearance(selectedLesson?.vocabulary || [], sourceText),
+    [selectedLesson?.vocabulary, sourceText],
   );
   // Supplementary = allowed to introduce characters the lesson doesn't
   // teach yet; they get folded into characterRefs instead of being dropped.
@@ -981,7 +989,7 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
           <div className="lesson-preview-vocab">
             <h4>Vocabulaire ({selectedLesson?.vocabulary?.length || 0})</h4>
             <div className="lesson-preview-vocab-list">
-              {(selectedLesson?.vocabulary || []).map((word) => (
+              {sortedVocabulary.map((word) => (
                 <button
                   key={word.id}
                   type="button"

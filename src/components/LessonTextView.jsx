@@ -5,6 +5,7 @@ import '../styles/radical-discovery.css';
 import { formatPinyinDisplay, extractToneAccent } from '../lib/pinyinDisplay.js';
 import { segmentLessonText } from '../lib/lessonTextSegmentation.js';
 import { getTraditionalChar } from '../lib/traditionalForm.js';
+import { sortVocabByTextAppearance } from '../lib/vocabularyOrder.js';
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
 import { getAllSeenCharsBefore, getLessonsByOrder } from '../utils/lessons/lessonOrder.js';
 
@@ -196,8 +197,17 @@ export default function LessonTextView({
     english: card.english,
     supplementary: false,
   }));
-  const coreVocabWords = [...coreCharacterEntries, ...lessonVocabWords.filter((word) => !word.supplementary)];
-  const supplementaryVocabWords = lessonVocabWords.filter((word) => word.supplementary);
+  // Sorted by where each one first appears in the text instead of
+  // insertion/authoring order - matches the order the child actually
+  // reads them in, and stays correct automatically as the text is edited.
+  const coreVocabWords = sortVocabByTextAppearance(
+    [...coreCharacterEntries, ...lessonVocabWords.filter((word) => !word.supplementary)],
+    lesson?.sourceText,
+  );
+  const supplementaryVocabWords = sortVocabByTextAppearance(
+    lessonVocabWords.filter((word) => word.supplementary),
+    lesson?.sourceText,
+  );
 
   const playSentence = async (sentence, sentenceIndex) => {
     if (!sentence || playingSentenceIndex >= 0) return;
