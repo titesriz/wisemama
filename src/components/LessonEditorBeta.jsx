@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createWorker } from 'tesseract.js';
 import { pinyin as pinyinFromText } from 'pinyin-pro';
 import SuccessBurst from './SuccessBurst.jsx';
+import LessonTextView from './LessonTextView.jsx';
 import { useLessons } from '../context/LessonsContext.jsx';
 import { generateLessonFlashcards } from '../lib/flashcardGeneration.js';
 import { buildLessonsSyncEnvelope, extractLessonsFromPayload, isSyncEnvelope } from '../lib/lessonSyncFormat.js';
@@ -250,6 +251,7 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
   const [newWordPinyin, setNewWordPinyin] = useState('');
   const [newWordFrench, setNewWordFrench] = useState('');
   const [newWordEnglish, setNewWordEnglish] = useState('');
+  const [showChildPreview, setShowChildPreview] = useState(false);
 
   const selectedLesson = useMemo(
     () => lessons.find((lesson) => lesson.id === selectedLessonId) || null,
@@ -819,6 +821,37 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
     );
   };
 
+  // The child's reading screen, fed with the draft as it stands (saved or
+  // not), so what is checked here is what the child will get.
+  if (showChildPreview) {
+    const previewLesson = {
+      id: selectedLessonId || 'draft-preview',
+      title: title.trim() || 'Leçon sans titre',
+      order: normalizeLessonOrder(lessonOrder, undefined),
+      sourceText: normalizeLessonText(sourceText, structuredMode ? 'structured' : 'free'),
+      cards: cardsDraft.map((card) => ({
+        ...card,
+        french: card.french || card.translation?.fr || '',
+        english: card.english || card.translation?.en || '',
+      })),
+      vocabulary: selectedLesson?.vocabulary || [],
+    };
+    return (
+      <section className="lesson-child-preview">
+        <div className="lesson-child-preview-bar">
+          <span>
+            <strong>Aperçu enfant</strong> · {previewLesson.title}
+            {isPublishedSelection ? '' : ' · brouillon en cours, rien n’est enregistré ici'}
+          </span>
+          <button type="button" className="button ui-pressable" onClick={() => setShowChildPreview(false)}>
+            Retour à l’éditeur
+          </button>
+        </div>
+        <LessonTextView shellHeader lesson={previewLesson} lessons={lessons} />
+      </section>
+    );
+  }
+
   return (
     <section className={`lesson-beta-page lesson-pro-page lesson-pro-view-${viewMode}`}>
       <header className="lesson-beta-top lesson-pro-header">
@@ -833,6 +866,17 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
         </div>
         <div className="lesson-pro-header-actions">
           <button type="button" className="button ui-pressable" onClick={saveLesson} disabled={isPublishedSelection}>💾 Sauvegarder</button>
+          <button
+            type="button"
+            className="button secondary ui-pressable"
+            onClick={() => {
+              setShowChildPreview(true);
+              window.scrollTo(0, 0);
+            }}
+            disabled={!sourceText.trim()}
+          >
+            👁 Aperçu enfant
+          </button>
           <button type="button" className="button secondary ui-pressable" onClick={exportCurrentLesson}>📤 Export JSON</button>
           {onBack ? <button type="button" className="button secondary ui-pressable" onClick={onBack}>Fermer</button> : null}
         </div>
@@ -1002,7 +1046,7 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
 
         <section className="lesson-beta-card lesson-pro-col preview-col">
           <div className="parent-panel-head">
-            <h3>👁 Apercu (vue enfant)</h3>
+            <h3>👁 Apercu rapide</h3>
             <div className="lesson-beta-actions">
               <button
                 type="button"
@@ -1164,7 +1208,7 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
             )}
           </div>
 
-          <p className="preview-note">💡 Meme structure que la vue enfant "Lire la lecon".</p>
+          <p className="preview-note">💡 Pour voir l’écran exact de l’enfant : bouton « Aperçu enfant » en haut.</p>
         </section>
 
         <section className="lesson-beta-card lesson-pro-col editor-col">
