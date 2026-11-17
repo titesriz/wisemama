@@ -20,6 +20,15 @@ import {
 import { migrateLessonsV1ToV2 } from '../utils/database/migration.js';
 import { getPublishedPacks, getPublishedLessons, isPublishedLesson } from '../utils/database/publishedContent.js';
 import { runStorageSplit, PRE_SPLIT_BACKUP_KEY } from '../utils/database/storageSplit.js';
+import { getPersonalPacks, savePersonalPacks } from '../utils/database/personalPackDB.js';
+import {
+  addPack,
+  editPack,
+  removePack,
+  movePack as movePackInList,
+  moveLessonInPack as planLessonMove,
+  orderAtEndOfPack,
+} from '../utils/database/packWorkshop.js';
 import { addLink as addLessonLink, getAllLinks as getAllLessonLinks } from '../utils/database/lessonLinksDB.js';
 
 const lessonsStorageKey = 'wisemama-lessons-ui-v2';
@@ -417,6 +426,10 @@ function makeGlobalLessonId() {
   return `glesson-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+function makePackId() {
+  return `pack-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+}
+
 function makeCardId() {
   return `card-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 }
@@ -472,10 +485,15 @@ function getNextLessonOrder(lessons = []) {
 export function LessonsProvider({ children }) {
   const [allLessons, setAllLessons] = useState(() => []);
   const [enabledPackIds, setEnabledPackIds] = useState(() => loadEnabledPackIds());
-  const lessons = useMemo(
-    () => allLessons.filter((lesson) => !lesson.packId || enabledPackIds.includes(lesson.packId)),
-    [allLessons, enabledPackIds],
-  );
+  const [personalPacks, setPersonalPacks] = useState(() => getPersonalPacks());
+  // A lesson whose pack no longer exists stays reachable, like one outside
+  // any pack, instead of disappearing with it.
+  const lessons = useMemo(() => {
+    const knownPackIds = new Set([...packManifest, ...personalPacks].map((pack) => pack.id));
+    return allLessons.filter(
+      (lesson) => !lesson.packId || !knownPackIds.has(lesson.packId) || enabledPackIds.includes(lesson.packId),
+    );
+  }, [allLessons, enabledPackIds, personalPacks]);
   const [activeLessonId, setActiveLessonId] = useState(null);
 
   const reloadLessons = () => {
@@ -717,8 +735,12 @@ export function LessonsProvider({ children }) {
     return firstId;
   };
 
+  // Published packs first, then the family's own, each in its own order.
   const getPacks = () =>
-    packManifest.map((pack) => ({
+    [
+      ...packManifest.map((pack) => ({ ...pack, personal: false })),
+      ...personalPacks.map((pack) => ({ ...pack, personal: true })),
+    ].map((pack) => ({
       ...pack,
       enabled: enabledPackIds.includes(pack.id),
       lessonCount: allLessons.filter((lesson) => lesson.packId === pack.id).length,
@@ -732,7 +754,64 @@ export function LessonsProvider({ children }) {
     });
   };
 
-  const getPackLessons = (packId) => allLessons.filter((lesson) => lesson.packId === packId);
+  const getPackLessons = (packId) => allLessons.filter((lesson) => (lesson.packId || '') === (packId || ''));
+
+  // --- Pack workshop: the family's own packs and the place of personal
+  // lessons in them. Published packs and lessons are never changed here. ---
+
+  const storePersonalPacks = (nextPacks) => {
+    if (!savePersonalPacks(nextPacks)) return false;
+    setPersonalPacks(nextPacks);
+    return true;
+  };
+
+  const createPack = ({ name, description } = {}) => {
+    const added = addPack(personalPacks, { name, description }, makePackId);
+    if (!added || !storePersonalPacks(added.packs)) return null;
+    setPackEnabled(added.pack.id, true);
+    return added.pack;
+  };
+
+  const updatePack = (packId, patch) => storePersonalPacks(editPack(personalPacks, packId, patch));
+
+  const movePack = (packId, direction) => storePersonalPacks(movePackInList(personalPacks, packId, direction));
+
+  // Saves where personal lessons sit (pack and order), as [{ id, ...patch }].
+  const savePlacements = (changes) => {
+    changes.forEach(({ id, ...patch }) => {
+      if (isPublishedLesson(id)) return;
+      const saved = updateLessonV2(id, { ...patch, lastUpdated: stampNow() });
+      if (saved) generateLessonLinks(expandLessonFromV2(saved));
+    });
+    if (changes.length) reloadLessons();
+  };
+
+  // Deleting a pack keeps its lessons: they go back outside any pack.
+  const deletePack = (packId) => {
+    if (!personalPacks.some((pack) => pack.id === packId)) return false;
+    if (!storePersonalPacks(removePack(personalPacks, packId))) return false;
+    savePlacements(
+      loadPersonalLessons()
+        .filter((lesson) => lesson.packId === packId)
+        .map((lesson) => ({ id: lesson.id, packId: '' })),
+    );
+    setPackEnabled(packId, false);
+    return true;
+  };
+
+  const moveLessonInPack = (lessonId, direction) => {
+    if (isPublishedLesson(lessonId)) return;
+    savePlacements(planLessonMove(loadPersonalLessons(), lessonId, direction));
+  };
+
+  const moveLessonToPack = (lessonId, packId = '') => {
+    if (isPublishedLesson(lessonId)) return;
+    if (packId && !personalPacks.some((pack) => pack.id === packId)) return;
+    const personal = loadPersonalLessons();
+    const lesson = personal.find((item) => item.id === lessonId);
+    if (!lesson || (lesson.packId || '') === packId) return;
+    savePlacements([{ id: lessonId, packId, order: orderAtEndOfPack(personal, packId, lessonId) }]);
+  };
 
   // Bundles this browser's content into one downloadable file: the personal
   // lessons, the full character and vocabulary views (published content plus
@@ -748,6 +827,7 @@ export function LessonsProvider({ children }) {
     const payload = {
       exportedAt: new Date().toISOString(),
       lessons: loadPersonalLessons(),
+      packs: personalPacks,
       characters: getAllCharacters(),
       vocabulary: getAllVocabWords(),
       lessonLinks: getAllLessonLinks(),
@@ -783,9 +863,15 @@ export function LessonsProvider({ children }) {
       getPacks,
       setPackEnabled,
       getPackLessons,
+      createPack,
+      updatePack,
+      deletePack,
+      movePack,
+      moveLessonInPack,
+      moveLessonToPack,
       exportAllData,
     }),
-    [activeLessonId, lessons, allLessons, enabledPackIds],
+    [activeLessonId, lessons, allLessons, enabledPackIds, personalPacks],
   );
 
   return <LessonsContext.Provider value={value}>{children}</LessonsContext.Provider>;

@@ -1536,6 +1536,13 @@ export default function App() {
           setStandaloneView(STANDALONE_VIEW.LESSON_EDITOR);
           setEnteredApp(false);
         }}
+        onOpenLesson={(lessonId) => {
+          setShowParentSpace(false);
+          setLessonEditorReturnTo('parentSpace');
+          setLessonEditorInitialId(lessonId);
+          setStandaloneView(STANDALONE_VIEW.LESSON_EDITOR);
+          setEnteredApp(false);
+        }}
         onOpenVocabularyEditor={() => setShowVocabularyEditor(true)}
         packs={getPacks()}
         onSetPackEnabled={setPackEnabled}

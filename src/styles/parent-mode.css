@@ -239,6 +239,110 @@
   background: var(--wm-color-surface-soft);
 }
 
+.pack-workshop-group {
+  display: grid;
+  gap: 6px;
+}
+
+.pack-workshop-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pack-workshop-chevron {
+  color: var(--parent-text-soft);
+  line-height: 22px;
+}
+
+.pack-workshop .parent-list-item {
+  flex-wrap: wrap;
+}
+
+.pack-workshop .parent-list-item strong .vocab-editor-type-tag {
+  margin-left: 6px;
+}
+
+.pack-workshop-lessons {
+  display: grid;
+  gap: 6px;
+  margin-left: 22px;
+  padding-left: 12px;
+  border-left: 2px solid var(--parent-border);
+}
+
+.pack-workshop-lesson {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--wm-radius-sm);
+  background: var(--wm-color-surface);
+  border: 1px solid var(--parent-border);
+}
+
+.pack-workshop-lesson-title {
+  flex: 1 1 200px;
+  min-width: 0;
+  color: var(--parent-text-strong);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.pack-workshop-lesson-title small {
+  color: var(--parent-text-soft);
+  font-weight: 400;
+}
+
+.pack-workshop-move,
+.pack-workshop-form input {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--wm-radius-sm);
+  border: 1px solid var(--parent-border);
+  background: var(--wm-color-surface);
+  color: var(--parent-text-strong);
+  font: inherit;
+  font-size: 14px;
+}
+
+.pack-workshop-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  flex: 1 1 100%;
+  margin-bottom: 12px;
+}
+
+.parent-list-item .pack-workshop-form {
+  margin-bottom: 0;
+}
+
+.pack-workshop-form label {
+  display: grid;
+  gap: 4px;
+  flex: 1 1 200px;
+  color: var(--parent-text-soft);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pack-workshop button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .parent-grid {
   display: grid;
   gap: 10px;

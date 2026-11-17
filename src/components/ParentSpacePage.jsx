@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { HANZI_FONT_OPTIONS, getHanziFontPreference, applyHanziFontPreference } from '../lib/hanziFont.js';
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
+import { isDevMode } from '../config.js';
+import PackWorkshop from './PackWorkshop.jsx';
 import '../styles/choice-hub.css';
 import '../styles/parent-mode.css';
 
@@ -14,6 +16,7 @@ export default function ParentSpacePage({
   progressMap = {},
   onClose,
   onOpenLessonEditor,
+  onOpenLesson,
   onOpenVocabularyEditor,
   packs = [],
   onSetPackEnabled,
@@ -97,6 +100,11 @@ export default function ParentSpacePage({
         </button>
       </section>
 
+      {/* The pack workshop is Anna's tool for now; families get it at the end
+          of phase 1 and keep the simple on/off list until then. */}
+      {isDevMode ? (
+        <PackWorkshop onOpenLesson={onOpenLesson} onExportPack={onExportPack} />
+      ) : (
       <section className="parent-panel" aria-label="Packs de lecons">
         <div className="parent-panel-head">
           <h3>Packs de leçons</h3>
@@ -139,6 +147,7 @@ export default function ParentSpacePage({
           <p className="parent-empty">Aucun pack disponible.</p>
         )}
       </section>
+      )}
 
       <section className="parent-panel" aria-label="Progres par lecon">
         <div className="parent-panel-head">
