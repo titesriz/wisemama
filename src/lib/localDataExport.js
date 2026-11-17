@@ -4,7 +4,12 @@ const AUDIO_PARENT_STORE = 'cardAudioModels';
 const AUDIO_CHILD_STORE = 'childAudioAttempts';
 
 function isWiseMamaLocalKey(key) {
-  return String(key || '').startsWith('wisemama-') || key === 'character-database' || key === 'lessons-v2';
+  return (
+    String(key || '').startsWith('wisemama-') ||
+    key === 'character-database' ||
+    key === 'vocabulary-database' ||
+    key === 'lessons-v2'
+  );
 }
 
 function maybeJsonParse(value) {

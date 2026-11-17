@@ -27,12 +27,12 @@ export default function LessonSelectionPage({
     }))
     .filter((group) => group.lessons.length > 0);
 
-  // Lessons with no packId (hand-created via the editor, never assigned to a
-  // pack) aren't gated by the pack toggle - keep them reachable under their
-  // own group instead of silently dropping them from the picker.
+  // Lessons with no packId are the family's own (created or duplicated in
+  // the editor). They aren't gated by the pack toggle - keep them reachable
+  // under their own group instead of silently dropping them from the picker.
   const unpackedLessons = otherLessons.filter((lesson) => !lesson.packId);
   if (unpackedLessons.length) {
-    packGroups.push({ id: '__unpacked', name: 'Autres leçons', lessons: unpackedLessons });
+    packGroups.push({ id: '__unpacked', name: 'Mes leçons', lessons: unpackedLessons });
   }
 
   const togglePack = (packId) => {

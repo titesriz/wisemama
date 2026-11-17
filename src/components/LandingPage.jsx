@@ -34,7 +34,6 @@ export default function LandingPage({
   onStartProfile,
   onOpenAvatarEditor,
   onOpenParentSpace,
-  onRefreshLessons,
   onOpenLessonEditorUi,
   onOpenLessonsHubUi,
   onOpenVocabularyHubUi,
@@ -43,7 +42,6 @@ export default function LandingPage({
   onResumeLastLesson,
   lastActivity,
 }) {
-  const [refreshStatus, setRefreshStatus] = useState('');
   // 3-step dialogue: Maman greets, the child replies, Maman asks what to
   // do - each step can be tapped through immediately, but also advances on
   // its own after a short pause. The choice grid is visible from the start
@@ -68,12 +66,6 @@ export default function LandingPage({
     const timeout = window.setTimeout(advanceGreeting, 1400);
     return () => window.clearTimeout(timeout);
   }, [greetingPhase]);
-
-  useEffect(() => {
-    if (!refreshStatus) return undefined;
-    const timeout = window.setTimeout(() => setRefreshStatus(''), 2600);
-    return () => window.clearTimeout(timeout);
-  }, [refreshStatus]);
 
   // iOS Safari's 100dvh does not reliably match the actually-visible area
   // the moment the page paints (it can settle on the address bar's
@@ -257,17 +249,6 @@ export default function LandingPage({
       </div>
 
       <div className="landing-footer">
-        <button
-          type="button"
-          className="landing-refresh-link"
-          onClick={() => {
-            const ok = onRefreshLessons?.();
-            setRefreshStatus(ok ? 'Leçons mises à jour.' : 'Mise à jour indisponible.');
-          }}
-        >
-          Mettre à jour les leçons
-        </button>
-        {refreshStatus ? <span className="landing-refresh-status">{refreshStatus}</span> : null}
         {isDevMode && onOpenLessonEditorUi ? (
           <button
             type="button"

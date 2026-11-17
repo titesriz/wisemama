@@ -2,7 +2,41 @@
  * Character Database v2
  * Source de verite unique pour tous les caracteres
  * localStorage key: 'character-database'
+ *
+ * Published characters are read from the bundle (publishedContent.js);
+ * localStorage only holds the family's layer: their own characters, and the
+ * recordings / images / progress attached to published ones. Readers always
+ * get the merged view; treat the returned records as read-only.
  */
+
+import { getPublishedCharacters, enrichLocalCharacter } from './publishedContent.js';
+import { mergeCharacters, toLocalCharacter } from './contentLayers.js';
+
+const STORAGE_KEY = 'character-database';
+
+// The merged view is rebuilt only when the stored layer changes.
+let mergedCache = { raw: null, db: null };
+
+function parseLocalCharacters(raw) {
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+// Single write path: stores only what belongs to the family for this
+// character (everything when it is their own, see toLocalCharacter).
+function saveCharacter(hanzi, record) {
+  const local = parseLocalCharacters(localStorage.getItem(STORAGE_KEY) || '');
+  const layer = toLocalCharacter(record, getPublishedCharacters()[hanzi]);
+  if (layer) local[hanzi] = layer;
+  else delete local[hanzi];
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(local));
+  return getAllCharacters()[hanzi] || null;
+}
 
 // ============================================
 // SCHEMA
@@ -85,7 +119,10 @@
  * Recuperer toute la base
  */
 export function getAllCharacters() {
-  const db = JSON.parse(localStorage.getItem('character-database') || '{}');
+  const raw = localStorage.getItem(STORAGE_KEY) || '';
+  if (mergedCache.db && mergedCache.raw === raw) return mergedCache.db;
+  const db = mergeCharacters(getPublishedCharacters(), parseLocalCharacters(raw), enrichLocalCharacter);
+  mergedCache = { raw, db };
   return db;
 }
 
@@ -147,10 +184,7 @@ export function createCharacter(hanzi, data = {}) {
     lastUpdated: new Date().toISOString(),
   };
 
-  db[hanzi] = newChar;
-  localStorage.setItem('character-database', JSON.stringify(db));
-
-  return newChar;
+  return saveCharacter(hanzi, newChar);
 }
 
 /**
@@ -164,16 +198,16 @@ export function updateCharacter(hanzi, updates) {
     return null;
   }
 
-  db[hanzi] = {
+  const definedUpdates = Object.fromEntries(
+    Object.entries(updates || {}).filter(([, value]) => value !== undefined),
+  );
+
+  return saveCharacter(hanzi, {
     ...db[hanzi],
-    ...updates,
+    ...definedUpdates,
     hanzi,
     lastUpdated: new Date().toISOString(),
-  };
-
-  localStorage.setItem('character-database', JSON.stringify(db));
-
-  return db[hanzi];
+  });
 }
 
 /**
@@ -192,15 +226,17 @@ export function upsertCharacter(hanzi, data) {
 export function deleteCharacter(hanzi) {
   const char = getCharacter(hanzi);
   if (!char) return false;
+  if (getPublishedCharacters()[hanzi]) return false;
 
-  if (char.appearsInLessons.length > 0) {
-    console.error(`Cannot delete ${hanzi}: still appears in ${char.appearsInLessons.length} lesson(s)`);
+  const appearsInLessons = char.appearsInLessons || [];
+  if (appearsInLessons.length > 0) {
+    console.error(`Cannot delete ${hanzi}: still appears in ${appearsInLessons.length} lesson(s)`);
     return false;
   }
 
-  const db = getAllCharacters();
-  delete db[hanzi];
-  localStorage.setItem('character-database', JSON.stringify(db));
+  const local = parseLocalCharacters(localStorage.getItem(STORAGE_KEY) || '');
+  delete local[hanzi];
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(local));
 
   return true;
 }
@@ -222,13 +258,13 @@ export function addAudioRecording(hanzi, audioData) {
   const audioRecord = {
     id: `audio-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
     recordedDate: new Date().toISOString(),
-    isPrimary: char.audioRecordings.length === 0,
+    isPrimary: (char.audioRecordings || []).length === 0,
     duration: 0,
     quality: 'good',
     ...audioData,
   };
 
-  const updatedRecordings = [...char.audioRecordings, audioRecord];
+  const updatedRecordings = [...(char.audioRecordings || []), audioRecord];
 
   return updateCharacter(hanzi, { audioRecordings: updatedRecordings });
 }
@@ -240,7 +276,7 @@ export function setPrimaryAudio(hanzi, audioId) {
   const char = getCharacter(hanzi);
   if (!char) return null;
 
-  const updatedRecordings = char.audioRecordings.map((a) => ({
+  const updatedRecordings = (char.audioRecordings || []).map((a) => ({
     ...a,
     isPrimary: a.id === audioId,
   }));
@@ -253,7 +289,7 @@ export function setPrimaryAudio(hanzi, audioId) {
  */
 export function getPrimaryAudio(hanzi) {
   const char = getCharacter(hanzi);
-  if (!char || char.audioRecordings.length === 0) return null;
+  if (!char || !char.audioRecordings?.length) return null;
 
   const primary = char.audioRecordings.find((a) => a.isPrimary);
   return primary || char.audioRecordings[0];
@@ -266,12 +302,12 @@ export function deleteAudioRecording(hanzi, audioId) {
   const char = getCharacter(hanzi);
   if (!char) return null;
 
-  const updatedRecordings = char.audioRecordings.filter((a) => a.id !== audioId);
+  const updatedRecordings = (char.audioRecordings || []).filter((a) => a.id !== audioId);
 
   if (updatedRecordings.length > 0) {
     const hasPrimary = updatedRecordings.some((a) => a.isPrimary);
     if (!hasPrimary) {
-      updatedRecordings[0].isPrimary = true;
+      updatedRecordings[0] = { ...updatedRecordings[0], isPrimary: true };
     }
   }
 
@@ -296,7 +332,7 @@ export function addImage(hanzi, imageData) {
     ...imageData,
   };
 
-  const updatedImages = [...char.images, imageRecord];
+  const updatedImages = [...(char.images || []), imageRecord];
 
   return updateCharacter(hanzi, { images: updatedImages });
 }
@@ -308,7 +344,7 @@ export function deleteImage(hanzi, imageId) {
   const char = getCharacter(hanzi);
   if (!char) return null;
 
-  const updatedImages = char.images.filter((img) => img.id !== imageId);
+  const updatedImages = (char.images || []).filter((img) => img.id !== imageId);
 
   return updateCharacter(hanzi, { images: updatedImages });
 }
@@ -329,8 +365,9 @@ export function markCharacterInLesson(hanzi, lessonId) {
 
   const updates = {};
 
-  if (!char.appearsInLessons.includes(lessonId)) {
-    updates.appearsInLessons = [...char.appearsInLessons, lessonId];
+  const appearsInLessons = char.appearsInLessons || [];
+  if (!appearsInLessons.includes(lessonId)) {
+    updates.appearsInLessons = [...appearsInLessons, lessonId];
   }
 
   if (!char.firstSeenLesson) {
@@ -352,7 +389,7 @@ export function removeCharacterFromLesson(hanzi, lessonId) {
   const char = getCharacter(hanzi);
   if (!char) return null;
 
-  const updatedAppears = char.appearsInLessons.filter((id) => id !== lessonId);
+  const updatedAppears = (char.appearsInLessons || []).filter((id) => id !== lessonId);
 
   const updates = { appearsInLessons: updatedAppears };
 
@@ -374,17 +411,18 @@ export function saveModuleProgress(hanzi, moduleName, stars) {
   const char = getCharacter(hanzi);
   if (!char) return null;
 
+  const progress = char.progress || {};
   const updatedProgress = {
-    ...char.progress,
+    ...progress,
     modules: {
-      ...char.progress.modules,
+      ...progress.modules,
       [moduleName]: {
         completed: stars > 0,
         stars,
         lastDate: new Date().toISOString(),
       },
     },
-    totalPractices: char.progress.totalPractices + 1,
+    totalPractices: (progress.totalPractices || 0) + 1,
   };
 
   updatedProgress.status = calculateStatus(updatedProgress);
@@ -486,11 +524,11 @@ export function getCharacterStats() {
 
   return {
     total: chars.length,
-    new: chars.filter((c) => c.progress.status === 'new').length,
-    learning: chars.filter((c) => c.progress.status === 'learning').length,
-    learned: chars.filter((c) => c.progress.status === 'learned').length,
-    withAudio: chars.filter((c) => c.audioRecordings.length > 0).length,
-    withImage: chars.filter((c) => c.images.length > 0).length,
+    new: chars.filter((c) => (c.progress?.status || 'new') === 'new').length,
+    learning: chars.filter((c) => c.progress?.status === 'learning').length,
+    learned: chars.filter((c) => c.progress?.status === 'learned').length,
+    withAudio: chars.filter((c) => c.audioRecordings?.length > 0).length,
+    withImage: chars.filter((c) => c.images?.length > 0).length,
   };
 }
 
@@ -503,10 +541,10 @@ export function searchCharacters(query) {
 
   return Object.values(db).filter(
     (char) =>
-      char.hanzi.includes(query) ||
-      char.pinyin.toLowerCase().includes(lowerQuery) ||
-      char.french.toLowerCase().includes(lowerQuery) ||
-      char.english.toLowerCase().includes(lowerQuery),
+      String(char.hanzi || '').includes(query) ||
+      String(char.pinyin || '').toLowerCase().includes(lowerQuery) ||
+      String(char.french || '').toLowerCase().includes(lowerQuery) ||
+      String(char.english || '').toLowerCase().includes(lowerQuery),
   );
 }
 
@@ -532,7 +570,7 @@ export function exportCharacterDB() {
 export function importCharacterDB(jsonString) {
   try {
     const db = JSON.parse(jsonString);
-    localStorage.setItem('character-database', JSON.stringify(db));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
     return { success: true, count: Object.keys(db).length };
   } catch (error) {
     console.error('Import error:', error);
@@ -545,7 +583,7 @@ export function importCharacterDB(jsonString) {
  */
 export function resetCharacterDB() {
   if (confirm('ATTENTION: Supprimer toute la base de caracteres ?')) {
-    localStorage.removeItem('character-database');
+    localStorage.removeItem(STORAGE_KEY);
     return true;
   }
   return false;

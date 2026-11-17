@@ -641,6 +641,19 @@ body {
   gap: 10px;
 }
 
+.lesson-readonly-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--wm-radius-sm);
+  border: 1px solid var(--pill-border);
+  background: #fff8e6;
+  color: var(--text-main);
+  font-weight: 700;
+}
+
 .lesson-beta-actions {
   display: flex;
   align-items: center;

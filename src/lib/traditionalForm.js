@@ -1,3 +1,5 @@
+import { getAllCharacters } from '../utils/database/characterDB.js';
+
 const STORAGE_KEY = 'wisemama-script-mode';
 
 export function getScriptMode() {
@@ -21,10 +23,12 @@ export function getTraditionalChar(char) {
   return entry?.traditional && entry.traditional.trim() ? entry.traditional : '';
 }
 
+// Published characters are not stored in localStorage: go through the
+// character database, which merges them with the family's own.
 function getCharacterDb() {
   if (typeof localStorage === 'undefined') return {};
   try {
-    return JSON.parse(localStorage.getItem('character-database') || '{}');
+    return getAllCharacters();
   } catch {
     return {};
   }

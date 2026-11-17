@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "test": "node --test",
     "dev": "vite",
     "dev:share": "vite --mode share",
     "build:character-structure": "node scripts/build-character-structure.mjs",

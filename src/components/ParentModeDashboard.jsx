@@ -147,21 +147,20 @@ function LessonsModule({
     applyStatus('Lecon dupliquee.', 'success');
   };
 
+  // Published lessons keep the order they ship with: only the family's own
+  // lessons move, by trading places with the neighbouring personal lesson.
+  const personalLessons = orderedLessons.filter((lesson) => !lesson.published);
+
   const moveLesson = (lessonId, direction) => {
-    const currentIndex = orderedLessons.findIndex((lesson) => lesson.id === lessonId);
+    const currentIndex = personalLessons.findIndex((lesson) => lesson.id === lessonId);
     if (currentIndex < 0) return;
     const targetIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
-    if (targetIndex < 0 || targetIndex >= orderedLessons.length) return;
+    if (targetIndex < 0 || targetIndex >= personalLessons.length) return;
 
-    const next = [...orderedLessons];
-    const [item] = next.splice(currentIndex, 1);
-    next.splice(targetIndex, 0, item);
-    next.forEach((lesson, index) => {
-      const nextOrder = index + 1;
-      if (lesson.order !== nextOrder) {
-        onUpdateLesson?.(lesson.id, { order: nextOrder });
-      }
-    });
+    const current = personalLessons[currentIndex];
+    const target = personalLessons[targetIndex];
+    onUpdateLesson?.(current.id, { order: target.order });
+    onUpdateLesson?.(target.id, { order: current.order });
     applyStatus('Ordre des lecons mis a jour.', 'success');
   };
 
@@ -227,14 +226,19 @@ function LessonsModule({
 
       <div className="parent-lesson-list">
         {orderedLessons.length ? (
-          orderedLessons.map((lesson, index) => (
+          orderedLessons.map((lesson) => {
+            const personalIndex = personalLessons.indexOf(lesson);
+            return (
             <article
               key={lesson.id}
               className={`parent-list-item lesson-row ${removingId === lesson.id ? 'is-removing' : ''}`}
             >
               <div className="lesson-main">
                 <strong>{lesson.order}. {lesson.title}</strong>
-                <p>{lesson.cards?.length || 0} fiches · Modifie: {formatEdited(lesson.updatedAt)}</p>
+                <p>
+                  {lesson.cards?.length || 0} fiches ·{' '}
+                  {lesson.published ? 'Publiée (lecture seule)' : `Modifie: ${formatEdited(lesson.updatedAt)}`}
+                </p>
                 {lesson.description ? <small>{lesson.description}</small> : null}
               </div>
               <div className="parent-list-actions">
@@ -242,7 +246,7 @@ function LessonsModule({
                   variant="ghost"
                   className="wm-btn-compact ui-pressable"
                   onClick={() => moveLesson(lesson.id, 'up')}
-                  disabled={index === 0}
+                  disabled={personalIndex <= 0}
                 >
                   ↑
                 </TokenButton>
@@ -250,25 +254,26 @@ function LessonsModule({
                   variant="ghost"
                   className="wm-btn-compact ui-pressable"
                   onClick={() => moveLesson(lesson.id, 'down')}
-                  disabled={index === orderedLessons.length - 1}
+                  disabled={personalIndex < 0 || personalIndex === personalLessons.length - 1}
                 >
                   ↓
                 </TokenButton>
                 <TokenButton variant="secondary" className="wm-btn-compact ui-pressable" onClick={() => openFullEditor(lesson)}>
                   Editeur complet
                 </TokenButton>
-                <TokenButton variant="secondary" className="wm-btn-compact ui-pressable" onClick={() => openEdit(lesson)}>
+                <TokenButton variant="secondary" className="wm-btn-compact ui-pressable" onClick={() => openEdit(lesson)} disabled={lesson.published}>
                   Editer
                 </TokenButton>
                 <TokenButton variant="ghost" className="wm-btn-compact ui-pressable" onClick={() => duplicate(lesson.id)}>
                   Dupliquer
                 </TokenButton>
-                <TokenButton className="wm-btn-compact parent-danger-btn ui-pressable" onClick={() => requestDelete(lesson.id)}>
+                <TokenButton className="wm-btn-compact parent-danger-btn ui-pressable" onClick={() => requestDelete(lesson.id)} disabled={lesson.published}>
                   Supprimer
                 </TokenButton>
               </div>
             </article>
-          ))
+            );
+          })
         ) : (
           <p className="parent-empty">Aucune lecon disponible.</p>
         )}

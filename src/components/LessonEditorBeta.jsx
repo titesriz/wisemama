@@ -254,6 +254,9 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
     () => lessons.find((lesson) => lesson.id === selectedLessonId) || null,
     [lessons, selectedLessonId],
   );
+  // Published lessons ship with the app and are read-only here: the way to
+  // change one is to duplicate it into a personal lesson.
+  const isPublishedSelection = Boolean(selectedLesson?.published);
   const orderedLessons = useMemo(() => getLessonsByOrder(lessons), [lessons]);
 
   const uniqueChars = useMemo(() => extractUniqueChars(sourceText), [sourceText]);
@@ -329,6 +332,10 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
 
   const addVocabWord = (hanzi) => {
     if (!selectedLessonId || !hanzi || vocabRefHanziSet.has(hanzi)) return;
+    if (isPublishedSelection) {
+      applyStatus('Lecon publiee : duplique-la pour la modifier.', 'error');
+      return;
+    }
     const updated = updateLesson(selectedLessonId, {
       vocabularyRefs: [...vocabularyRefs, { hanzi, supplementary: addAsSupplementary }],
     });
@@ -339,6 +346,10 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
 
   const removeVocabWord = (hanzi) => {
     if (!selectedLessonId) return;
+    if (isPublishedSelection) {
+      applyStatus('Lecon publiee : duplique-la pour la modifier.', 'error');
+      return;
+    }
     const updated = updateLesson(selectedLessonId, { vocabularyRefs: vocabularyRefs.filter((ref) => ref.hanzi !== hanzi) });
     syncCardsDraftFrom(updated);
     applyStatus('Mot de vocabulaire retire.');
@@ -356,6 +367,10 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
   const createAndAddWord = () => {
     const hanzi = trimmedVocabQuery;
     if (!hanzi || !selectedLessonId) return;
+    if (isPublishedSelection) {
+      applyStatus('Lecon publiee : duplique-la pour la modifier.', 'error');
+      return;
+    }
     if (!newWordPinyin.trim() && !newWordFrench.trim() && !newWordEnglish.trim()) {
       applyStatus('Ajoute au moins le pinyin ou une traduction.', 'error');
       return;
@@ -443,7 +458,7 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const loadLesson = (lessonId) => {
+  const loadLesson = (lessonId, knownLesson = null) => {
     setSelectedLessonId(lessonId);
     onSelectLesson?.(lessonId);
 
@@ -458,7 +473,7 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
       return;
     }
 
-    const lesson = lessons.find((item) => item.id === lessonId);
+    const lesson = knownLesson || lessons.find((item) => item.id === lessonId);
     if (!lesson) return;
 
     setTitle(lesson.title || '');
@@ -470,14 +485,14 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
     setCurrentCardIndex(0);
   };
 
+  // Follow the lesson the caller asks for, once per request: a later change
+  // of the lesson list (save, duplicate) must not throw the selection away.
+  const appliedInitialIdRef = useRef(null);
   useEffect(() => {
-    if (!initialLessonId) {
-      loadLesson('');
-      return;
-    }
-    if (initialLessonId !== selectedLessonId) {
-      loadLesson(initialLessonId);
-    }
+    if (appliedInitialIdRef.current === initialLessonId) return;
+    if (initialLessonId && !lessons.some((item) => item.id === initialLessonId)) return;
+    appliedInitialIdRef.current = initialLessonId;
+    if (initialLessonId !== selectedLessonId) loadLesson(initialLessonId);
   }, [initialLessonId, lessons]);
 
   const runOcrFromFiles = async (files) => {
@@ -587,6 +602,10 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
   };
 
   const saveLesson = () => {
+    if (isPublishedSelection) {
+      applyStatus('Lecon publiee : duplique-la pour la modifier.', 'error');
+      return;
+    }
     if (!title.trim()) {
       applyStatus('Titre obligatoire.', 'error');
       return;
@@ -657,13 +676,17 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
       applyStatus('Duplication impossible.', 'error');
       return;
     }
-    loadLesson(copy.id);
+    loadLesson(copy.id, copy);
     applyStatus('Lecon dupliquee.');
   };
 
   const handleDeleteLesson = () => {
     if (!selectedLessonId) {
       applyStatus('Selectionne une lecon a supprimer.', 'error');
+      return;
+    }
+    if (isPublishedSelection) {
+      applyStatus('Lecon publiee : elle ne peut pas etre supprimee.', 'error');
       return;
     }
     if (!window.confirm('Supprimer cette lecon ?')) return;
@@ -779,11 +802,20 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
           <p>Texte source, apercu enfant, edition fiche par fiche.</p>
         </div>
         <div className="lesson-pro-header-actions">
-          <button type="button" className="button ui-pressable" onClick={saveLesson}>💾 Sauvegarder</button>
+          <button type="button" className="button ui-pressable" onClick={saveLesson} disabled={isPublishedSelection}>💾 Sauvegarder</button>
           <button type="button" className="button secondary ui-pressable" onClick={exportCurrentLesson}>📤 Export JSON</button>
           {onBack ? <button type="button" className="button secondary ui-pressable" onClick={onBack}>Fermer</button> : null}
         </div>
       </header>
+
+      {isPublishedSelection ? (
+        <div className="lesson-readonly-note">
+          <span>Leçon publiée, en lecture seule. Pour l’adapter, duplique-la : la copie va dans « Mes leçons ».</span>
+          <button type="button" className="button secondary ui-pressable" onClick={handleDuplicateLesson}>
+            Dupliquer pour modifier
+          </button>
+        </div>
+      ) : null}
 
       <div className="lesson-pro-columns">
         <section className="lesson-beta-card lesson-pro-col source-col">
@@ -905,7 +937,7 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
 
           <div className="lesson-beta-actions">
             <button type="button" className="button secondary ui-pressable" onClick={handleDuplicateLesson}>Dupliquer lecon</button>
-            <button type="button" className="button secondary ui-pressable" onClick={handleDeleteLesson}>Supprimer lecon</button>
+            <button type="button" className="button secondary ui-pressable" onClick={handleDeleteLesson} disabled={isPublishedSelection}>Supprimer lecon</button>
             <button type="button" className="button secondary ui-pressable" onClick={exportAllLessons}>Export tout</button>
             <button type="button" className="button secondary ui-pressable" onClick={() => importRef.current?.click()}>Import JSON</button>
             <input ref={importRef} type="file" accept="application/json" style={{ display: 'none' }} onChange={importLessonsFile} />

@@ -211,7 +211,6 @@ export default function App() {
     activeLessonId,
     setActiveLesson,
     ensureActiveLesson,
-    refreshBundledLessons,
     createLesson,
     updateLesson,
     removeLesson,
@@ -2964,7 +2963,6 @@ export default function App() {
           onOpenAvatarEditor={openAvatarEditorForChildFromLanding}
           onOpenParentSpace={() => setShowParentGate(true)}
           onStartProfile={startWithProfile}
-          onRefreshLessons={refreshBundledLessons}
         />
         {showAvatarEditorModal ? <AvatarEditorModal onClose={() => setShowAvatarEditorModal(false)} /> : null}
         {parentGateModal}

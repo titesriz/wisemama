@@ -95,7 +95,7 @@ export default function UnifiedLessonEditor({
                 >
                   <div>
                     <strong>{lesson.order}. {lesson.title}</strong>
-                    <small>{lesson.cards?.length || 0} fiches</small>
+                    <small>{lesson.cards?.length || 0} fiches{lesson.published ? ' · publiée' : ''}</small>
                   </div>
                   <div className="lesson-editor-item-actions">
                     <TokenButton
@@ -110,6 +110,7 @@ export default function UnifiedLessonEditor({
                     </TokenButton>
                     <TokenButton
                       className="wm-btn-compact parent-danger-btn ui-pressable"
+                      disabled={lesson.published}
                       onClick={(event) => {
                         event.stopPropagation();
                         handleDelete(lesson.id);

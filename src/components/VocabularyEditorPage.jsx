@@ -7,6 +7,7 @@ import {
   wordExists as vocabWordExists,
   upsertWord as upsertVocabWord,
 } from '../utils/database/vocabularyDB.js';
+import { isPublishedCharacter, isPublishedWord } from '../utils/database/publishedContent.js';
 import { getLessonsByOrder } from '../utils/lessons/lessonOrder.js';
 
 const EMPTY_NEW_WORD = { hanzi: '', pinyin: '', french: '', english: '', supplementary: false };
@@ -29,6 +30,7 @@ function buildEntries() {
     english: char.english || '',
     appearsInLessons: char.appearsInLessons || [],
     type: 'character',
+    published: isPublishedCharacter(char.hanzi),
   }));
   const words = getAllVocabWords().map((word) => ({
     hanzi: word.hanzi,
@@ -37,6 +39,7 @@ function buildEntries() {
     english: word.english || '',
     appearsInLessons: word.appearsInLessons || [],
     type: 'vocabulary',
+    published: isPublishedWord(word.hanzi),
   }));
   return [...characters, ...words].sort((a, b) => a.hanzi.localeCompare(b.hanzi, 'zh-Hans-CN'));
 }
@@ -62,7 +65,7 @@ export default function VocabularyEditorPage({ onBack, lessons = [], onUpdateLes
   const refresh = () => setEntries(buildEntries());
 
   const toggleSupplementary = (hanzi) => {
-    if (!filterLesson) return;
+    if (!filterLesson || filterLesson.published) return;
     const nextRefs = (filterLesson.vocabularyRefs || []).map((ref) =>
       ref.hanzi === hanzi ? { ...ref, supplementary: !ref.supplementary } : ref);
     onUpdateLesson?.(filterLesson.id, { vocabularyRefs: nextRefs });
@@ -80,6 +83,12 @@ export default function VocabularyEditorPage({ onBack, lessons = [], onUpdateLes
     }
     if (!newWord.pinyin.trim() && !newWord.french.trim() && !newWord.english.trim()) {
       setCreateError('Ajoute au moins le pinyin ou une traduction.');
+      return;
+    }
+    if (filterLesson?.published) {
+      setCreateError(
+        `${filterLesson.title || 'Cette leçon'} est une leçon publiée, en lecture seule - choisis une de tes leçons, ou "toutes", pour créer le mot.`,
+      );
       return;
     }
     if (filterLesson && !newWord.supplementary) {
@@ -269,6 +278,7 @@ export default function VocabularyEditorPage({ onBack, lessons = [], onUpdateLes
                 <div>
                   <strong>{entry.hanzi}</strong>{' '}
                   <span className="vocab-editor-type-tag">{entry.type === 'character' ? 'caractère' : 'mot'}</span>
+                  {entry.published ? <span className="vocab-editor-type-tag">publié</span> : null}
                   {isEditing ? (
                     <div className="vocab-editor-edit-fields">
                       <input
@@ -300,11 +310,14 @@ export default function VocabularyEditorPage({ onBack, lessons = [], onUpdateLes
                           filterLesson.vocabularyRefs?.find((ref) => ref.hanzi === entry.hanzi)?.supplementary,
                         )}
                         onChange={() => toggleSupplementary(entry.hanzi)}
+                        disabled={Boolean(filterLesson.published)}
                       />
                       Vocabulaire supplémentaire (dans {filterLesson.title || 'cette leçon'})
                     </label>
                   ) : null}
                 </div>
+                {/* Published entries ship with the app: nothing to edit or delete here. */}
+                {entry.published ? null : (
                 <div className="lesson-editor-item-actions">
                   {isEditing ? (
                     <>
@@ -328,6 +341,7 @@ export default function VocabularyEditorPage({ onBack, lessons = [], onUpdateLes
                     Supprimer
                   </button>
                 </div>
+                )}
               </div>
             );
           })}

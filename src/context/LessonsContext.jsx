@@ -1,19 +1,11 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import defaultLessons from '../data/lessons.json';
-import packManifest from '../data/packs/manifest.json';
-import packCore from '../data/packs/core.json';
-import packLegacyTest from '../data/packs/legacy-test.json';
-import packHsk1 from '../data/packs/hsk1.json';
-import bundledCharacterDb from '../data/character-database.json';
-import bundledVocabularyDb from '../data/vocabulary-database.json';
-import { enrichCharacterDatabase, enrichCharacterRecord } from '../lib/characterStructure.js';
+import { enrichCharacterRecord } from '../lib/characterStructure.js';
 import { getLessonsByOrder, normalizeLessonOrder } from '../utils/lessons/lessonOrder.js';
 import {
   getAllLessons as getAllLessonsV2,
   createLesson as createLessonV2,
   updateLesson as updateLessonV2,
   deleteLesson as deleteLessonV2,
-  duplicateLesson as duplicateLessonV2,
 } from '../utils/database/lessonDB.js';
 import {
   getCharacter,
@@ -25,26 +17,20 @@ import {
   addWordToLesson as addVocabWordToLesson,
   getAllWords as getAllVocabWords,
 } from '../utils/database/vocabularyDB.js';
-import { migrateFromLocalStorageV1, migrateLessonsV1ToV2 } from '../utils/database/migration.js';
+import { migrateLessonsV1ToV2 } from '../utils/database/migration.js';
+import { getPublishedPacks, getPublishedLessons, isPublishedLesson } from '../utils/database/publishedContent.js';
+import { runStorageSplit, PRE_SPLIT_BACKUP_KEY } from '../utils/database/storageSplit.js';
 import { addLink as addLessonLink, getAllLinks as getAllLessonLinks } from '../utils/database/lessonLinksDB.js';
 
 const lessonsStorageKey = 'wisemama-lessons-ui-v2';
 const lessonsStorageVersion = '2026-03-11-v2-ui';
 const LessonsContext = createContext(null);
 
-// Lesson packs: separate bundled files instead of one lessons-v2.json, so a
-// pack can be toggled off (hidden everywhere) or exported on its own without
-// touching the rest of the content. Each pack file is a flat lesson array
-// already tagged with its own packId - just concatenate them.
-const PACK_FILES = { core: packCore, 'legacy-test': packLegacyTest, hsk1: packHsk1 };
+// Lesson packs: published packs ship with the app as separate files
+// (publishedContent.js), so a pack can be toggled off (hidden everywhere) or
+// exported on its own without touching the rest of the content.
+const packManifest = getPublishedPacks();
 const enabledPacksStorageKey = 'wisemama-enabled-packs';
-
-function buildBundledPackedLessons() {
-  return packManifest.flatMap((pack) => {
-    const lessons = PACK_FILES[pack.id];
-    return Array.isArray(lessons) ? lessons : [];
-  });
-}
 
 function loadEnabledPackIds() {
   try {
@@ -210,6 +196,7 @@ function normalizeLesson(lesson, index = 0) {
     vocabulary,
     vocabularyRefs,
     packId: safeString(lesson?.packId, ''),
+    published: Boolean(lesson?.published),
   };
 }
 
@@ -386,8 +373,20 @@ function upsertCharacterFromSource(char, lessonId) {
   upsertCharacter(char, enrichCharacterRecord(char, updates));
 }
 
-// Runs on every lesson save (pack or user lesson - both go through
-// createLesson/updateLesson once loaded into lessons-v2). Writes the
+// Published lessons come from the bundle and are read-only; personal lessons
+// are the ones stored in this browser. A stored lesson that carries a
+// published id is a leftover of the old mixed store and is ignored.
+function loadPersonalLessons() {
+  return getAllLessonsV2().filter((lesson) => lesson?.id && !isPublishedLesson(lesson.id));
+}
+
+function loadAllExpanded() {
+  const published = getPublishedLessons().map((lesson) => expandLessonFromV2({ ...lesson, published: true }));
+  const personal = loadPersonalLessons().map((lesson) => expandLessonFromV2({ ...lesson, published: false }));
+  return getLessonsByOrder([...published, ...personal]);
+}
+
+// Runs on every save of a personal lesson. Writes the
 // character/vocabulary <-> lesson links to the separate lessonLinksDB
 // instead of character-database.json/vocabulary-database.json, so those
 // stay pure authored content. Takes the fully expanded lesson (cards +
@@ -479,60 +478,23 @@ export function LessonsProvider({ children }) {
   );
   const [activeLessonId, setActiveLessonId] = useState(null);
 
+  const reloadLessons = () => {
+    const refreshed = loadAllExpanded();
+    setAllLessons(refreshed);
+    return refreshed;
+  };
+
   useEffect(() => {
-    const hydrateStoredCharacters = () => {
-      const stored = localStorage.getItem('character-database');
-      if (!stored) return;
-      try {
-        const parsed = JSON.parse(stored);
-        localStorage.setItem('character-database', JSON.stringify(enrichCharacterDatabase(parsed)));
-      } catch {
-        // no-op
-      }
-    };
-
-    const initializeFromV2 = () => {
-      let v2Lessons = getAllLessonsV2();
-      if (!v2Lessons.length) {
-        const migrated = migrateFromLocalStorageV1({ reset: true });
-        if (!migrated?.ok) {
-          const bundledPackedLessons = buildBundledPackedLessons();
-          if (bundledPackedLessons.length) {
-            localStorage.setItem('lessons-v2', JSON.stringify(bundledPackedLessons));
-            if (bundledCharacterDb && typeof bundledCharacterDb === 'object') {
-              localStorage.setItem('character-database', JSON.stringify(enrichCharacterDatabase(bundledCharacterDb)));
-            }
-            if (Array.isArray(bundledVocabularyDb)) {
-              localStorage.setItem('vocabulary-database', JSON.stringify(bundledVocabularyDb));
-            }
-          } else {
-            migrateLessonsV1ToV2(defaultLessons, { reset: true });
-          }
-        }
-        v2Lessons = getAllLessonsV2();
-      }
-      hydrateStoredCharacters();
-      const refreshed = v2Lessons.map((lesson) => expandLessonFromV2(lesson));
-      setAllLessons(getLessonsByOrder(refreshed));
-    };
-
+    runStorageSplit({ makeId: makeLessonId, makeGlobalId: makeGlobalLessonId });
+    const refreshed = reloadLessons();
+    let storedActiveLessonId = '';
     try {
-      const stored = localStorage.getItem(lessonsStorageKey);
-      const parsed = stored ? JSON.parse(stored) : null;
-      initializeFromV2();
-      const storedActiveLessonId = typeof parsed?.activeLessonId === 'string' ? parsed.activeLessonId : '';
-      if (storedActiveLessonId) {
-        setActiveLessonId(storedActiveLessonId);
-      } else {
-        const initial = getAllLessonsV2()[0];
-        setActiveLessonId(initial?.id || null);
-      }
+      const parsed = JSON.parse(localStorage.getItem(lessonsStorageKey) || 'null');
+      if (typeof parsed?.activeLessonId === 'string') storedActiveLessonId = parsed.activeLessonId;
     } catch {
-      migrateLessonsV1ToV2(defaultLessons, { reset: true });
-      const refreshed = getAllLessonsV2().map((lesson) => expandLessonFromV2(lesson));
-      setAllLessons(getLessonsByOrder(refreshed));
-      setActiveLessonId(refreshed[0]?.id || null);
+      // no-op
     }
+    setActiveLessonId(storedActiveLessonId || refreshed[0]?.id || null);
   }, []);
 
   useEffect(() => {
@@ -575,15 +537,15 @@ export function LessonsProvider({ children }) {
   };
 
   const removeLesson = (lessonId) => {
+    if (isPublishedLesson(lessonId)) return;
     deleteLessonV2(lessonId);
-    const refreshed = getAllLessonsV2().map((lesson) => expandLessonFromV2(lesson));
-    setAllLessons(getLessonsByOrder(refreshed));
+    reloadLessons();
   };
 
   const updateLessonTitle = (lessonId, title) => {
+    if (isPublishedLesson(lessonId)) return;
     updateLessonV2(lessonId, { title, lastUpdated: stampNow() });
-    const refreshed = getAllLessonsV2().map((lesson) => expandLessonFromV2(lesson));
-    setAllLessons(getLessonsByOrder(refreshed));
+    reloadLessons();
   };
 
   const addCard = (lessonId) => {
@@ -666,13 +628,13 @@ export function LessonsProvider({ children }) {
     extractUniqueChars(sourceText).forEach((char) => upsertCharacterFromSource(char, lesson.id));
     const expanded = expandLessonFromV2(lesson);
     generateLessonLinks(expanded);
-    const refreshed = getAllLessonsV2().map((item) => expandLessonFromV2(item));
-    setAllLessons(getLessonsByOrder(refreshed));
+    reloadLessons();
     setActiveLessonId(lesson.id);
     return expanded;
   };
 
   const updateLesson = (lessonId, patch = {}) => {
+    if (isPublishedLesson(lessonId)) return null;
     const nextOrder = normalizeLessonOrder(patch?.order, undefined);
     const cards = Array.isArray(patch?.cards) ? patch.cards : null;
     const cardMap = cards ? buildCardMapFromCards(cards) : undefined;
@@ -698,53 +660,44 @@ export function LessonsProvider({ children }) {
     const savedLesson = getAllLessonsV2().find((item) => item.id === lessonId);
     const expanded = savedLesson ? expandLessonFromV2(savedLesson) : null;
     if (expanded) generateLessonLinks(expanded);
-    const refreshed = getAllLessonsV2().map((lesson) => expandLessonFromV2(lesson));
-    setAllLessons(getLessonsByOrder(refreshed));
+    reloadLessons();
     return expanded;
   };
 
+  // Works on published lessons too: the copy is a personal lesson, which is
+  // how a family adapts a published lesson without changing the pack.
   const duplicateLesson = (lessonId) => {
-    const duplicated = duplicateLessonV2(lessonId);
-    if (!duplicated) return null;
-    const refreshed = getAllLessonsV2().map((lesson) => expandLessonFromV2(lesson));
-    setAllLessons(getLessonsByOrder(refreshed));
+    const source =
+      getPublishedLessons().find((lesson) => lesson.id === lessonId) ||
+      loadPersonalLessons().find((lesson) => lesson.id === lessonId);
+    if (!source) return null;
+    const duplicated = createLessonV2({
+      ...source,
+      id: '',
+      globalLessonId: '',
+      packId: '',
+      title: `${source.title} (copie)`,
+      order: getNextLessonOrder(allLessons),
+    });
+    const expanded = expandLessonFromV2(duplicated);
+    generateLessonLinks(expanded);
+    reloadLessons();
     setActiveLessonId(duplicated.id);
-    return expandLessonFromV2(duplicated);
+    return expanded;
   };
 
+  // Replaces the personal lessons with an imported set; published lessons
+  // are not part of it and stay as shipped.
   const replaceLessons = (payload) => {
-    if (!Array.isArray(payload) || payload.length === 0) {
+    const personalPayload = Array.isArray(payload)
+      ? payload.filter((lesson) => !isPublishedLesson(lesson?.id))
+      : [];
+    if (personalPayload.length === 0) {
       throw new Error('invalid_lessons');
     }
-    migrateLessonsV1ToV2(payload, { reset: true });
-    const refreshed = getAllLessonsV2().map((lesson) => expandLessonFromV2(lesson));
-    setAllLessons(getLessonsByOrder(refreshed));
+    migrateLessonsV1ToV2(personalPayload, { reset: false });
+    const refreshed = reloadLessons();
     setActiveLessonId((prev) => (refreshed.some((lesson) => lesson.id === prev) ? prev : refreshed[0]?.id || null));
-  };
-
-  const resetLessonsToDefault = () => {
-    migrateLessonsV1ToV2(defaultLessons, { reset: true });
-    const refreshed = getAllLessonsV2().map((lesson) => expandLessonFromV2(lesson));
-    setAllLessons(getLessonsByOrder(refreshed));
-    setActiveLessonId(refreshed[0]?.id || null);
-  };
-
-  const refreshBundledLessons = () => {
-    const bundledPackedLessons = buildBundledPackedLessons();
-    if (bundledPackedLessons.length) {
-      localStorage.setItem('lessons-v2', JSON.stringify(bundledPackedLessons));
-      if (bundledCharacterDb && typeof bundledCharacterDb === 'object') {
-        localStorage.setItem('character-database', JSON.stringify(enrichCharacterDatabase(bundledCharacterDb)));
-      }
-      if (Array.isArray(bundledVocabularyDb)) {
-        localStorage.setItem('vocabulary-database', JSON.stringify(bundledVocabularyDb));
-      }
-      const refreshed = bundledPackedLessons.map((lesson) => expandLessonFromV2(lesson));
-      setAllLessons(getLessonsByOrder(refreshed));
-      setActiveLessonId((prev) => (refreshed.some((lesson) => lesson.id === prev) ? prev : refreshed[0]?.id || null));
-      return true;
-    }
-    return false;
   };
 
   const setActiveLesson = (lessonId) => {
@@ -781,17 +734,24 @@ export function LessonsProvider({ children }) {
 
   const getPackLessons = (packId) => allLessons.filter((lesson) => lesson.packId === packId);
 
-  // Bundles every locally-edited store (lessons, characters, vocabulary,
-  // generated links) into one downloadable file, so edits made only in this
-  // browser's localStorage can be handed back and merged into the repo's
-  // src/data/*.json - there is no backend to send them to directly.
+  // Bundles this browser's content into one downloadable file: the personal
+  // lessons, the full character and vocabulary views (published content plus
+  // the family's recordings, images, progress and own entries), the generated
+  // links, and the pre-split backup when there is one.
   const exportAllData = () => {
+    let preSplitBackup = null;
+    try {
+      preSplitBackup = JSON.parse(localStorage.getItem(PRE_SPLIT_BACKUP_KEY) || 'null');
+    } catch {
+      // no-op
+    }
     const payload = {
       exportedAt: new Date().toISOString(),
-      lessons: getAllLessonsV2(),
+      lessons: loadPersonalLessons(),
       characters: getAllCharacters(),
       vocabulary: getAllVocabWords(),
       lessonLinks: getAllLessonLinks(),
+      ...(preSplitBackup ? { preSplitBackup } : {}),
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -817,8 +777,6 @@ export function LessonsProvider({ children }) {
       moveCard,
       updateCard,
       replaceLessons,
-      resetLessonsToDefault,
-      refreshBundledLessons,
       setActiveLesson,
       getActiveLesson,
       ensureActiveLesson,

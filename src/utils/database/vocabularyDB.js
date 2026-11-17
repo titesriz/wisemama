@@ -1,11 +1,19 @@
 /**
  * Vocabulary Database (multi-character words)
  * Sibling collection to characterDB.js's character-database: single hanzi
- * live there, words of 2+ characters live here. Same localStorage-seeded-
- * from-bundled-JSON pattern, same "appears in" tagging shape
- * (appearsInLessons / hskLevel / hskOrder / decks / sources).
+ * live there, words of 2+ characters live here. Same "appears in" tagging
+ * shape (appearsInLessons / hskLevel / hskOrder / decks / sources).
  * localStorage key: 'vocabulary-database'
+ *
+ * Published words are read from the bundle (publishedContent.js);
+ * localStorage only holds the family's own words, plus the personal lessons
+ * a published word was added to. Readers always get the merged view.
  */
+
+import { getPublishedWords, getPublishedWord } from './publishedContent.js';
+import { mergeVocabulary, toLocalWord } from './contentLayers.js';
+
+const STORAGE_KEY = 'vocabulary-database';
 
 /**
  * @typedef {Object} VocabWord
@@ -22,13 +30,25 @@
  * @property {string[]} sources
  */
 
-export function getAllWords() {
+// The merged view is rebuilt only when the stored layer changes.
+let mergedCache = { raw: null, words: null };
+
+function parseLocalWords(raw) {
+  if (!raw) return [];
   try {
-    const raw = localStorage.getItem('vocabulary-database');
-    return raw ? JSON.parse(raw) : [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
   }
+}
+
+export function getAllWords() {
+  const raw = localStorage.getItem(STORAGE_KEY) || '';
+  if (mergedCache.words && mergedCache.raw === raw) return mergedCache.words;
+  const words = mergeVocabulary(getPublishedWords(), parseLocalWords(raw));
+  mergedCache = { raw, words };
+  return words;
 }
 
 export function getWord(hanzi) {
@@ -47,8 +67,14 @@ export function getWordsByHskLevel(level) {
     .sort((a, b) => (a.hskOrder ?? 0) - (b.hskOrder ?? 0));
 }
 
-function saveAllWords(words) {
-  localStorage.setItem('vocabulary-database', JSON.stringify(words));
+// Single write path: stores only what belongs to the family for this word
+// (everything when it is their own, see toLocalWord).
+function saveWord(hanzi, word) {
+  const local = parseLocalWords(localStorage.getItem(STORAGE_KEY) || '').filter((item) => item?.hanzi !== hanzi);
+  const layer = toLocalWord(word, getPublishedWord(hanzi));
+  if (layer) local.push(layer);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(local));
+  return getWord(hanzi);
 }
 
 export function wordExists(hanzi) {
@@ -56,13 +82,13 @@ export function wordExists(hanzi) {
 }
 
 export function createWord(hanzi, data = {}) {
-  const words = getAllWords();
-  if (words.some((word) => word.hanzi === hanzi)) {
+  const existing = getWord(hanzi);
+  if (existing) {
     console.warn(`Word ${hanzi} already exists. Use updateWord instead.`);
-    return getWord(hanzi);
+    return existing;
   }
 
-  const newWord = {
+  return saveWord(hanzi, {
     id: hanzi,
     hanzi,
     pinyin: data.pinyin || '',
@@ -74,24 +100,17 @@ export function createWord(hanzi, data = {}) {
     hskOrder: data.hskOrder ?? null,
     decks: data.decks || [],
     sources: data.sources || ['manual'],
-  };
-
-  words.push(newWord);
-  saveAllWords(words);
-  return newWord;
+  });
 }
 
 export function updateWord(hanzi, updates) {
-  const words = getAllWords();
-  const index = words.findIndex((word) => word.hanzi === hanzi);
-  if (index === -1) {
+  const existing = getWord(hanzi);
+  if (!existing) {
     console.error(`Word ${hanzi} does not exist. Use createWord first.`);
     return null;
   }
 
-  words[index] = { ...words[index], ...updates, hanzi, id: hanzi };
-  saveAllWords(words);
-  return words[index];
+  return saveWord(hanzi, { ...existing, ...updates, hanzi, id: hanzi });
 }
 
 export function upsertWord(hanzi, data) {
@@ -100,10 +119,11 @@ export function upsertWord(hanzi, data) {
 }
 
 export function deleteWord(hanzi) {
-  const words = getAllWords();
-  const next = words.filter((word) => word.hanzi !== hanzi);
-  if (next.length === words.length) return false;
-  saveAllWords(next);
+  if (getPublishedWord(hanzi)) return false;
+  const local = parseLocalWords(localStorage.getItem(STORAGE_KEY) || '');
+  const next = local.filter((word) => word?.hanzi !== hanzi);
+  if (next.length === local.length) return false;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   return true;
 }
 
