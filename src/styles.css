@@ -654,6 +654,55 @@ body {
   font-weight: 700;
 }
 
+.lesson-checks {
+  display: grid;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: var(--wm-radius-sm);
+  border: 1px solid var(--pill-border);
+  background: #fff8e6;
+  color: var(--text-main);
+}
+
+.lesson-checks ul {
+  display: grid;
+  gap: 4px;
+  max-height: 168px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.lesson-checks li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.lesson-checks li.is-error {
+  color: #a31424;
+  font-weight: 700;
+}
+
+.lesson-checks-link {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.lesson-checks-ok {
+  color: #1d6d3f;
+}
+
 .lesson-beta-actions {
   display: flex;
   align-items: center;

@@ -12,6 +12,7 @@ import { sortVocabByTextAppearance } from '../lib/vocabularyOrder.js';
 import { speakHanzi } from '../lib/ttsFallback.js';
 import { getLessonsByOrder, normalizeLessonOrder } from '../utils/lessons/lessonOrder.js';
 import { getAllWords as getAllVocabWords, upsertWord as upsertVocabWord } from '../utils/database/vocabularyDB.js';
+import { checkLesson } from '../lib/lessonChecks.js';
 
 function isHanziOnly(value) {
   return /^[㐀-鿿]+$/.test(String(value || '').trim());
@@ -431,6 +432,37 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
     return () => window.removeEventListener('keydown', onKey);
   });
 
+  // Quality checks, recomputed as the draft changes. Errors block saving,
+  // warnings are listed and each one leads to the place to fix.
+  const issues = useMemo(
+    () =>
+      checkLesson({
+        title,
+        order: lessonOrder,
+        sourceText,
+        cards: cardsDraft,
+        vocabulary: selectedLesson?.vocabulary || [],
+        lessonId: selectedLessonId,
+        packId: selectedLesson?.packId || '',
+        otherLessons: lessons,
+      }),
+    [title, lessonOrder, sourceText, cardsDraft, selectedLesson, selectedLessonId, lessons],
+  );
+  const draftStarted = Boolean(selectedLessonId || title.trim() || sourceText.trim());
+  const showChecks = draftStarted && !isPublishedSelection;
+
+  const goToIssue = (issue) => {
+    const { field, cardIndex } = issue.target || {};
+    if (typeof cardIndex === 'number') setCurrentCardIndex(cardIndex);
+    // Wait for the card to be on screen before reaching for its field.
+    window.setTimeout(() => {
+      const element = document.getElementById(`lesson-edit-${field}`);
+      if (!element) return;
+      element.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      element.focus({ preventScroll: true });
+    }, 0);
+  };
+
   const applyStatus = (message, type = 'success') => {
     setStatus(message);
     setStatusType(type);
@@ -606,18 +638,16 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
       applyStatus('Lecon publiee : duplique-la pour la modifier.', 'error');
       return;
     }
-    if (!title.trim()) {
-      applyStatus('Titre obligatoire.', 'error');
+    const blocking = issues.find((issue) => issue.level === 'error');
+    if (blocking) {
+      applyStatus(blocking.message, 'error');
+      goToIssue(blocking);
       return;
     }
-    if (!sourceText.trim()) {
-      applyStatus('Texte source obligatoire.', 'error');
-      return;
-    }
-    if (!cardsDraft.length) {
-      applyStatus('Genere d abord des fiches.', 'error');
-      return;
-    }
+    const warningCount = issues.length;
+    const toCheck = warningCount
+      ? ` ${warningCount} point${warningCount > 1 ? 's' : ''} à vérifier ci-dessus.`
+      : '';
 
     const pinyinToggles = Object.fromEntries(
       cardsDraft.map((card) => [card.hanzi, card.pinyinEnabled !== false]),
@@ -656,14 +686,14 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
     if (selectedLessonId) {
       updateLesson(selectedLessonId, payload);
       onSelectLesson?.(selectedLessonId);
-      applyStatus('Lecon mise a jour.');
+      applyStatus(`Leçon enregistrée.${toCheck}`);
       return;
     }
 
     const created = createLesson(payload);
     setSelectedLessonId(created.id);
     onSelectLesson?.(created.id);
-    applyStatus('Lecon creee.');
+    applyStatus(`Leçon créée.${toCheck}`);
   };
 
   const handleDuplicateLesson = () => {
@@ -817,6 +847,30 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
         </div>
       ) : null}
 
+      {showChecks ? (
+        <section className="lesson-checks" aria-label="Contrôles de qualité">
+          {issues.length ? (
+            <>
+              <strong>
+                {issues.length} point{issues.length > 1 ? 's' : ''} à vérifier
+              </strong>
+              <ul>
+                {issues.map((issue, index) => (
+                  <li key={`${issue.code}-${index}`} className={issue.level === 'error' ? 'is-error' : ''}>
+                    <span>{issue.level === 'error' ? 'Bloquant · ' : ''}{issue.message}</span>
+                    <button type="button" className="lesson-checks-link" onClick={() => goToIssue(issue)}>
+                      Corriger
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <strong className="lesson-checks-ok">Contrôles : rien à signaler.</strong>
+          )}
+        </section>
+      ) : null}
+
       <div className="lesson-pro-columns">
         <section className="lesson-beta-card lesson-pro-col source-col">
           <div className="lesson-beta-grid">
@@ -831,11 +885,12 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
             </label>
             <label className="lesson-field">
               <span>Titre *</span>
-              <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex: Lecon manuel 3" />
+              <input id="lesson-edit-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex: Lecon manuel 3" />
             </label>
             <label className="lesson-field">
               <span>Ordre</span>
               <input
+                id="lesson-edit-order"
                 type="number"
                 min="1"
                 value={lessonOrder}
@@ -901,6 +956,7 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
           <label className="lesson-field">
             <span>Texte source (sourceText)</span>
             <textarea
+              id="lesson-edit-text"
               value={sourceText}
               onChange={(e) => setSourceText(e.target.value)}
               className="source-textarea"
@@ -1018,7 +1074,7 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
             </div>
           </div>
 
-          <div className="lesson-preview-vocab">
+          <div className="lesson-preview-vocab" id="lesson-edit-vocabulary" tabIndex={-1}>
             <h4>Vocabulaire ({selectedLesson?.vocabulary?.length || 0})</h4>
             <div className="lesson-preview-vocab-list">
               {sortedVocabulary.map((word) => (
@@ -1161,14 +1217,14 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
                 <label className="lesson-field">
                   <span>Pinyin</span>
                   <div className="input-inline-action">
-                    <input value={currentCard.pinyin || ''} onChange={(e) => patchCard(currentCard.id, { pinyin: e.target.value }, 'pinyin')} />
+                    <input id="lesson-edit-pinyin" value={currentCard.pinyin || ''} onChange={(e) => patchCard(currentCard.id, { pinyin: e.target.value }, 'pinyin')} />
                     <button type="button" className="button secondary button-sm ui-pressable" onClick={autoFillPinyinCurrentCard}>🔄 Auto</button>
                   </div>
                 </label>
 
                 <label className="lesson-field">
                   <span>Francais</span>
-                  <input value={currentCard.french || currentCard.translation?.fr || ''} onChange={(e) => patchCard(currentCard.id, { french: e.target.value }, 'french')} />
+                  <input id="lesson-edit-french" value={currentCard.french || currentCard.translation?.fr || ''} onChange={(e) => patchCard(currentCard.id, { french: e.target.value }, 'french')} />
                 </label>
 
                 <label className="lesson-field">
