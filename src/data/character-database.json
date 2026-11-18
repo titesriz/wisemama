@@ -3990,11 +3990,9 @@
         "uploadedDate": "2026-03-16T15:38:51.289Z"
       }
     ],
-    "firstSeenLesson": "lesson-1",
+    "firstSeenLesson": "",
     "firstSeenDate": "2026-03-16T15:38:51.289Z",
-    "appearsInLessons": [
-      "lesson-1"
-    ],
+    "appearsInLessons": [],
     "relatedWords": [],
     "progress": {
       "status": "new",
@@ -4048,11 +4046,9 @@
       }
     ],
     "images": [],
-    "firstSeenLesson": "lesson-1",
+    "firstSeenLesson": "",
     "firstSeenDate": "2026-03-16T15:38:51.289Z",
-    "appearsInLessons": [
-      "lesson-1"
-    ],
+    "appearsInLessons": [],
     "relatedWords": [],
     "progress": {
       "status": "new",
@@ -4106,11 +4102,9 @@
       }
     ],
     "images": [],
-    "firstSeenLesson": "lesson-1",
+    "firstSeenLesson": "",
     "firstSeenDate": "2026-03-16T15:38:51.290Z",
-    "appearsInLessons": [
-      "lesson-1"
-    ],
+    "appearsInLessons": [],
     "relatedWords": [],
     "progress": {
       "status": "new",
