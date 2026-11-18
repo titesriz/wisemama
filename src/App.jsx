@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import AudioStandaloneUI from './components/AudioStandaloneUI.jsx';
-import BigSmileTester from './components/BigSmileTester.jsx';
 import CoachMark from './components/CoachMark.jsx';
-import ChineseFontTestPage from './components/ChineseFontTestPage.jsx';
 import DailyRituelFlow from './components/DailyRituelFlow.jsx';
 import EmotionalDuoSystem from './components/EmotionalDuoSystem.jsx';
 import AudioOnlyPage from './components/AudioOnlyPage.jsx';
@@ -16,9 +14,7 @@ import LessonSelectionPage from './components/LessonSelectionPage.jsx';
 import LessonTextView from './components/LessonTextView.jsx';
 import ModeAvatar from './components/ModeAvatar.jsx';
 import ParentModeDashboard from './components/ParentModeDashboard.jsx';
-import ToonHeadTester from './components/ToonHeadTester.jsx';
 import UnifiedLearningFlow from './components/UnifiedLearningFlow.jsx';
-import RadicalDiscoveryPage from './components/RadicalDiscoveryPage.jsx';
 import RadicalOnlyPage from './components/RadicalOnlyPage.jsx';
 import WritingPractice from './components/WritingPractice.jsx';
 import WritingOnlyPage from './components/WritingOnlyPage.jsx';
@@ -74,8 +70,6 @@ const MODULES = {
   RADICAL: 'radical',
   LEARNING_FLOW: 'learning-flow',
   EMOTIONAL_DUO: 'emotional-duo',
-  BIG_SMILE: 'big-smile',
-  TOON_HEAD: 'toon-head',
 };
 
 const STANDALONE_VIEW = {
@@ -85,10 +79,7 @@ const STANDALONE_VIEW = {
   FLASHCARDS: 'flashcards',
   AUDIO: 'audio',
   LEARNING_FLOW: 'learning-flow',
-  LESSON_BETA: 'lesson-beta',
   LESSON_SELECT: 'lesson-select',
-  FONT_TEST: 'font-test',
-  RADICAL_DISCOVERY: 'radical-discovery',
   HSK_WORDS: 'hsk-words',
   HSK_WRITING: 'hsk-writing',
   HSK_SELECT: 'hsk-select',
@@ -1023,19 +1014,6 @@ export default function App() {
     }
   };
 
-  // DEPRECATED - unreachable (not wired to any tap handler in
-  // LessonTextView). See openWritingFromLanding's comment above.
-  const openCharacterPracticeFromLessonText = (char) => {
-    const targetLesson = lessonOptions.find((lesson) => lesson.id === lessonTextLessonId);
-    if (!targetLesson || !char) return;
-    const targetCardIndex = targetLesson.cards.findIndex((card) => (card?.hanzi || '').includes(char));
-    if (targetCardIndex < 0) return;
-    setActiveLesson(targetLesson.id);
-    setCardIndex(targetCardIndex);
-    setReturnToLessonText(false);
-    openStandaloneModule(STANDALONE_VIEW.WRITING, MODULES.WRITING);
-  };
-
   const openLessonTextFromLanding = () => {
     const childProfile = profiles.find((profile) => profile.role === 'child') || profiles[0];
     if (!childProfile) return;
@@ -1171,42 +1149,6 @@ export default function App() {
     setStandaloneView(STANDALONE_VIEW.LESSON_SELECT);
     setShowDailyRituel(false);
     setEnteredApp(false);
-  };
-
-  // DEPRECATED - confirmed unreachable (header-consistency audit, 2026):
-  // not called from any button/handler anywhere in this file. FLASHCARDS,
-  // AUDIO and LEARNING_FLOW only cross-link to each other and back to these
-  // three, so the whole loop is dead. Safe to delete along with the
-  // FLASHCARDS/AUDIO/LEARNING_FLOW render branches and their components.
-  const openFlashcardsFromLanding = () => {
-    const childProfile = profiles.find((profile) => profile.role === 'child') || profiles[0];
-    if (!childProfile) return;
-    setActiveProfileId(childProfile.id);
-    switchToChild();
-    openStandaloneModule(STANDALONE_VIEW.FLASHCARDS, MODULES.FLASHCARDS);
-  };
-
-  // DEPRECATED - unreachable, same as openFlashcardsFromLanding above.
-  const openAudioFromLanding = () => {
-    const childProfile = profiles.find((profile) => profile.role === 'child') || profiles[0];
-    if (!childProfile) return;
-    setActiveProfileId(childProfile.id);
-    switchToChild();
-    openStandaloneModule(STANDALONE_VIEW.AUDIO, MODULES.AUDIO);
-  };
-
-  // DEPRECATED - unreachable. Unlike the two above, STANDALONE_VIEW.WRITING
-  // itself is very much alive via startJourneyFromLessonText (the real
-  // "Ecriture" entry point) - only this specific unused function, and the
-  // non-journey render sub-case it would have led to, are dead.
-  // openCharacterPracticeFromLessonText (character-tap-to-practice) is
-  // also unreferenced - same situation.
-  const openWritingFromLanding = () => {
-    const childProfile = profiles.find((profile) => profile.role === 'child') || profiles[0];
-    if (!childProfile) return;
-    setActiveProfileId(childProfile.id);
-    switchToChild();
-    openStandaloneModule(STANDALONE_VIEW.WRITING, MODULES.WRITING);
   };
 
   const openLessonEditorFromLanding = () => {
@@ -1407,14 +1349,6 @@ export default function App() {
     setEnteredApp(false);
   };
 
-  // DEPRECATED - confirmed unreachable (header-consistency audit, 2026):
-  // not called from any button/handler anywhere in this file.
-  const openFontTestFromLanding = () => {
-    setShowDailyRituel(false);
-    setStandaloneView(STANDALONE_VIEW.FONT_TEST);
-    setEnteredApp(false);
-  };
-
   const createAndSwitchProfile = () => {
     const newId = createProfile({ role: 'child', name: 'Nouveau profil' });
     switchProfile(newId);
@@ -1588,19 +1522,6 @@ export default function App() {
         },
       );
     }
-  }
-
-  // DEPRECATED - confirmed unreachable (header-consistency audit, 2026):
-  // no setter for this view anywhere in the file besides this render guard.
-  // Safe to delete along with RadicalDiscoveryPage.jsx.
-  if (standaloneView === STANDALONE_VIEW.RADICAL_DISCOVERY) {
-    const lessonForDiscovery = lessonOptions.find((l) => l.id === (lessonTextLessonId || activeLessonId)) || activeLesson;
-    return (
-      <RadicalDiscoveryPage
-        lesson={lessonForDiscovery}
-        onBack={() => setStandaloneView(STANDALONE_VIEW.NONE)}
-      />
-    );
   }
 
   if (standaloneView === STANDALONE_VIEW.WRITING) {
@@ -2733,9 +2654,9 @@ export default function App() {
     );
   }
 
-  // DEPRECATED - confirmed unreachable (header-consistency audit, 2026):
-  // see openFlashcardsFromLanding's comment above. Safe to delete along
-  // with FlashcardOnlyPage.jsx.
+  // DEPRECATED - only reached through onSwitchModule cross-links of the
+  // writing/audio/learning-flow screens (no landing entry any more); to be
+  // checked before deleting along with FlashcardOnlyPage.jsx.
   if (standaloneView === STANDALONE_VIEW.FLASHCARDS) {
     return (
       <FlashcardOnlyPage
@@ -2778,9 +2699,8 @@ export default function App() {
     );
   }
 
-  // DEPRECATED - confirmed unreachable (header-consistency audit, 2026):
-  // see openAudioFromLanding's comment above. Safe to delete along with
-  // AudioOnlyPage.jsx.
+  // DEPRECATED - same as the FLASHCARDS view above; to be checked before
+  // deleting along with AudioOnlyPage.jsx.
   if (standaloneView === STANDALONE_VIEW.AUDIO) {
     return (
       <AudioOnlyPage
@@ -2897,25 +2817,6 @@ export default function App() {
     );
   }
 
-  // DEPRECATED - confirmed unreachable (header-consistency audit, 2026):
-  // no setter for this view anywhere in the file besides this render guard.
-  if (standaloneView === STANDALONE_VIEW.LESSON_BETA) {
-    if (!isDevMode) {
-      setStandaloneView(STANDALONE_VIEW.NONE);
-      return null;
-    }
-    return (
-      <LessonEditorBeta
-        onBack={() => setStandaloneView(STANDALONE_VIEW.NONE)}
-        onSelectLesson={(id) => {
-          if (!id) return;
-          setActiveLesson(id);
-          setCardIndex(0);
-        }}
-      />
-    );
-  }
-
   if (standaloneView === STANDALONE_VIEW.LESSON_SELECT) {
     return (
       <LessonSelectionPage
@@ -2928,20 +2829,6 @@ export default function App() {
           setStandaloneView(STANDALONE_VIEW.NONE);
         }}
         onBack={() => setStandaloneView(STANDALONE_VIEW.NONE)}
-      />
-    );
-  }
-
-  // DEPRECATED - confirmed unreachable (header-consistency audit, 2026):
-  // see openFontTestFromLanding's comment above. Safe to delete along with
-  // ChineseFontTestPage.jsx.
-  if (standaloneView === STANDALONE_VIEW.FONT_TEST) {
-    return (
-      <ChineseFontTestPage
-        onBack={() => {
-          setStandaloneView(STANDALONE_VIEW.NONE);
-          setEnteredApp(false);
-        }}
       />
     );
   }
@@ -3139,8 +3026,6 @@ export default function App() {
               { id: MODULES.WRITING, label: 'Ecriture', key: 'E', parentOnly: false },
               { id: MODULES.LEARNING_FLOW, label: 'Parcours complet', key: 'U', parentOnly: false, childHidden: true },
               { id: MODULES.EMOTIONAL_DUO, label: 'Duo emotions', key: 'D', parentOnly: false },
-              { id: MODULES.BIG_SMILE, label: 'Big Smile test', key: 'B', parentOnly: true },
-              { id: MODULES.TOON_HEAD, label: 'Toon Head test', key: 'T', parentOnly: true },
             ]
               .filter((item) => (!item.parentOnly || isParentMode) && (isParentMode || !item.childHidden))
               .map((item) => {
@@ -3381,10 +3266,6 @@ export default function App() {
               />
             </section>
           ) : null}
-
-          {activeModule === MODULES.BIG_SMILE ? <BigSmileTester /> : null}
-
-          {activeModule === MODULES.TOON_HEAD ? <ToonHeadTester /> : null}
 
           {activeModule !== MODULES.LESSONS &&
           activeModule !== MODULES.FLASHCARDS &&
