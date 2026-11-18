@@ -9,6 +9,7 @@ import { findCharacterStructure } from '../lib/characterStructure.js';
 import { getTopLevelComponents } from '../lib/characterDecomposition.js';
 import { isDevMode } from '../config.js';
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
+import { createSessionId, logQuizEvent } from '../lib/quizLog.js';
 
 const CELEBRATION_EMOJIS = ['🎉', '👏', '🤩', '🙌', '🎊', '🥳', '✨', '🌟', '⭐️', '🏆', '🎆', '💫'];
 
@@ -203,6 +204,8 @@ export default function WritingPractice({
   );
 
   const handleQuizCompleteRef = useRef(null);
+  // One writing session per visit to this screen, for the results journal.
+  const writingSessionIdRef = useRef(createSessionId());
 
   const triggerCelebration = () => {
     setCelebrationEmoji(pickRandomCelebrationEmoji());
@@ -217,6 +220,18 @@ export default function WritingPractice({
   // fires correctly and does not misfire on lift-off events on iPad/Android tablet.
   const handleQuizComplete = ({ totalMistakes = 0 } = {}) => {
     setQuizActive(false);
+    // Every attempt goes to the results journal, passed or not (a star
+    // needs at most 2 mistakes).
+    logQuizEvent({
+      profileId: profile?.id,
+      deckId: lessonId || 'writing',
+      sessionId: writingSessionIdRef.current,
+      charId: card?.id || targetChar,
+      hanzi: targetChar,
+      questionType: isRadicalMode ? 'writing-structure' : `writing-${effectiveMode}`,
+      correct: totalMistakes <= 2,
+      mistakes: totalMistakes,
+    });
     if (isRadicalMode) {
       if (totalMistakes <= 2) {
         const isLastComponent = componentStepIndex >= componentExercises.length - 1;

@@ -150,11 +150,11 @@ export default function ModuleFrame({
   // Only a tap on the buttons is remembered (studyMarks.js, used by the
   // writing selection): swiping through the deck must not clear a "pas sur".
   const tapKnown = () => {
-    recordStudyMark(profile?.id, currentWord?.hanzi, 'known');
+    recordStudyMark(profile?.id, lessonId, currentWord, 'known');
     markKnown();
   };
   const tapUnsure = () => {
-    recordStudyMark(profile?.id, currentWord?.hanzi, 'unsure');
+    recordStudyMark(profile?.id, lessonId, currentWord, 'unsure');
     markUnsure();
   };
 

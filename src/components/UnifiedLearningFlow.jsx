@@ -99,6 +99,7 @@ function SpeakStep({ cardKey }) {
 function WriteStep({
   card,
   profile,
+  lessonId,
   lessonTitle,
   cardIndex,
   totalCards,
@@ -110,6 +111,7 @@ function WriteStep({
       <WritingPractice
         hanzi={card.hanzi}
         card={card}
+        lessonId={lessonId}
         lessonTitle={lessonTitle}
         profile={profile}
         cardIndex={cardIndex}
@@ -292,6 +294,7 @@ export default function UnifiedLearningFlow({
             <WriteStep
               card={card}
               profile={profile}
+              lessonId={lesson.id}
               lessonTitle={lesson.title}
               cardIndex={cardIndex}
               totalCards={totalCards}

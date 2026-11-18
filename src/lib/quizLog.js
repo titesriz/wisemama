@@ -1,8 +1,12 @@
-// Raw quiz-attempt log, per profile + deck. Every answered question is
-// logged as one event; scores, competency breakdowns and per-character
-// mastery are always recomputed from these events on read (never stored as
-// a separate aggregate), so there's a single source of truth to keep in
-// sync.
+// The results journal: one event per thing the child does, per profile +
+// deck (a lesson id or a deck id such as 'hsk1-deck'):
+//   - a quiz answer (QuizSession.jsx),
+//   - a writing attempt, questionType 'writing-<mode>' (WritingPractice.jsx),
+//   - a "Je connais" / "Pas sûr" tap on the flashcards, questionType
+//     'flashcard-mark' (ModuleFrame.jsx, read back by studyMarks.js).
+// Scores, competency breakdowns and per-character mastery are always
+// recomputed from these events on read (never stored as a separate
+// aggregate), so there's a single source of truth to keep in sync.
 
 const QUIZ_LOG_KEY = 'wisemama-quiz-log-v1';
 // Keeps the store bounded for a long-lived kid profile without needing a
@@ -29,6 +33,16 @@ export const QUESTION_TYPE_COMPETENCIES = {
   'meaning-to-char': ['caractere', 'signification'],
   'icon-to-char': ['caractere', 'signification'],
   'char-to-icon': ['caractere', 'signification'],
+  // Writing (WritingPractice: writing-<mode>; the colors writing test logs
+  // 'dictee-writing'). A dictation also tests listening.
+  'writing-facile': ['ecriture'],
+  'writing-moyen': ['ecriture'],
+  'writing-difficile': ['ecriture'],
+  'writing-dictee': ['ecoute', 'ecriture'],
+  'writing-structure': ['ecriture'],
+  'dictee-writing': ['ecoute', 'ecriture'],
+  // 'flashcard-mark' is the child's own say ("Je connais" / "Pas sûr"), not
+  // a result: it counts in no competency.
 };
 
 function readStore() {
@@ -52,6 +66,8 @@ export function createSessionId() {
   return `s${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+// hanzi, mistakes and mark are only set by the events that have them
+// (writing attempts, flashcard marks).
 export function logQuizEvent({
   profileId,
   deckId,
@@ -61,12 +77,20 @@ export function logQuizEvent({
   correct,
   hintUsed = false,
   soundReplays = 0,
+  hanzi,
+  mistakes,
+  mark,
 }) {
   if (!profileId || !deckId) return;
   const store = readStore();
   const profileStore = store[profileId] || {};
   const events = profileStore[deckId] || [];
-  events.push({ sessionId, charId, questionType, correct, hintUsed, soundReplays, timestamp: Date.now() });
+  const extra = {
+    ...(hanzi !== undefined ? { hanzi } : {}),
+    ...(mistakes !== undefined ? { mistakes } : {}),
+    ...(mark !== undefined ? { mark } : {}),
+  };
+  events.push({ sessionId, charId, questionType, correct, hintUsed, soundReplays, ...extra, timestamp: Date.now() });
   if (events.length > MAX_EVENTS_PER_DECK) {
     events.splice(0, events.length - MAX_EVENTS_PER_DECK);
   }
@@ -78,6 +102,27 @@ export function getDeckEvents(profileId, deckId) {
   if (!profileId || !deckId) return [];
   const store = readStore();
   return store[profileId]?.[deckId] || [];
+}
+
+// Every event of a profile, all decks together, each with its deckId.
+export function getProfileEvents(profileId) {
+  if (!profileId) return [];
+  const profileStore = readStore()[profileId] || {};
+  return Object.entries(profileStore).flatMap(([deckId, events]) =>
+    (Array.isArray(events) ? events : []).map((event) => ({ ...event, deckId })));
+}
+
+// Pure: the last flashcard mark of each hanzi ('known' | 'unsure').
+export function lastFlashcardMarks(events = []) {
+  const last = {};
+  events.forEach((event) => {
+    if (event?.questionType !== 'flashcard-mark' || !event.hanzi) return;
+    const previous = last[event.hanzi];
+    if (!previous || (event.timestamp || 0) >= previous.timestamp) {
+      last[event.hanzi] = { mark: event.mark, timestamp: event.timestamp || 0 };
+    }
+  });
+  return Object.fromEntries(Object.entries(last).map(([hanzi, entry]) => [hanzi, entry.mark]));
 }
 
 export function filterBySession(events, sessionId) {

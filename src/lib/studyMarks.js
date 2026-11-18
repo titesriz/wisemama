@@ -1,46 +1,34 @@
 /**
  * What the child last said about a word on the flashcards: "Je connais"
- * (known) or "Pas sûr" (unsure), per profile, keyed by hanzi so a mark made
- * in one deck counts everywhere the word appears. The last tap wins.
- * localStorage key: 'wisemama-study-marks'
- *   { [profileId]: { [hanzi]: { mark: 'known' | 'unsure', at: ISO date } } }
+ * (known) or "Pas sûr" (unsure), per profile. Kept in the results journal
+ * (quizLog.js, questionType 'flashcard-mark') and read back by hanzi, so a
+ * mark made in one deck counts everywhere the word appears. The last tap
+ * wins.
  */
 
-const STORAGE_KEY = 'wisemama-study-marks';
+import { getProfileEvents, lastFlashcardMarks, logQuizEvent } from './quizLog.js';
+
 export const STUDY_MARKS = ['known', 'unsure'];
 
-// Pure: the store with one more mark.
-export function withStudyMark(store, profileId, hanzi, mark, at) {
-  if (!profileId || !hanzi || !STUDY_MARKS.includes(mark)) return store;
-  const profileMarks = { ...(store?.[profileId] || {}), [hanzi]: { mark, at } };
-  return { ...(store || {}), [profileId]: profileMarks };
+export function recordStudyMark(profileId, deckId, word, mark) {
+  if (!profileId || !word?.hanzi || !STUDY_MARKS.includes(mark)) return;
+  logQuizEvent({
+    profileId,
+    deckId: deckId || 'flashcards',
+    charId: word.id || word.hanzi,
+    hanzi: word.hanzi,
+    questionType: 'flashcard-mark',
+    correct: mark === 'known',
+    mark,
+  });
 }
 
-// Pure: the words of the list the child is unsure about.
-export function unsureOf(store, profileId, hanziList = []) {
-  const profileMarks = store?.[profileId] || {};
-  return hanziList.filter((hanzi) => profileMarks[hanzi]?.mark === 'unsure');
-}
-
-function readStore() {
-  if (typeof localStorage === 'undefined') return {};
-  try {
-    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    return parsed && typeof parsed === 'object' ? parsed : {};
-  } catch {
-    return {};
-  }
-}
-
-export function recordStudyMark(profileId, hanzi, mark) {
-  if (typeof localStorage === 'undefined') return;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(withStudyMark(readStore(), profileId, hanzi, mark, new Date().toISOString())));
-  } catch {
-    // storage full or blocked: the marks are a convenience only
-  }
+// Pure: the words of the list last marked "Pas sûr" in these events.
+export function unsureOf(events, hanziList = []) {
+  const marks = lastFlashcardMarks(events);
+  return hanziList.filter((hanzi) => marks[hanzi] === 'unsure');
 }
 
 export function getUnsureHanzi(profileId, hanziList) {
-  return unsureOf(readStore(), profileId, hanziList);
+  return unsureOf(getProfileEvents(profileId), hanziList);
 }
