@@ -5,6 +5,7 @@ import { useSwipeNav } from '../hooks/useSwipeNav.js';
 import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 import { getParentModel } from '../lib/audioStore.js';
 import { speakHanzi } from '../lib/ttsFallback.js';
+import { recordStudyMark } from '../lib/studyMarks.js';
 
 // Builds the initial study queue from the deck in order. A ref (not state)
 // holds the per-session "pas sur" marks so marking a card doesn't itself
@@ -145,6 +146,17 @@ export default function ModuleFrame({
   // A swipe past the card either direction counts as "knows it" - there's
   // no "previous" concept left once Prec/Suiv are gone (see markKnown).
   const swipeHandlers = useSwipeNav(markKnown, markKnown);
+
+  // Only a tap on the buttons is remembered (studyMarks.js, used by the
+  // writing selection): swiping through the deck must not clear a "pas sur".
+  const tapKnown = () => {
+    recordStudyMark(profile?.id, currentWord?.hanzi, 'known');
+    markKnown();
+  };
+  const tapUnsure = () => {
+    recordStudyMark(profile?.id, currentWord?.hanzi, 'unsure');
+    markUnsure();
+  };
 
   useEffect(() => {
     autoPlayRef.current = autoPlay;
@@ -397,10 +409,10 @@ export default function ModuleFrame({
           {children ? <div className="module-content-area">{children}</div> : null}
 
           <div className="module-study-actions">
-            <button type="button" className="module-study-btn module-study-btn-known ui-pressable" onClick={markKnown}>
+            <button type="button" className="module-study-btn module-study-btn-known ui-pressable" onClick={tapKnown}>
               Je connais
             </button>
-            <button type="button" className="module-study-btn module-study-btn-unsure ui-pressable" onClick={markUnsure}>
+            <button type="button" className="module-study-btn module-study-btn-unsure ui-pressable" onClick={tapUnsure}>
               Pas sûr
             </button>
           </div>

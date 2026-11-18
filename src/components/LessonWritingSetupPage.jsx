@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import AvatarRenderer from './AvatarRenderer.jsx';
 import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 import { getAllSeenCharsBefore, getLessonsByOrder } from '../utils/lessons/lessonOrder.js';
-import { getSavedWritingSelection, saveWritingSelection } from '../lib/writingSelection.js';
+import { getUnsureHanzi } from '../lib/studyMarks.js';
 
 const WRITING_LEVELS = ['facile', 'moyen', 'difficile'];
 
@@ -13,6 +13,21 @@ function shuffle(list) {
     [next[i], next[j]] = [next[j], next[i]];
   }
   return next;
+}
+
+// "Sélection" = the cards whose word the child last marked "Pas sûr" on the
+// flashcards (studyMarks.js).
+function unsureCardIdsOf(lesson, profileId) {
+  const cards = (lesson?.cards || []).filter((card) => card?.hanzi);
+  const unsure = new Set(getUnsureHanzi(profileId, cards.map((card) => card.hanzi)));
+  return cards.filter((card) => unsure.has(card.hanzi)).map((card) => card.id);
+}
+
+// The page opens on "Sélection" when the child has "pas sûr" words in this
+// lesson, and on every card otherwise.
+function defaultSelection(lesson, profileId) {
+  const unsure = unsureCardIdsOf(lesson, profileId);
+  return new Set(unsure.length ? unsure : (lesson?.cards || []).map((card) => card.id));
 }
 
 function getCardProgressStars(lessonId, cardId, progressMap) {
@@ -41,15 +56,13 @@ export default function LessonWritingSetupPage({
   onOpenAvatarEditor,
   shellHeader = false,
 }) {
-  const [selectedCardIds, setSelectedCardIds] = useState(() => new Set((lesson?.cards || []).map((card) => card.id)));
+  const [selectedCardIds, setSelectedCardIds] = useState(() => defaultSelection(lesson, profile?.id));
   const [showLessonPicker, setShowLessonPicker] = useState(false);
-  const [savedSelectionIds, setSavedSelectionIds] = useState(() => getSavedWritingSelection(lesson?.id));
   const lessonPickerRef = useRef(null);
 
   useEffect(() => {
-    setSelectedCardIds(new Set((lesson?.cards || []).map((card) => card.id)));
-    setSavedSelectionIds(getSavedWritingSelection(lesson?.id));
-  }, [lesson?.id, lesson?.cards]);
+    setSelectedCardIds(defaultSelection(lesson, profile?.id));
+  }, [lesson?.id, lesson?.cards, profile?.id]);
 
   useEffect(() => {
     if (!showLessonPicker) return undefined;
@@ -111,26 +124,24 @@ export default function LessonWritingSetupPage({
     [lesson?.cards, seenCharsBeforeSet],
   );
 
-  // Only manual taps update the remembered selection; the presets never overwrite it.
   const toggleVocabularySelection = (cardId) => {
     const next = new Set(selectedCardIds);
     if (next.has(cardId)) next.delete(cardId);
     else next.add(cardId);
     setSelectedCardIds(next);
-    const ids = [...next];
-    setSavedSelectionIds(ids);
-    saveWritingSelection(lesson?.id, ids);
   };
+
+  const unsureCardIds = useMemo(() => unsureCardIdsOf(lesson, profile?.id), [lesson, profile?.id]);
 
   const selectionPresets = useMemo(() => {
     const validIds = new Set(vocabulary.map((item) => item.id));
     return [
       { id: 'all', label: 'Tous', ids: vocabulary.map((item) => item.id) },
       { id: 'new', label: 'Nouveaux', ids: newCardIds.filter((id) => validIds.has(id)) },
-      { id: 'saved', label: 'Sélection', ids: savedSelectionIds.filter((id) => validIds.has(id)) },
+      { id: 'saved', label: 'Sélection', ids: unsureCardIds },
       { id: 'none', label: 'Aucun', ids: [] },
     ];
-  }, [vocabulary, newCardIds, savedSelectionIds]);
+  }, [vocabulary, newCardIds, unsureCardIds]);
 
   const activePresetId = useMemo(() => {
     const match = selectionPresets.find((preset) => (
