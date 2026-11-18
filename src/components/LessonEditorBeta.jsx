@@ -4,6 +4,7 @@ import { pinyin as pinyinFromText } from 'pinyin-pro';
 import SuccessBurst from './SuccessBurst.jsx';
 import LessonTextView from './LessonTextView.jsx';
 import { useLessons } from '../context/LessonsContext.jsx';
+import { isBackOffice } from '../config.js';
 import { generateLessonFlashcards } from '../lib/flashcardGeneration.js';
 import { buildLessonsSyncEnvelope, extractLessonsFromPayload, isSyncEnvelope } from '../lib/lessonSyncFormat.js';
 import { useUiSounds } from '../hooks/useUiSounds.js';
@@ -223,7 +224,17 @@ function splitCanvasIntoLineBlocks(canvas) {
 }
 
 export default function LessonEditorBeta({ onBack, onSelectLesson, initialLessonId = '', viewMode = 'all' }) {
-  const { lessons, createLesson, updateLesson, duplicateLesson, removeLesson, replaceLessons } = useLessons();
+  const {
+    lessons,
+    createLesson,
+    updateLesson,
+    duplicateLesson,
+    removeLesson,
+    replaceLessons,
+    canEditPublishedLesson,
+    getPacks,
+    repo,
+  } = useLessons();
   const sounds = useUiSounds();
 
   const importRef = useRef(null);
@@ -258,8 +269,13 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
     [lessons, selectedLessonId],
   );
   // Published lessons ship with the app and are read-only here: the way to
-  // change one is to duplicate it into a personal lesson.
+  // change one is to duplicate it into a personal lesson. In the back office
+  // they are edited in place and saved to the pack files of the repo.
   const isPublishedSelection = Boolean(selectedLesson?.published);
+  const readOnly = isPublishedSelection && !canEditPublishedLesson(selectedLessonId);
+  const selectedPackName = isPublishedSelection
+    ? getPacks().find((pack) => pack.id === selectedLesson?.packId)?.name || selectedLesson?.packId
+    : '';
   const orderedLessons = useMemo(() => getLessonsByOrder(lessons), [lessons]);
 
   const uniqueChars = useMemo(() => extractUniqueChars(sourceText), [sourceText]);
@@ -335,7 +351,7 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
 
   const addVocabWord = (hanzi) => {
     if (!selectedLessonId || !hanzi || vocabRefHanziSet.has(hanzi)) return;
-    if (isPublishedSelection) {
+    if (readOnly) {
       applyStatus('Lecon publiee : duplique-la pour la modifier.', 'error');
       return;
     }
@@ -349,7 +365,7 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
 
   const removeVocabWord = (hanzi) => {
     if (!selectedLessonId) return;
-    if (isPublishedSelection) {
+    if (readOnly) {
       applyStatus('Lecon publiee : duplique-la pour la modifier.', 'error');
       return;
     }
@@ -370,7 +386,7 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
   const createAndAddWord = () => {
     const hanzi = trimmedVocabQuery;
     if (!hanzi || !selectedLessonId) return;
-    if (isPublishedSelection) {
+    if (readOnly) {
       applyStatus('Lecon publiee : duplique-la pour la modifier.', 'error');
       return;
     }
@@ -451,7 +467,7 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
     [title, lessonOrder, sourceText, cardsDraft, selectedLesson, selectedLessonId, lessons],
   );
   const draftStarted = Boolean(selectedLessonId || title.trim() || sourceText.trim());
-  const showChecks = draftStarted && !isPublishedSelection;
+  const showChecks = draftStarted && !readOnly;
 
   const goToIssue = (issue) => {
     const { field, cardIndex } = issue.target || {};
@@ -636,7 +652,7 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
   };
 
   const saveLesson = () => {
-    if (isPublishedSelection) {
+    if (readOnly) {
       applyStatus('Lecon publiee : duplique-la pour la modifier.', 'error');
       return;
     }
@@ -688,7 +704,7 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
     if (selectedLessonId) {
       updateLesson(selectedLessonId, payload);
       onSelectLesson?.(selectedLessonId);
-      applyStatus(`Leçon enregistrée.${toCheck}`);
+      applyStatus(`${isPublishedSelection ? 'Leçon enregistrée dans le dépôt.' : 'Leçon enregistrée.'}${toCheck}`);
       return;
     }
 
@@ -717,11 +733,14 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
       applyStatus('Selectionne une lecon a supprimer.', 'error');
       return;
     }
-    if (isPublishedSelection) {
+    if (readOnly) {
       applyStatus('Lecon publiee : elle ne peut pas etre supprimee.', 'error');
       return;
     }
-    if (!window.confirm('Supprimer cette lecon ?')) return;
+    const question = isPublishedSelection
+      ? `Retirer cette leçon du pack publié « ${selectedPackName} » ? Le fichier du dépôt sera modifié.`
+      : 'Supprimer cette lecon ?';
+    if (!window.confirm(question)) return;
     removeLesson(selectedLessonId);
     loadLesson('');
     applyStatus('Lecon supprimee.');
@@ -865,7 +884,7 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
           <p>Texte source, apercu enfant, edition fiche par fiche.</p>
         </div>
         <div className="lesson-pro-header-actions">
-          <button type="button" className="button ui-pressable" onClick={saveLesson} disabled={isPublishedSelection}>💾 Sauvegarder</button>
+          <button type="button" className="button ui-pressable" onClick={saveLesson} disabled={readOnly}>💾 Sauvegarder</button>
           <button
             type="button"
             className="button secondary ui-pressable"
@@ -882,9 +901,24 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
         </div>
       </header>
 
-      {isPublishedSelection ? (
+      {isPublishedSelection && !readOnly ? (
+        <div className="lesson-readonly-note lesson-backoffice-note">
+          <span>
+            Back office · leçon publiée du pack « {selectedPackName} ». Sauvegarder écrit dans le fichier du pack
+            (src/data/packs/{selectedLesson?.packId}.json) ; « Publier » dans l’atelier de packs en fait un commit.
+          </span>
+        </div>
+      ) : null}
+
+      {isBackOffice && repo.error ? <p className="error-line">{repo.error}</p> : null}
+
+      {readOnly ? (
         <div className="lesson-readonly-note">
-          <span>Leçon publiée, en lecture seule. Pour l’adapter, duplique-la : la copie va dans « Mes leçons ».</span>
+          <span>
+            {isBackOffice
+              ? 'Leçon publiée à l’ancien format (fiches écrites dans la leçon) : le back office ne la modifie pas. Tu peux la déplacer dans l’atelier de packs, ou la dupliquer.'
+              : 'Leçon publiée, en lecture seule. Pour l’adapter, duplique-la : la copie va dans « Mes leçons ».'}
+          </span>
           <button type="button" className="button secondary ui-pressable" onClick={handleDuplicateLesson}>
             Dupliquer pour modifier
           </button>
@@ -1037,7 +1071,7 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
 
           <div className="lesson-beta-actions">
             <button type="button" className="button secondary ui-pressable" onClick={handleDuplicateLesson}>Dupliquer lecon</button>
-            <button type="button" className="button secondary ui-pressable" onClick={handleDeleteLesson} disabled={isPublishedSelection}>Supprimer lecon</button>
+            <button type="button" className="button secondary ui-pressable" onClick={handleDeleteLesson} disabled={readOnly}>Supprimer lecon</button>
             <button type="button" className="button secondary ui-pressable" onClick={exportAllLessons}>Export tout</button>
             <button type="button" className="button secondary ui-pressable" onClick={() => importRef.current?.click()}>Import JSON</button>
             <input ref={importRef} type="file" accept="application/json" style={{ display: 'none' }} onChange={importLessonsFile} />

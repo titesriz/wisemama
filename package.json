@@ -7,6 +7,7 @@
     "test": "node --test",
     "dev": "vite",
     "dev:share": "vite --mode share",
+    "backoffice": "vite --mode backoffice",
     "build:character-structure": "node scripts/build-character-structure.mjs",
     "build": "vite build",
     "build:share": "vite build --mode share",

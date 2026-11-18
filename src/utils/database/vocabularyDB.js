@@ -10,7 +10,7 @@
  * a published word was added to. Readers always get the merged view.
  */
 
-import { getPublishedWords, getPublishedWord } from './publishedContent.js';
+import { getPublishedWords, getPublishedWord, getPublishedVersion } from './publishedContent.js';
 import { mergeVocabulary, toLocalWord } from './contentLayers.js';
 
 const STORAGE_KEY = 'vocabulary-database';
@@ -30,8 +30,9 @@ const STORAGE_KEY = 'vocabulary-database';
  * @property {string[]} sources
  */
 
-// The merged view is rebuilt only when the stored layer changes.
-let mergedCache = { raw: null, words: null };
+// The merged view is rebuilt only when the stored layer or the published
+// content (back office) changes.
+let mergedCache = { raw: null, version: -1, words: null };
 
 function parseLocalWords(raw) {
   if (!raw) return [];
@@ -45,9 +46,10 @@ function parseLocalWords(raw) {
 
 export function getAllWords() {
   const raw = localStorage.getItem(STORAGE_KEY) || '';
-  if (mergedCache.words && mergedCache.raw === raw) return mergedCache.words;
+  const version = getPublishedVersion();
+  if (mergedCache.words && mergedCache.raw === raw && mergedCache.version === version) return mergedCache.words;
   const words = mergeVocabulary(getPublishedWords(), parseLocalWords(raw));
-  mergedCache = { raw, words };
+  mergedCache = { raw, version, words };
   return words;
 }
 

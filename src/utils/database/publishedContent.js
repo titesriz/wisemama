@@ -3,34 +3,74 @@
  * Read-only for families, and always read from here - never copied into
  * localStorage - so a new app version updates it without touching anything
  * the family created (see contentLayers.js).
+ *
+ * In the back office the page changes it in memory, with the same changeset
+ * the local server writes to the files (applyPublishedChangeset).
  */
 
 import packManifest from '../../data/packs/manifest.json';
-import packCore from '../../data/packs/core.json';
-import packLegacyTest from '../../data/packs/legacy-test.json';
-import packHsk1 from '../../data/packs/hsk1.json';
 import bundledCharacterDb from '../../data/character-database.json';
 import bundledVocabularyDb from '../../data/vocabulary-database.json';
 import { enrichCharacterDatabase, enrichCharacterRecord } from '../../lib/characterStructure.js';
+import { applyChangeset } from '../../lib/backoffice/changeset.js';
 
-// Each pack file is a flat lesson array already tagged with its own packId.
-const PACK_FILES = { core: packCore, 'legacy-test': packLegacyTest, hsk1: packHsk1 };
+// One file per pack (src/data/packs/<id>.json), each a flat lesson array
+// already tagged with its own packId; the manifest says which ones ship.
+const packFiles = import.meta.glob('../../data/packs/*.json', { eager: true, import: 'default' });
 
-const publishedLessons = packManifest.flatMap((pack) => {
-  const lessons = PACK_FILES[pack.id];
+function packFile(packId) {
+  const lessons = packFiles[`../../data/packs/${packId}.json`];
   return Array.isArray(lessons) ? lessons : [];
-});
-const publishedLessonIds = new Set(publishedLessons.map((lesson) => lesson.id));
+}
 
-const publishedCharacters = enrichCharacterDatabase(
-  bundledCharacterDb && typeof bundledCharacterDb === 'object' ? bundledCharacterDb : {},
-);
+const manifest = Array.isArray(packManifest) ? packManifest : [];
+let content = {
+  manifest,
+  packs: Object.fromEntries(manifest.map((pack) => [pack.id, packFile(pack.id)])),
+  characters: bundledCharacterDb && typeof bundledCharacterDb === 'object' ? bundledCharacterDb : {},
+  words: Array.isArray(bundledVocabularyDb) ? bundledVocabularyDb : [],
+};
 
-const publishedWords = Array.isArray(bundledVocabularyDb) ? bundledVocabularyDb : [];
-const publishedWordsByHanzi = new Map(publishedWords.map((word) => [word.hanzi, word]));
+// Bumped on every in-memory change, so caches built on top know to rebuild.
+let version = 0;
+let publishedLessons = [];
+let publishedLessonIds = new Set();
+let publishedCharacters = {};
+let publishedWordsByHanzi = new Map();
+
+function rebuild() {
+  publishedLessons = content.manifest.flatMap((pack) => content.packs[pack.id] || []);
+  publishedLessonIds = new Set(publishedLessons.map((lesson) => lesson.id));
+  publishedCharacters = enrichCharacterDatabase(content.characters);
+  publishedWordsByHanzi = new Map(content.words.map((word) => [word.hanzi, word]));
+}
+rebuild();
+
+export function getPublishedVersion() {
+  return version;
+}
+
+export function getPublishedContent() {
+  return content;
+}
+
+// Back office only. Throws (and changes nothing) on an invalid changeset.
+export function applyPublishedChangeset(changeset) {
+  content = applyChangeset(content, changeset).content;
+  version += 1;
+  rebuild();
+}
+
+// Back office only: puts back a state from getPublishedContent() when the
+// local server refused a change already shown.
+export function restorePublishedContent(previous) {
+  content = previous;
+  version += 1;
+  rebuild();
+}
 
 export function getPublishedPacks() {
-  return packManifest;
+  return content.manifest;
 }
 
 export function getPublishedLessons() {
@@ -50,7 +90,7 @@ export function isPublishedCharacter(hanzi) {
 }
 
 export function getPublishedWords() {
-  return publishedWords;
+  return content.words;
 }
 
 export function getPublishedWord(hanzi) {

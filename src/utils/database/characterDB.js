@@ -9,13 +9,14 @@
  * get the merged view; treat the returned records as read-only.
  */
 
-import { getPublishedCharacters, enrichLocalCharacter } from './publishedContent.js';
+import { getPublishedCharacters, getPublishedVersion, enrichLocalCharacter } from './publishedContent.js';
 import { mergeCharacters, toLocalCharacter } from './contentLayers.js';
 
 const STORAGE_KEY = 'character-database';
 
-// The merged view is rebuilt only when the stored layer changes.
-let mergedCache = { raw: null, db: null };
+// The merged view is rebuilt only when the stored layer or the published
+// content (back office) changes.
+let mergedCache = { raw: null, version: -1, db: null };
 
 function parseLocalCharacters(raw) {
   if (!raw) return {};
@@ -120,9 +121,10 @@ function saveCharacter(hanzi, record) {
  */
 export function getAllCharacters() {
   const raw = localStorage.getItem(STORAGE_KEY) || '';
-  if (mergedCache.db && mergedCache.raw === raw) return mergedCache.db;
+  const version = getPublishedVersion();
+  if (mergedCache.db && mergedCache.raw === raw && mergedCache.version === version) return mergedCache.db;
   const db = mergeCharacters(getPublishedCharacters(), parseLocalCharacters(raw), enrichLocalCharacter);
-  mergedCache = { raw, db };
+  mergedCache = { raw, version, db };
   return db;
 }
 

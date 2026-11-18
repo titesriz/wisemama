@@ -1,9 +1,68 @@
 import { useState } from 'react';
 import { useLessons } from '../context/LessonsContext.jsx';
 import { lessonsOfPack } from '../utils/database/packWorkshop.js';
+import { isBackOffice } from '../config.js';
 
 // Lessons outside any pack are shown as one more group, under this id.
 const NO_PACK = '';
+
+const FILE_STATUS = { M: 'modifié', '??': 'nouveau', A: 'ajouté', D: 'supprimé', R: 'renommé' };
+
+// Back office: what is written in the repo and not committed yet, and the
+// button that commits it (on the current branch, never pushed).
+function RepoBar({ repo, onPublish }) {
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const count = repo.changes.length;
+  const branch = repo.branch || '…';
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setBusy(true);
+    const done = await onPublish(message);
+    setBusy(false);
+    if (done) setMessage('');
+  };
+
+  return (
+    <div className="pack-workshop-repo" aria-label="Dépôt">
+      <p>
+        <strong>Dépôt</strong> · branche <code>{branch}</code> ·{' '}
+        {repo.saving
+          ? 'écriture des fichiers…'
+          : count
+            ? `${count} fichier${count > 1 ? 's' : ''} modifié${count > 1 ? 's' : ''}, pas encore publié${count > 1 ? 's' : ''}`
+            : 'rien à publier'}
+      </p>
+      {count ? (
+        <ul>
+          {repo.changes.map((change) => (
+            <li key={change.path}>
+              <code>{change.path}</code> · {FILE_STATUS[change.status] || change.status}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <form className="pack-workshop-form" onSubmit={submit}>
+        <label>
+          Message du commit
+          <input
+            id="backoffice-commit-message"
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+            placeholder="Contenu : mise à jour des packs"
+          />
+        </label>
+        <div className="parent-list-actions">
+          <button type="submit" className="vocab-select-btn ui-pressable" disabled={!count || busy || repo.saving > 0}>
+            {busy ? 'Publication…' : 'Publier (commit)'}
+          </button>
+        </div>
+      </form>
+      <small>Le commit est créé sur la branche {branch}, sans push : tu pousses et fusionnes vers main toi-même.</small>
+    </div>
+  );
+}
 
 export default function PackWorkshop({ onOpenLesson, onExportPack }) {
   const {
@@ -16,6 +75,9 @@ export default function PackWorkshop({ onOpenLesson, onExportPack }) {
     movePack,
     moveLessonInPack,
     moveLessonToPack,
+    publishPack,
+    publishContent,
+    repo,
   } = useLessons();
 
   const [openGroupIds, setOpenGroupIds] = useState([]);
@@ -29,6 +91,7 @@ export default function PackWorkshop({ onOpenLesson, onExportPack }) {
 
   const packs = getPacks();
   const personalPacks = packs.filter((pack) => pack.personal);
+  const publishedPacks = packs.filter((pack) => !pack.personal);
   const looseLessons = lessonsOfPack(getPackLessons(NO_PACK), NO_PACK);
   const groups = [
     ...packs.map((pack) => ({ ...pack, lessons: lessonsOfPack(getPackLessons(pack.id), pack.id) })),
@@ -101,10 +164,43 @@ export default function PackWorkshop({ onOpenLesson, onExportPack }) {
   };
 
   const handleMoveToPack = (lesson, targetId) => {
+    const target = packs.find((pack) => pack.id === targetId);
+    if (target && !target.personal && !lesson.published) {
+      const question = `Publier « ${lesson.title} » dans le pack « ${target.name} » ? Elle quitte « Mes leçons » de ce navigateur et va dans le fichier du pack, dans le dépôt.`;
+      if (!window.confirm(question)) return;
+    }
     moveLessonToPack(lesson.id, targetId);
-    const target = personalPacks.find((pack) => pack.id === targetId);
     setOpenGroupIds((prev) => (prev.includes(targetId) ? prev : [...prev, targetId]));
     say(`« ${lesson.title} » déplacée vers ${target ? `« ${target.name} »` : '« Mes leçons (hors pack) »'}.`);
+  };
+
+  const handlePublishPack = (pack) => {
+    const count = pack.lessons.length;
+    const question = `Publier le pack « ${pack.name} »${count ? ` et ses ${count} leçon${count > 1 ? 's' : ''}` : ''} dans le dépôt ? Il devient un pack publié et quitte les packs de ce navigateur.`;
+    if (!window.confirm(question)) return;
+    const published = publishPack(pack.id);
+    if (!published) {
+      say('Publication impossible.', 'error');
+      return;
+    }
+    setOpenGroupIds((prev) => [...prev, published.id]);
+    say(`Pack « ${pack.name} » écrit dans le dépôt (src/data/packs/${published.id}.json). « Publier (commit) » ci-dessus pour le valider.`);
+  };
+
+  const handlePublishRepo = async (message) => {
+    try {
+      const result = await publishContent(message);
+      if (!result.committed) {
+        say('Rien à publier : les fichiers du dépôt sont déjà à jour.');
+        return true;
+      }
+      const files = result.files?.length || 0;
+      say(`Publié : commit ${result.commit} sur ${result.branch} (${files} fichier${files > 1 ? 's' : ''}). Pas de push.`);
+      return true;
+    } catch (error) {
+      say(error.message, 'error');
+      return false;
+    }
   };
 
   return (
@@ -116,10 +212,13 @@ export default function PackWorkshop({ onOpenLesson, onExportPack }) {
         </button>
       </div>
       <p className="parent-panel-subtitle">
-        Crée tes packs, range-y tes leçons et choisis leur ordre. Les packs publiés sont en lecture seule :
-        pour adapter une de leurs leçons, ouvre-la et duplique-la.
+        {isBackOffice
+          ? 'Back office : les packs publiés se modifient ici et dans l’éditeur de leçons, chaque changement est écrit dans les fichiers du dépôt. Publie ton pack perso ou range une leçon dans un pack publié pour la publier.'
+          : 'Crée tes packs, range-y tes leçons et choisis leur ordre. Les packs publiés sont en lecture seule : pour adapter une de leurs leçons, ouvre-la et duplique-la.'}
       </p>
 
+      {isBackOffice ? <RepoBar repo={repo} onPublish={handlePublishRepo} /> : null}
+      {isBackOffice && repo.error ? <p className="error-line">{repo.error}</p> : null}
       {status ? <p className={status.type === 'error' ? 'error-line' : 'ok-line wm-ok-line'}>{status.text}</p> : null}
 
       {showCreate ? (
@@ -148,7 +247,7 @@ export default function PackWorkshop({ onOpenLesson, onExportPack }) {
       <div className="parent-list">
         {groups.map((group) => {
           const isOpen = openGroupIds.includes(group.id);
-          const isEditing = editingPackId === group.id && group.personal;
+          const isEditing = editingPackId === group.id && (group.personal || (isBackOffice && !group.loose));
           const personalIndex = personalPacks.findIndex((pack) => pack.id === group.id);
           const count = group.lessons.length;
           return (
@@ -184,7 +283,10 @@ export default function PackWorkshop({ onOpenLesson, onExportPack }) {
                         <strong>
                           {group.name}
                           {group.loose ? null : (
-                            <span className="vocab-editor-type-tag"> {group.personal ? 'perso' : 'publié · lecture seule'}</span>
+                            <span className="vocab-editor-type-tag">
+                              {' '}
+                              {group.personal ? 'perso' : isBackOffice ? 'publié · dépôt' : 'publié · lecture seule'}
+                            </span>
                           )}
                         </strong>
                         <p>
@@ -221,7 +323,16 @@ export default function PackWorkshop({ onOpenLesson, onExportPack }) {
                             <button type="button" className="vocab-select-btn ui-pressable" onClick={() => handleDelete(group)}>
                               Supprimer
                             </button>
+                            {isBackOffice ? (
+                              <button type="button" className="vocab-select-btn ui-pressable" onClick={() => handlePublishPack(group)}>
+                                Publier dans le dépôt
+                              </button>
+                            ) : null}
                           </>
+                        ) : isBackOffice ? (
+                          <button type="button" className="vocab-select-btn ui-pressable" onClick={() => startEdit(group)}>
+                            Renommer
+                          </button>
                         ) : null}
                         <button type="button" className="vocab-select-btn ui-pressable" onClick={() => onExportPack?.(group.id)}>
                           Exporter
@@ -250,7 +361,7 @@ export default function PackWorkshop({ onOpenLesson, onExportPack }) {
                           <small> · {lesson.cards?.length || 0} fiches</small>
                         </span>
                         <div className="parent-list-actions">
-                          {lesson.published ? null : (
+                          {lesson.published && !isBackOffice ? null : (
                             <>
                               <button
                                 type="button"
@@ -277,12 +388,23 @@ export default function PackWorkshop({ onOpenLesson, onExportPack }) {
                                 aria-label={`Déplacer ${lesson.title} vers un autre pack`}
                               >
                                 <option value="__none" disabled>Déplacer vers…</option>
-                                {group.loose ? null : <option value={NO_PACK}>Mes leçons (hors pack)</option>}
-                                {personalPacks
-                                  .filter((pack) => pack.id !== group.id)
-                                  .map((pack) => (
-                                    <option key={pack.id} value={pack.id}>{pack.name}</option>
-                                  ))}
+                                {group.loose || lesson.published ? null : <option value={NO_PACK}>Mes leçons (hors pack)</option>}
+                                {lesson.published
+                                  ? null
+                                  : personalPacks
+                                    .filter((pack) => pack.id !== group.id)
+                                    .map((pack) => (
+                                      <option key={pack.id} value={pack.id}>{pack.name}</option>
+                                    ))}
+                                {isBackOffice ? (
+                                  <optgroup label={lesson.published ? 'Autre pack publié' : 'Publier dans un pack publié'}>
+                                    {publishedPacks
+                                      .filter((pack) => pack.id !== group.id)
+                                      .map((pack) => (
+                                        <option key={pack.id} value={pack.id}>{pack.name}</option>
+                                      ))}
+                                  </optgroup>
+                                ) : null}
                               </select>
                             </>
                           )}

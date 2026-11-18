@@ -239,6 +239,37 @@
   background: var(--wm-color-surface-soft);
 }
 
+.pack-workshop-repo {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: var(--wm-radius-sm);
+  border: 1px dashed var(--parent-border);
+  background: var(--wm-color-surface);
+  color: var(--parent-text-strong);
+  font-size: 14px;
+}
+
+.pack-workshop-repo p,
+.pack-workshop-repo ul {
+  margin: 0;
+}
+
+.pack-workshop-repo ul {
+  padding-left: 18px;
+  color: var(--parent-text-soft);
+}
+
+.pack-workshop-repo code {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.pack-workshop-repo small {
+  color: var(--parent-text-soft);
+}
+
 .pack-workshop-group {
   display: grid;
   gap: 6px;

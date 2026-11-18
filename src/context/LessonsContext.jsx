@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { isBackOffice } from '../config.js';
 import { enrichCharacterRecord } from '../lib/characterStructure.js';
 import { getLessonsByOrder, normalizeLessonOrder } from '../utils/lessons/lessonOrder.js';
 import {
@@ -6,6 +7,7 @@ import {
   createLesson as createLessonV2,
   updateLesson as updateLessonV2,
   deleteLesson as deleteLessonV2,
+  setAllLessons as setAllLessonsV2,
 } from '../utils/database/lessonDB.js';
 import {
   getCharacter,
@@ -18,7 +20,23 @@ import {
   getAllWords as getAllVocabWords,
 } from '../utils/database/vocabularyDB.js';
 import { migrateLessonsV1ToV2 } from '../utils/database/migration.js';
-import { getPublishedPacks, getPublishedLessons, isPublishedLesson } from '../utils/database/publishedContent.js';
+import {
+  getPublishedPacks,
+  getPublishedLessons,
+  getPublishedWords,
+  isPublishedLesson,
+  getPublishedContent,
+  applyPublishedChangeset,
+  restorePublishedContent,
+} from '../utils/database/publishedContent.js';
+import { saveToRepo, getRepoStatus, publishRepo } from '../utils/database/repoContent.js';
+import {
+  characterChangesForLesson,
+  wordChangesForLesson,
+  mergeContentChanges,
+  hasEditableFormat,
+  packIdFromName,
+} from '../lib/backoffice/changeset.js';
 import { runStorageSplit, PRE_SPLIT_BACKUP_KEY } from '../utils/database/storageSplit.js';
 import { getPersonalPacks, savePersonalPacks } from '../utils/database/personalPackDB.js';
 import {
@@ -28,6 +46,7 @@ import {
   movePack as movePackInList,
   moveLessonInPack as planLessonMove,
   orderAtEndOfPack,
+  lessonsOfPack,
 } from '../utils/database/packWorkshop.js';
 import { addLink as addLessonLink, getAllLinks as getAllLessonLinks } from '../utils/database/lessonLinksDB.js';
 
@@ -38,17 +57,17 @@ const LessonsContext = createContext(null);
 // Lesson packs: published packs ship with the app as separate files
 // (publishedContent.js), so a pack can be toggled off (hidden everywhere) or
 // exported on its own without touching the rest of the content.
-const packManifest = getPublishedPacks();
 const enabledPacksStorageKey = 'wisemama-enabled-packs';
 
 function loadEnabledPackIds() {
+  const all = getPublishedPacks().map((pack) => pack.id);
   try {
     const raw = localStorage.getItem(enabledPacksStorageKey);
-    if (!raw) return packManifest.map((pack) => pack.id);
+    if (!raw) return all;
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : packManifest.map((pack) => pack.id);
+    return Array.isArray(parsed) ? parsed : all;
   } catch {
-    return packManifest.map((pack) => pack.id);
+    return all;
   }
 }
 
@@ -389,6 +408,30 @@ function loadPersonalLessons() {
   return getAllLessonsV2().filter((lesson) => lesson?.id && !isPublishedLesson(lesson.id));
 }
 
+function publishedRecord(lessonId) {
+  return getPublishedLessons().find((lesson) => lesson.id === lessonId) || null;
+}
+
+function isPublishedPack(packId) {
+  return Boolean(packId) && getPublishedPacks().some((pack) => pack.id === packId);
+}
+
+// Back office: what a lesson brings to the character and word files.
+function contentChangesFor(record, cards = []) {
+  return {
+    characters: characterChangesForLesson(
+      { lessonId: record.id, characterRefs: record.characterRefs || [], cards },
+      getPublishedContent().characters,
+      getCharacter,
+    ),
+    words: wordChangesForLesson(
+      { lessonId: record.id, vocabularyRefs: record.vocabularyRefs || [] },
+      new Map(getPublishedWords().map((word) => [word.hanzi, word])),
+      getVocabWord,
+    ),
+  };
+}
+
 function loadAllExpanded() {
   const published = getPublishedLessons().map((lesson) => expandLessonFromV2({ ...lesson, published: true }));
   const personal = loadPersonalLessons().map((lesson) => expandLessonFromV2({ ...lesson, published: false }));
@@ -489,7 +532,7 @@ export function LessonsProvider({ children }) {
   // A lesson whose pack no longer exists stays reachable, like one outside
   // any pack, instead of disappearing with it.
   const lessons = useMemo(() => {
-    const knownPackIds = new Set([...packManifest, ...personalPacks].map((pack) => pack.id));
+    const knownPackIds = new Set([...getPublishedPacks(), ...personalPacks].map((pack) => pack.id));
     return allLessons.filter(
       (lesson) => !lesson.packId || !knownPackIds.has(lesson.packId) || enabledPackIds.includes(lesson.packId),
     );
@@ -500,6 +543,115 @@ export function LessonsProvider({ children }) {
     const refreshed = loadAllExpanded();
     setAllLessons(refreshed);
     return refreshed;
+  };
+
+  // --- Back office: published content written to the repo files by the
+  // local server, then committed with publishContent. ---
+
+  const [repo, setRepo] = useState({ saving: 0, error: '', branch: '', changes: [], lastCommit: '' });
+  const repoQueue = useRef(Promise.resolve());
+
+  const refreshRepoStatus = () => {
+    if (!isBackOffice) return Promise.resolve(null);
+    return getRepoStatus().then(
+      (result) => {
+        setRepo((prev) => ({ ...prev, branch: result.branch, changes: result.changes }));
+        return result;
+      },
+      (error) => {
+        setRepo((prev) => ({ ...prev, error: error.message }));
+        return null;
+      },
+    );
+  };
+
+  useEffect(() => {
+    refreshRepoStatus();
+  }, []);
+
+  // Shows the change at once, then has the local server write it (one write
+  // at a time, in order). If the server refuses it, the page goes back to
+  // what it showed before and says why.
+  const writeToRepo = (changeset, { onSaved, onFailed } = {}) => {
+    if (!isBackOffice) return false;
+    const before = getPublishedContent();
+    try {
+      applyPublishedChangeset(changeset);
+    } catch (error) {
+      setRepo((prev) => ({ ...prev, error: error.message }));
+      return false;
+    }
+    reloadLessons();
+    setRepo((prev) => ({ ...prev, saving: prev.saving + 1, error: '' }));
+    repoQueue.current = repoQueue.current
+      .then(() => saveToRepo(changeset))
+      .then(
+        () => {
+          onSaved?.();
+          reloadLessons();
+          setRepo((prev) => ({ ...prev, saving: prev.saving - 1 }));
+          refreshRepoStatus();
+        },
+        (error) => {
+          restorePublishedContent(before);
+          onFailed?.();
+          reloadLessons();
+          setRepo((prev) => ({ ...prev, saving: prev.saving - 1, error: `Pas écrit dans le dépôt : ${error.message}` }));
+        },
+      );
+    return true;
+  };
+
+  // Lessons whose cards are written inside the record can be moved but not
+  // edited (see hasEditableFormat).
+  const canEditPublishedLesson = (lessonId) => isBackOffice && hasEditableFormat(publishedRecord(lessonId));
+
+  // Personal lessons become published lessons of packId (an existing
+  // published pack, or one created by the same changeset). They leave this
+  // browser's storage before the write, since writing a new pack file makes
+  // Vite reload the page, and come back if the write fails.
+  const promoteLessons = (lessonIds, packId, { packs = [], keepOrder = false, removePersonalPackId = '' } = {}) => {
+    const personal = loadPersonalLessons();
+    let nextOrder = orderAtEndOfPack(getPublishedLessons(), packId);
+    const records = [];
+    const changes = [];
+    lessonIds.forEach((lessonId) => {
+      const stored = personal.find((lesson) => lesson.id === lessonId);
+      if (!stored) return;
+      const order = keepOrder && stored.order ? stored.order : nextOrder++;
+      const record = { ...stored, packId, order, lastUpdated: stampNow() };
+      records.push(record);
+      changes.push(contentChangesFor(record, expandLessonFromV2(stored).cards));
+    });
+    if (!records.length && !packs.length) return false;
+    const storedLessons = getAllLessonsV2();
+    const storedPacks = getPersonalPacks();
+    const promotedIds = new Set(records.map((record) => record.id));
+    const putBack = () => {
+      setAllLessonsV2(storedLessons);
+      if (savePersonalPacks(storedPacks)) setPersonalPacks(storedPacks);
+    };
+    const changeset = { packs, lessons: records, ...mergeContentChanges(changes) };
+    setAllLessonsV2(storedLessons.filter((lesson) => !promotedIds.has(lesson.id)));
+    if (removePersonalPackId) {
+      const remaining = storedPacks.filter((pack) => pack.id !== removePersonalPackId);
+      if (savePersonalPacks(remaining)) setPersonalPacks(remaining);
+    }
+    if (!writeToRepo(changeset, { onFailed: putBack })) {
+      putBack();
+      reloadLessons();
+      return false;
+    }
+    return true;
+  };
+
+  // Commits the content files on the current branch (never pushes).
+  const publishContent = async (message) => {
+    await repoQueue.current;
+    const result = await publishRepo(message);
+    setRepo((prev) => ({ ...prev, error: '', lastCommit: result.commit || prev.lastCommit }));
+    await refreshRepoStatus();
+    return result;
   };
 
   useEffect(() => {
@@ -555,13 +707,21 @@ export function LessonsProvider({ children }) {
   };
 
   const removeLesson = (lessonId) => {
-    if (isPublishedLesson(lessonId)) return;
+    if (isPublishedLesson(lessonId)) {
+      if (isBackOffice) writeToRepo({ removeLessonIds: [lessonId] });
+      return;
+    }
     deleteLessonV2(lessonId);
     reloadLessons();
   };
 
   const updateLessonTitle = (lessonId, title) => {
-    if (isPublishedLesson(lessonId)) return;
+    if (isPublishedLesson(lessonId)) {
+      if (canEditPublishedLesson(lessonId)) {
+        writeToRepo({ lessons: [{ ...publishedRecord(lessonId), title, lastUpdated: stampNow() }] });
+      }
+      return;
+    }
     updateLessonV2(lessonId, { title, lastUpdated: stampNow() });
     reloadLessons();
   };
@@ -652,7 +812,8 @@ export function LessonsProvider({ children }) {
   };
 
   const updateLesson = (lessonId, patch = {}) => {
-    if (isPublishedLesson(lessonId)) return null;
+    const isPublished = isPublishedLesson(lessonId);
+    if (isPublished && !canEditPublishedLesson(lessonId)) return null;
     const nextOrder = normalizeLessonOrder(patch?.order, undefined);
     const cards = Array.isArray(patch?.cards) ? patch.cards : null;
     const cardMap = cards ? buildCardMapFromCards(cards) : undefined;
@@ -668,6 +829,15 @@ export function LessonsProvider({ children }) {
       ...(cardMap ? { cardMap } : {}),
       lastUpdated: stampNow(),
     };
+    if (isPublished) {
+      // Back office: the pack file, plus what the cards say about each
+      // character, and words that only existed in this browser.
+      const existing = publishedRecord(lessonId);
+      const record = { ...existing, ...updates, id: lessonId, packId: existing.packId };
+      if (!writeToRepo({ lessons: [record], ...contentChangesFor(record, cards || []) })) return null;
+      const saved = publishedRecord(lessonId);
+      return saved ? expandLessonFromV2({ ...saved, published: true }) : null;
+    }
     updateLessonV2(lessonId, updates);
     if (cards) {
       cards.forEach((card) => upsertCharacterFromCard(card, lessonId));
@@ -738,7 +908,7 @@ export function LessonsProvider({ children }) {
   // Published packs first, then the family's own, each in its own order.
   const getPacks = () =>
     [
-      ...packManifest.map((pack) => ({ ...pack, personal: false })),
+      ...getPublishedPacks().map((pack) => ({ ...pack, personal: false })),
       ...personalPacks.map((pack) => ({ ...pack, personal: true })),
     ].map((pack) => ({
       ...pack,
@@ -772,17 +942,47 @@ export function LessonsProvider({ children }) {
     return added.pack;
   };
 
-  const updatePack = (packId, patch) => storePersonalPacks(editPack(personalPacks, packId, patch));
+  const updatePack = (packId, patch) => {
+    const published = getPublishedPacks().find((pack) => pack.id === packId);
+    if (published) {
+      const [edited] = editPack([published], packId, patch);
+      return writeToRepo({ packs: [edited] });
+    }
+    return storePersonalPacks(editPack(personalPacks, packId, patch));
+  };
+
+  // Back office: a personal pack and its lessons become a published pack,
+  // in a new file named after the pack. Returns { id, lessonCount } or null.
+  const publishPack = (packId) => {
+    const pack = personalPacks.find((item) => item.id === packId);
+    if (!isBackOffice || !pack) return null;
+    const id = packIdFromName(pack.name, getPublishedPacks().map((item) => item.id));
+    const lessonIds = lessonsOfPack(loadPersonalLessons(), packId).map((lesson) => lesson.id);
+    // Enabled first: the write may reload the page.
+    setPackEnabled(id, true);
+    const ok = promoteLessons(lessonIds, id, {
+      packs: [{ id, name: pack.name, description: pack.description }],
+      keepOrder: true,
+      removePersonalPackId: packId,
+    });
+    if (!ok) return null;
+    return { id, lessonCount: lessonIds.length };
+  };
 
   const movePack = (packId, direction) => storePersonalPacks(movePackInList(personalPacks, packId, direction));
 
   // Saves where personal lessons sit (pack and order), as [{ id, ...patch }].
   const savePlacements = (changes) => {
+    const publishedChanges = [];
     changes.forEach(({ id, ...patch }) => {
-      if (isPublishedLesson(id)) return;
+      if (isPublishedLesson(id)) {
+        if (isBackOffice) publishedChanges.push({ ...publishedRecord(id), ...patch, lastUpdated: stampNow() });
+        return;
+      }
       const saved = updateLessonV2(id, { ...patch, lastUpdated: stampNow() });
       if (saved) generateLessonLinks(expandLessonFromV2(saved));
     });
+    if (publishedChanges.length) writeToRepo({ lessons: publishedChanges });
     if (changes.length) reloadLessons();
   };
 
@@ -800,12 +1000,27 @@ export function LessonsProvider({ children }) {
   };
 
   const moveLessonInPack = (lessonId, direction) => {
-    if (isPublishedLesson(lessonId)) return;
+    if (isPublishedLesson(lessonId)) {
+      if (isBackOffice) savePlacements(planLessonMove(getPublishedLessons(), lessonId, direction));
+      return;
+    }
     savePlacements(planLessonMove(loadPersonalLessons(), lessonId, direction));
   };
 
+  // In the back office a lesson can also go to a published pack: a personal
+  // lesson is then published, a published one changes pack. A published
+  // lesson never goes back to this browser's storage.
   const moveLessonToPack = (lessonId, packId = '') => {
-    if (isPublishedLesson(lessonId)) return;
+    const toPublished = isPublishedPack(packId);
+    if (isPublishedLesson(lessonId)) {
+      if (!isBackOffice || !toPublished || publishedRecord(lessonId).packId === packId) return;
+      savePlacements([{ id: lessonId, packId, order: orderAtEndOfPack(getPublishedLessons(), packId, lessonId) }]);
+      return;
+    }
+    if (toPublished) {
+      if (isBackOffice) promoteLessons([lessonId], packId);
+      return;
+    }
     if (packId && !personalPacks.some((pack) => pack.id === packId)) return;
     const personal = loadPersonalLessons();
     const lesson = personal.find((item) => item.id === lessonId);
@@ -870,8 +1085,13 @@ export function LessonsProvider({ children }) {
       moveLessonInPack,
       moveLessonToPack,
       exportAllData,
+      canEditPublishedLesson,
+      publishPack,
+      publishContent,
+      refreshRepoStatus,
+      repo,
     }),
-    [activeLessonId, lessons, allLessons, enabledPackIds, personalPacks],
+    [activeLessonId, lessons, allLessons, enabledPackIds, personalPacks, repo],
   );
 
   return <LessonsContext.Provider value={value}>{children}</LessonsContext.Provider>;
