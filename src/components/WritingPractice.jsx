@@ -5,7 +5,7 @@ import { useUiSounds } from '../hooks/useUiSounds.js';
 import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 import { getParentModel } from '../lib/audioStore.js';
 import { speakHanzi } from '../lib/ttsFallback.js';
-import { findCharacterStructure } from '../lib/characterStructure.js';
+import { useCharacterStructure } from '../hooks/useCharacterStructure.js';
 import { getTopLevelComponents } from '../lib/characterDecomposition.js';
 import { isDevMode } from '../config.js';
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
@@ -182,7 +182,7 @@ export default function WritingPractice({
     const first = Array.from(hanzi || '')[0];
     return first || '';
   }, [hanzi]);
-  const structure = useMemo(() => findCharacterStructure(targetChar), [targetChar]);
+  const structure = useCharacterStructure(targetChar);
   const structureComponents = structure?.components || [];
   const etymology = structure?.etymology || {};
   const etymologyType = formatTypeLabel(etymology.type);

@@ -3,6 +3,7 @@ import HanziWriter from 'hanzi-writer';
 import { useUiSounds } from '../hooks/useUiSounds.js';
 import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 import { findCharacterStructure } from '../lib/characterStructure.js';
+import { useCharacterStructure } from '../hooks/useCharacterStructure.js';
 import {
   createSessionId,
   logQuizEvent,
@@ -45,10 +46,10 @@ export default function ColorsWritingTest({
   const targetChar = currentColor?.hanzi || '';
   const isComplete = colorIndex >= colorsData.length;
 
-  // Load radical data and character structure
+  // Radical info from the character structure (arrives after start-up).
+  const structure = useCharacterStructure(targetChar);
   useEffect(() => {
     if (!targetChar) return;
-    const structure = findCharacterStructure(targetChar);
     if (structure?.radical) {
       // Basic radical info from structure
       const radicalChar = structure.radical;
@@ -60,7 +61,7 @@ export default function ColorsWritingTest({
     } else {
       setRadical(null);
     }
-  }, [targetChar]);
+  }, [targetChar, structure]);
 
   // Canvas size management
   useEffect(() => {

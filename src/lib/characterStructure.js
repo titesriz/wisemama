@@ -1,4 +1,30 @@
-import structureData from '../data/character-structure.json';
+// Structure data (radical, decomposition, etymology) of ~9 500 characters,
+// from makemeahanzi: 2.1 MB, so it is its own chunk, loaded after the app
+// has started (main.jsx) instead of before. Until it has arrived the
+// lookups below find nothing; screens that show it use
+// useCharacterStructure, which re-renders once it is there.
+let structureData = null;
+let loading = null;
+
+export function loadCharacterStructure() {
+  if (structureData) return Promise.resolve(structureData);
+  if (!loading) {
+    loading = import('../data/character-structure.json')
+      .then((module) => {
+        structureData = module.default || module;
+        return structureData;
+      })
+      .catch((error) => {
+        loading = null; // try again next time (e.g. offline at first)
+        throw error;
+      });
+  }
+  return loading;
+}
+
+export function isCharacterStructureLoaded() {
+  return structureData !== null;
+}
 
 function hasText(value) {
   return typeof value === 'string' && value.trim().length > 0;
@@ -13,7 +39,7 @@ function hasObject(value) {
 }
 
 export function findCharacterStructure(hanzi) {
-  if (!hanzi) return null;
+  if (!hanzi || !structureData) return null;
   return structureData[hanzi] || null;
 }
 
