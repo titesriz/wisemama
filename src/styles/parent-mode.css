@@ -239,6 +239,21 @@
   background: var(--wm-color-surface-soft);
 }
 
+.parent-credits summary {
+  cursor: pointer;
+  color: var(--parent-text-strong);
+  font-weight: 700;
+}
+
+.parent-credits ul {
+  margin: 10px 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  color: var(--parent-text-soft);
+  font-size: 14px;
+}
+
 .pack-workshop-repo {
   display: grid;
   gap: 8px;

@@ -1,0 +1,103 @@
+WiseMama - third-party notices
+==============================
+
+WiseMama uses the following data, artwork, fonts and libraries made by
+others. Each is listed with what WiseMama uses, where it comes from and its
+license. The license texts referred to are in this folder (/licenses/) or
+next to the fonts (/fonts/).
+
+
+DATA
+----
+
+Character structure (src/data/character-structure.json)
+  Radical, decomposition and etymology of ~9 500 characters, converted by
+  scripts/build-character-structure.mjs from dictionary.txt of the
+  Make Me a Hanzi project (https://github.com/skishore/makemeahanzi),
+  itself derived from Unihan (https://www.unicode.org/charts/unihan.html)
+  and CJKlib (https://github.com/cburgmer/cjklib).
+  License: GNU Lesser General Public License, version 3 or (at your option)
+  any later version - see LGPL-3.0.txt and GPL-3.0.txt.
+  Changes: converted to one JSON object keyed by character; keeps radical,
+  decomposition, matches and etymology, drops definition and pinyin, and
+  adds a list of the components found in the decomposition. This data is
+  shipped as its own file (character-structure-*.js
+  in the built app) and can be replaced by a modified version built with the
+  same script.
+
+Stroke data for the writing exercises
+  Loaded at run time by hanzi-writer from the hanzi-writer-data package
+  (https://github.com/chanind/hanzi-writer-data), which comes from the
+  graphics.txt file of Make Me a Hanzi, extracted from fonts by Arphic
+  Technology. Not bundled with WiseMama.
+  License: Arphic Public License - see /fonts/arphic-ukai-license.txt.
+
+HSK 1 word list (src/data/packs/hsk1.json, src/data/vocabulary-database.json)
+  The HSK 3.0 level 1 list (hanzi, pinyin, English meanings), from
+  complete-hsk-vocabulary (https://github.com/drkameleon/complete-hsk-vocabulary),
+  built by scripts/build-hsk1-deck.mjs. French translations and corrections
+  are WiseMama's own (scripts/hsk1-corrections.json).
+  License: MIT
+
+    MIT License
+
+    Copyright (c) 2026 Yanis Zafirópulos
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
+Mini dictionary (src/data/cedict-mini.json)
+  83 entries used as a lower-priority source of pinyin and translations for
+  54 characters and 29 words of the character and vocabulary databases.
+  Origin: to be confirmed. Its English glosses look like CC-CEDICT
+  (https://www.mdbg.net/chinese/dictionary?page=cc-cedict), which is
+  licensed under Creative Commons Attribution-ShareAlike 4.0.
+
+
+ARTWORK
+-------
+
+Avatars
+  Drawn by the DiceBear service (https://www.dicebear.com), style
+  "Toon Head", a remix of "ToonHead" by Johan Melin (https://www.johanmelin.com),
+  licensed under Creative Commons Attribution 4.0
+  (https://creativecommons.org/licenses/by/4.0/). Changes to the original
+  were made by DiceBear; WiseMama only picks the options.
+  DiceBear code: MIT.
+
+
+FONTS
+-----
+
+LXGW WenKai GB (/fonts/LXGWWenKaiGB-Regular.ttf)
+  Copyright 2022-2026 LXGW (https://github.com/lxgw/LxgwWenkaiGB).
+  License: SIL Open Font License 1.1 - see /fonts/LXGW-OFL.txt.
+
+AR PL UKai (/fonts/ukai.ttc)
+  Copyright (C) 1999 Arphic Technology Co., Ltd.
+  License: Arphic Public License - see /fonts/arphic-ukai-license.txt.
+
+
+LIBRARIES
+---------
+
+React and React DOM - Copyright (c) Facebook, Inc. and its affiliates. MIT.
+hanzi-writer - Copyright (c) 2014 David Chanin. MIT.
+pinyin-pro - Copyright (c) 2022-present zh-lx. MIT.
+tesseract.js - Apache License 2.0 (OCR in the lesson editor; its language
+  data is downloaded at run time from the tesseract.js CDN).

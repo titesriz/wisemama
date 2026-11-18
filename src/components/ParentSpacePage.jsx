@@ -212,6 +212,29 @@ export default function ParentSpacePage({
           </p>
         </section>
       </section>
+
+      {/* Credits the licenses ask for (details in public/licenses/THIRD_PARTY_NOTICES.txt). */}
+      <section className="parent-panel parent-credits" aria-label="Crédits et licences">
+        <details>
+          <summary>Crédits et licences</summary>
+          <ul>
+            <li>
+              Avatars : style « Toon Head » de DiceBear, remix de « ToonHead » de Johan Melin, sous licence{' '}
+              <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noreferrer">CC BY 4.0</a>.
+            </li>
+            <li>
+              Structure des caractères (radicaux, décomposition, étymologie) : projet Make Me a Hanzi, d’après Unihan
+              et CJKlib, sous licence <a href="/licenses/LGPL-3.0.txt" target="_blank" rel="noreferrer">LGPL 3.0</a>.
+              Tracés de l’écriture : Make Me a Hanzi et Arphic Technology, sous licence publique Arphic.
+            </li>
+            <li>Liste HSK 1 : complete-hsk-vocabulary de Yanis Zafirópulos, sous licence MIT.</li>
+            <li>Polices : LXGW WenKai GB (SIL Open Font License) et AR PL UKai (licence publique Arphic).</li>
+          </ul>
+          <a href="/licenses/THIRD_PARTY_NOTICES.txt" target="_blank" rel="noreferrer">
+            Toutes les mentions et licences
+          </a>
+        </details>
+      </section>
     </section>
   );
 }
