@@ -15,6 +15,14 @@ import { speakHanzi } from '../lib/ttsFallback.js';
 import { getLessonsByOrder, normalizeLessonOrder } from '../utils/lessons/lessonOrder.js';
 import { getAllWords as getAllVocabWords, upsertWord as upsertVocabWord } from '../utils/database/vocabularyDB.js';
 import { checkLesson } from '../lib/lessonChecks.js';
+import { MAX_LEVELS, levelOfRef, levelTexts as lessonLevelTexts } from '../lib/lessonLevels.js';
+
+// The editor keeps one text per level (level 1 = sourceText), all three
+// always present, empty when unused.
+function padLevelTexts(lesson) {
+  const texts = lesson ? lessonLevelTexts(lesson) : [];
+  return Array.from({ length: MAX_LEVELS }, (_, index) => texts[index] || '');
+}
 
 function isHanziOnly(value) {
   return /^[㐀-鿿]+$/.test(String(value || '').trim());
@@ -243,7 +251,14 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
   const [title, setTitle] = useState('');
   const [lessonOrder, setLessonOrder] = useState('');
   const [description, setDescription] = useState('');
-  const [sourceText, setSourceText] = useState('');
+  // One text per level; the text field edits the level of the open tab.
+  const [levelTexts, setLevelTexts] = useState(() => padLevelTexts(null));
+  const [activeLevelIndex, setActiveLevelIndex] = useState(0);
+  const sourceText = levelTexts[activeLevelIndex];
+  const setSourceText = (value) => {
+    setLevelTexts((prev) => prev.map((text, index) => (index === activeLevelIndex ? value : text)));
+  };
+  const allLevelsSource = levelTexts.filter((text) => text.trim()).join('\n');
   const [rawOcrText, setRawOcrText] = useState('');
   const [cardsDraft, setCardsDraft] = useState([]);
   const [isScanning, setIsScanning] = useState(false);
@@ -279,6 +294,7 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
   const orderedLessons = useMemo(() => getLessonsByOrder(lessons), [lessons]);
 
   const uniqueChars = useMemo(() => extractUniqueChars(sourceText), [sourceText]);
+  const allUniqueChars = useMemo(() => extractUniqueChars(allLevelsSource), [allLevelsSource]);
   const sentenceList = useMemo(() => segmentLessonText(sourceText), [sourceText]);
 
   const cardsByHanzi = useMemo(() => {
@@ -307,9 +323,13 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
   // Sorted by where each word first appears in the text being edited,
   // instead of insertion order - stays correct automatically as sourceText
   // changes, no manual reordering needed.
+  // Only the words of the level being edited.
   const sortedVocabulary = useMemo(
-    () => sortVocabByTextAppearance(selectedLesson?.vocabulary || [], sourceText),
-    [selectedLesson?.vocabulary, sourceText],
+    () => sortVocabByTextAppearance(
+      (selectedLesson?.vocabulary || []).filter((word) => levelOfRef(word) === activeLevelIndex + 1),
+      sourceText,
+    ),
+    [selectedLesson?.vocabulary, sourceText, activeLevelIndex],
   );
   // Supplementary = allowed to introduce characters the lesson doesn't
   // teach yet; they get folded into characterRefs instead of being dropped.
@@ -356,11 +376,11 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
       return;
     }
     const updated = updateLesson(selectedLessonId, {
-      vocabularyRefs: [...vocabularyRefs, { hanzi, supplementary: addAsSupplementary }],
+      vocabularyRefs: [...vocabularyRefs, { hanzi, supplementary: addAsSupplementary, level: activeLevelIndex + 1 }],
     });
     syncCardsDraftFrom(updated);
     setVocabQuery('');
-    applyStatus('Mot de vocabulaire ajoute.');
+    applyStatus(`Mot de vocabulaire ajoute au niveau ${activeLevelIndex + 1}.`);
   };
 
   const removeVocabWord = (hanzi) => {
@@ -402,7 +422,7 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
       sources: ['manual'],
     });
     const updated = updateLesson(selectedLessonId, {
-      vocabularyRefs: [...vocabularyRefs, { hanzi, supplementary: addAsSupplementary }],
+      vocabularyRefs: [...vocabularyRefs, { hanzi, supplementary: addAsSupplementary, level: activeLevelIndex + 1 }],
     });
     syncCardsDraftFrom(updated);
     setVocabQuery('');
@@ -457,16 +477,17 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
       checkLesson({
         title,
         order: lessonOrder,
-        sourceText,
+        sourceText: levelTexts[0],
+        extraTexts: levelTexts.slice(1),
         cards: cardsDraft,
         vocabulary: selectedLesson?.vocabulary || [],
         lessonId: selectedLessonId,
         packId: selectedLesson?.packId || '',
         otherLessons: lessons,
       }),
-    [title, lessonOrder, sourceText, cardsDraft, selectedLesson, selectedLessonId, lessons],
+    [title, lessonOrder, levelTexts, cardsDraft, selectedLesson, selectedLessonId, lessons],
   );
-  const draftStarted = Boolean(selectedLessonId || title.trim() || sourceText.trim());
+  const draftStarted = Boolean(selectedLessonId || title.trim() || allLevelsSource.trim());
   const showChecks = draftStarted && !readOnly;
 
   const goToIssue = (issue) => {
@@ -494,7 +515,8 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
     setTitle('');
     setLessonOrder('');
     setDescription('');
-    setSourceText('');
+    setLevelTexts(padLevelTexts(null));
+    setActiveLevelIndex(0);
     setRawOcrText('');
     setCardsDraft([]);
     setCurrentCardIndex(0);
@@ -516,7 +538,8 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
       setTitle('');
       setLessonOrder('');
       setDescription('');
-      setSourceText('');
+      setLevelTexts(padLevelTexts(null));
+      setActiveLevelIndex(0);
       setRawOcrText('');
       setCardsDraft([]);
       setCurrentCardIndex(0);
@@ -529,7 +552,8 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
     setTitle(lesson.title || '');
     setLessonOrder(lesson.order ? String(lesson.order) : '');
     setDescription(lesson.description || '');
-    setSourceText(lesson.sourceText || '');
+    setLevelTexts(padLevelTexts(lesson));
+    setActiveLevelIndex(0);
     setRawOcrText('');
     setCardsDraft(lesson.cards || []);
     setCurrentCardIndex(0);
@@ -603,15 +627,16 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
       applyStatus('Titre obligatoire.', 'error');
       return;
     }
-    if (!sourceText.trim()) {
+    if (!allLevelsSource.trim()) {
       applyStatus('Texte source vide.', 'error');
       return;
     }
 
+    // One set of cards for the whole lesson: the characters of every level.
     const pinyinToggles = selectedLesson?.pinyinToggles || {};
     const nextCards = generateLessonFlashcards({
       lessonId: selectedLessonId,
-      sourceText,
+      sourceText: allLevelsSource,
       pinyinToggles,
       previousCards: cardsDraft.length ? cardsDraft : selectedLesson?.cards || [],
       generationMode: 'characters',
@@ -671,16 +696,18 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
       cardsDraft.map((card) => [card.hanzi, card.pinyinEnabled !== false]),
     );
 
-    const normalizedSource = normalizeLessonText(sourceText, structuredMode ? 'structured' : 'free');
-    if (normalizedSource !== sourceText) {
-      setSourceText(normalizedSource);
+    const normalizedTexts = levelTexts.map((text) => (text.trim() ? normalizeLessonText(text, structuredMode ? 'structured' : 'free') : ''));
+    if (normalizedTexts.some((text, index) => text !== levelTexts[index])) {
+      setLevelTexts(normalizedTexts);
     }
+    const normalizedSource = normalizedTexts[0];
 
     const payload = {
       title: title.trim(),
       order: normalizeLessonOrder(lessonOrder, undefined),
       description: description.trim(),
       sourceText: normalizedSource,
+      extraLevels: normalizedTexts.slice(1).map((text) => ({ sourceText: text })),
       notes: selectedLesson?.notes || '',
       pinyinToggles,
       autoGenerated: true,
@@ -775,7 +802,8 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
       id: selectedLessonId || 'draft-lesson',
       title: title.trim(),
       description: description.trim(),
-      sourceText,
+      sourceText: levelTexts[0],
+      extraLevels: levelTexts.slice(1).map((text) => ({ sourceText: text })),
       cards: cardsDraft,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -847,7 +875,10 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
       id: selectedLessonId || 'draft-preview',
       title: title.trim() || 'Leçon sans titre',
       order: normalizeLessonOrder(lessonOrder, undefined),
-      sourceText: normalizeLessonText(sourceText, structuredMode ? 'structured' : 'free'),
+      sourceText: normalizeLessonText(levelTexts[0], structuredMode ? 'structured' : 'free'),
+      extraLevels: levelTexts.slice(1).map((text) => ({
+        sourceText: text.trim() ? normalizeLessonText(text, structuredMode ? 'structured' : 'free') : '',
+      })),
       cards: cardsDraft.map((card) => ({
         ...card,
         french: card.french || card.translation?.fr || '',
@@ -866,7 +897,7 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
             Retour à l’éditeur
           </button>
         </div>
-        <LessonTextView shellHeader lesson={previewLesson} lessons={lessons} />
+        <LessonTextView shellHeader lesson={previewLesson} lessons={lessons} initialLevel={activeLevelIndex + 1} />
       </section>
     );
   }
@@ -892,7 +923,7 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
               setShowChildPreview(true);
               window.scrollTo(0, 0);
             }}
-            disabled={!sourceText.trim()}
+            disabled={!allLevelsSource.trim()}
           >
             👁 Aperçu enfant
           </button>
@@ -1031,8 +1062,29 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
             <textarea value={rawOcrText} readOnly placeholder="Le texte OCR brut apparait ici apres import image." />
           </label>
 
+          <div className="lesson-level-editor-tabs" role="tablist" aria-label="Niveaux de la leçon">
+            {levelTexts.map((text, index) => (
+              <button
+                key={index}
+                type="button"
+                role="tab"
+                aria-selected={index === activeLevelIndex}
+                className={`lesson-level-tab ui-pressable${index === activeLevelIndex ? ' active' : ''}`}
+                onClick={() => setActiveLevelIndex(index)}
+              >
+                Niveau {index + 1}
+                <small>{text.trim() ? ` · ${extractUniqueChars(text).length} car.` : index === 0 ? ' · vide' : ' · facultatif'}</small>
+              </button>
+            ))}
+          </div>
+          <p className="lesson-level-editor-hint">
+            {activeLevelIndex === 0
+              ? 'Niveau 1 : le texte de base de la leçon, avec son vocabulaire de base.'
+              : `Niveau ${activeLevelIndex + 1} (facultatif) : un autre texte sur le thème de la leçon, avec du vocabulaire en plus. Laisse vide pour ne pas l’afficher.`}
+          </p>
+
           <label className="lesson-field">
-            <span>Texte source (sourceText)</span>
+            <span>Texte du niveau {activeLevelIndex + 1}</span>
             <textarea
               id="lesson-edit-text"
               value={sourceText}
@@ -1062,7 +1114,7 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
 
           <div className="lesson-beta-actions">
             <button type="button" className="button secondary ui-pressable" onClick={regenerateCards}>
-              ✨ {cardsDraft.length ? 'Regenerer' : 'Generer'} fiches ({uniqueChars.length})
+              ✨ {cardsDraft.length ? 'Regenerer' : 'Generer'} fiches ({allUniqueChars.length}, tous niveaux)
             </button>
             <button type="button" className="button secondary ui-pressable" onClick={regenerateCardsKeepEdits}>
               🔄 Regenerer (garder edits)
@@ -1153,7 +1205,7 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
           </div>
 
           <div className="lesson-preview-vocab" id="lesson-edit-vocabulary" tabIndex={-1}>
-            <h4>Vocabulaire ({selectedLesson?.vocabulary?.length || 0})</h4>
+            <h4>Vocabulaire du niveau {activeLevelIndex + 1} ({sortedVocabulary.length})</h4>
             <div className="lesson-preview-vocab-list">
               {sortedVocabulary.map((word) => (
                 <button
@@ -1166,8 +1218,8 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
                   {word.hanzi} {word.supplementary ? <span aria-hidden="true">+</span> : null} <span aria-hidden="true">×</span>
                 </button>
               ))}
-              {!selectedLesson?.vocabulary?.length ? (
-                <span className="parent-empty">Aucun mot de vocabulaire pour cette leçon.</span>
+              {!sortedVocabulary.length ? (
+                <span className="parent-empty">Aucun mot de vocabulaire pour ce niveau.</span>
               ) : null}
             </div>
             {selectedLessonId ? (

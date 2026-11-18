@@ -31,6 +31,15 @@ test('changeset: a lesson is replaced in place and only its pack file is touched
   assert.equal(content.packs.core[0].title, 'a', 'input left unchanged');
 });
 
+test('changeset: empty extra levels are not written to a lesson that never had any', () => {
+  const content = base();
+  const { content: next } = applyChangeset(content, { lessons: [{ ...content.packs.core[0], extraLevels: [] }] });
+  assert.equal('extraLevels' in next.packs.core[0], false);
+  const withLevels = applyChangeset(content, { lessons: [{ ...content.packs.core[0], extraLevels: [{ sourceText: '猫' }] }] }).content;
+  const cleared = applyChangeset(withLevels, { lessons: [{ ...withLevels.packs.core[0], extraLevels: [] }] }).content;
+  assert.deepEqual(cleared.packs.core[0].extraLevels, []);
+});
+
 test('changeset: moving a lesson to another pack touches both files', () => {
   const { content: next, touched } = applyChangeset(base(), { lessons: [lesson('b', 'hsk1', 101)] });
   assert.deepEqual(next.packs.core.map((item) => item.id), ['a']);

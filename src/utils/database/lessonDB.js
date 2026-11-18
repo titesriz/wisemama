@@ -18,7 +18,8 @@
  * @property {number} order - Ordre sequentiel (1, 2, 3...)
  * @property {string} title - Titre lecon
  * @property {string} description - Description
- * @property {string} sourceText - Texte source (avec \n)
+ * @property {string} sourceText - Texte source (avec \n), niveau 1
+ * @property {{sourceText: string}[]} [extraLevels] - Textes des niveaux 2 et 3 (lessonLevels.js)
  * @property {string[]} characterRefs - References hanzi (pas donnees completes)
  * @property {SentenceAudio[]} sentenceAudios - Audio phrases completes (optionnel)
  * @property {string} notes - Notes parent
@@ -77,6 +78,7 @@ export function createLesson(data = {}) {
     title: data.title || 'Nouvelle lecon',
     description: data.description || '',
     sourceText: data.sourceText || '',
+    ...(Array.isArray(data.extraLevels) && data.extraLevels.length ? { extraLevels: data.extraLevels } : {}),
     characterRefs: data.characterRefs || [],
     vocabularyRefs: data.vocabularyRefs || [],
     sentenceAudios: data.sentenceAudios || [],

@@ -6,6 +6,7 @@ import { formatPinyinDisplay, extractToneAccent } from '../lib/pinyinDisplay.js'
 import { segmentLessonText } from '../lib/lessonTextSegmentation.js';
 import { getTraditionalChar } from '../lib/traditionalForm.js';
 import { sortVocabByTextAppearance } from '../lib/vocabularyOrder.js';
+import { filledLevels, levelOfHanzi, levelOfRef, levelTexts } from '../lib/lessonLevels.js';
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
 import { getAllSeenCharsBefore, getLessonsByOrder } from '../utils/lessons/lessonOrder.js';
 
@@ -85,8 +86,18 @@ export default function LessonTextView({
   shellHeader = false,
   showLessonPicker: showLessonPickerProp,
   onToggleLessonPicker,
+  initialLevel = 1,
 }) {
   const { convert } = useScriptMode();
+  // A lesson has 1 to 3 levels (texts on its theme, see lessonLevels.js);
+  // the child picks one with the buttons above the text, level 1 first.
+  const levels = useMemo(() => filledLevels(lesson), [lesson?.sourceText, lesson?.extraLevels]);
+  const [activeLevel, setActiveLevel] = useState(initialLevel);
+  useEffect(() => {
+    setActiveLevel(initialLevel);
+  }, [lesson?.id, initialLevel]);
+  const currentLevel = levels.some((entry) => entry.level === activeLevel) ? activeLevel : 1;
+  const currentLevelText = levels.find((entry) => entry.level === currentLevel)?.text || '';
   const [pinyinMode, setPinyinMode] = useState('all');
   const [manuallyToggledIds, setManuallyToggledIds] = useState(() => new Set());
   const [playingSentenceIndex, setPlayingSentenceIndex] = useState(-1);
@@ -175,21 +186,27 @@ export default function LessonTextView({
 
   const sentences = useMemo(() => {
     const fallback = (lesson?.cards || []).map((card) => card.hanzi).join('。');
-    const baseText = lesson?.sourceText || fallback;
+    const baseText = currentLevelText || (currentLevel === 1 ? fallback : '');
     return segmentLessonText(baseText);
-  }, [lesson?.cards, lesson?.sourceText]);
+  }, [lesson?.cards, currentLevelText, currentLevel]);
 
   // Optional multi-character vocabulary words (e.g. 礼貌) authored per
   // lesson - distinct from the per-character writing selection, which now
   // lives on its own screen (LessonWritingSetupPage). Empty for every
   // lesson that hasn't been given word data yet.
-  const lessonVocabWords = lesson?.vocabulary || [];
+  // Each level lists its own words: the characters that first show up in
+  // its text, and the words given that level (base vocabulary in level 1,
+  // what comes on top in levels 2 and 3).
+  const allLevelTexts = levelTexts(lesson);
+  const lessonVocabWords = (lesson?.vocabulary || []).filter((word) => levelOfRef(word) === currentLevel);
   // Every character the lesson teaches is itself a single-hanzi "word" -
   // same principle as the Vocabulaire editor, which lists characters and
   // vocabulary words together. Without this, "Vocabulaire de la leçon"
   // only ever showed the authored multi-character words, never the
   // characters the child just read in the text above.
-  const coreCharacterEntries = (lesson?.cards || []).map((card) => ({
+  const coreCharacterEntries = (lesson?.cards || [])
+    .filter((card) => levelOfHanzi(card.hanzi, allLevelTexts) === currentLevel)
+    .map((card) => ({
     id: card.id,
     hanzi: card.hanzi,
     pinyin: card.pinyin,
@@ -202,11 +219,11 @@ export default function LessonTextView({
   // reads them in, and stays correct automatically as the text is edited.
   const coreVocabWords = sortVocabByTextAppearance(
     [...coreCharacterEntries, ...lessonVocabWords.filter((word) => !word.supplementary)],
-    lesson?.sourceText,
+    currentLevelText,
   );
   const supplementaryVocabWords = sortVocabByTextAppearance(
     lessonVocabWords.filter((word) => word.supplementary),
-    lesson?.sourceText,
+    currentLevelText,
   );
 
   const playSentence = async (sentence, sentenceIndex) => {
@@ -389,6 +406,25 @@ export default function LessonTextView({
                 </button>
               ) : null}
             </div>
+            {levels.length > 1 ? (
+              <div className="lesson-level-tabs" role="tablist" aria-label="Niveaux de la leçon">
+                {levels.map((entry) => (
+                  <button
+                    key={entry.level}
+                    type="button"
+                    role="tab"
+                    aria-selected={entry.level === currentLevel}
+                    className={`lesson-level-tab ui-pressable${entry.level === currentLevel ? ' active' : ''}`}
+                    onClick={() => {
+                      setActiveLevel(entry.level);
+                      setPlayingSentenceIndex(-1);
+                    }}
+                  >
+                    Niveau {entry.level}
+                  </button>
+                ))}
+              </div>
+            ) : null}
             {isScrolled ? (
               <div className="lesson-text-top-row lesson-text-sticky-instructions lesson-text-pinyin-floating">
                 <button

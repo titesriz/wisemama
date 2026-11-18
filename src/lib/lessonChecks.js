@@ -6,6 +6,9 @@
  *   level  'error' blocks saving, 'warning' does not;
  *   target { field: 'title' | 'order' | 'text' | 'vocabulary' }
  *          or { field: 'pinyin' | 'french', cardIndex }.
+ *
+ * sourceText is the level 1 text (required); extraTexts the texts of levels
+ * 2 and 3 (optional). The cards cover the characters of every level.
  */
 
 const CJK_CHAR_RE = /[㐀-鿿豈-﫿]/u;
@@ -22,6 +25,7 @@ export function checkLesson({
   title = '',
   order = '',
   sourceText = '',
+  extraTexts = [],
   cards = [],
   vocabulary = [],
   lessonId = '',
@@ -32,6 +36,7 @@ export function checkLesson({
   const add = (level, code, message, target) => issues.push({ level, code, message, target });
 
   const cleanTitle = String(title).trim();
+  const allText = [sourceText, ...extraTexts].map((text) => String(text || '')).join('\n');
   const others = otherLessons.filter((lesson) => lesson && lesson.id !== lessonId);
 
   // --- Missing fields ---
@@ -40,6 +45,10 @@ export function checkLesson({
     add('error', 'missing-text', 'La leçon n’a pas de texte.', { field: 'text' });
   } else if (!cards.length) {
     add('error', 'missing-cards', 'Aucune fiche : génère les fiches depuis le texte.', { field: 'text' });
+  }
+
+  if (String(extraTexts[1] || '').trim() && !String(extraTexts[0] || '').trim()) {
+    add('warning', 'level-gap', 'Le niveau 3 a un texte mais pas le niveau 2.', { field: 'text' });
   }
 
   cards.forEach((card, cardIndex) => {
@@ -74,7 +83,7 @@ export function checkLesson({
   });
 
   if (cards.length) {
-    const untaught = [...new Set(hanziOf(sourceText))].filter((char) => !cardIndexByHanzi.has(char));
+    const untaught = [...new Set(hanziOf(allText))].filter((char) => !cardIndexByHanzi.has(char));
     if (untaught.length) {
       add(
         'warning',
@@ -98,7 +107,7 @@ export function checkLesson({
     }
   });
 
-  const expected = new Set([...hanziOf(sourceText), ...vocabulary.flatMap((word) => hanziOf(word?.hanzi))]);
+  const expected = new Set([...hanziOf(allText), ...vocabulary.flatMap((word) => hanziOf(word?.hanzi))]);
   cardIndexByHanzi.forEach((cardIndex, hanzi) => {
     if (hanziOf(hanzi).some((char) => !expected.has(char))) {
       add('warning', 'card-not-in-text', `Fiche ${hanzi} : absente du texte et du vocabulaire.`, {

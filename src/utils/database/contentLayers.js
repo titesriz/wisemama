@@ -12,6 +12,8 @@
  * tested with `node --test`.
  */
 
+import { levelOfRef, normalizeExtraLevels } from '../../lib/lessonLevels.js';
+
 // Fields of a published character that belong to the family, not the pack.
 export const USER_CHARACTER_FIELDS = ['audioRecordings', 'images', 'progress'];
 
@@ -138,8 +140,8 @@ function normalizeVocabularyRefs(refs) {
   if (!Array.isArray(refs)) return [];
   return refs
     .map((entry) => (typeof entry === 'string'
-      ? { hanzi: entry, supplementary: false }
-      : { hanzi: String(entry?.hanzi || ''), supplementary: Boolean(entry?.supplementary) }))
+      ? { hanzi: entry, supplementary: false, level: 1 }
+      : { hanzi: String(entry?.hanzi || ''), supplementary: Boolean(entry?.supplementary), level: levelOfRef(entry) }))
     .filter((entry) => entry.hanzi);
 }
 
@@ -149,6 +151,7 @@ export function lessonContentSignature(lesson) {
     title: String(lesson?.title || ''),
     description: String(lesson?.description || ''),
     sourceText: String(lesson?.sourceText || ''),
+    extraLevels: normalizeExtraLevels(lesson?.extraLevels),
     notes: String(lesson?.notes || ''),
     characterRefs: Array.isArray(lesson?.characterRefs) ? lesson.characterRefs : [],
     vocabularyRefs: normalizeVocabularyRefs(lesson?.vocabularyRefs),

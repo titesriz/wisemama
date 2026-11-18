@@ -62,6 +62,13 @@ test('checks: an incomplete vocabulary word is flagged', () => {
   assert.match(issues[0].message, /pinyin et traduction française manquants/);
 });
 
+test('checks: the texts of every level count, and a level 3 needs a level 2', () => {
+  const cards = [...clean.cards, card('猫')];
+  assert.deepEqual(checkLesson({ ...clean, cards, extraTexts: ['我有猫。'] }), []);
+  assert.deepEqual(codes(checkLesson({ ...clean, extraTexts: ['我有猫。'] })), ['text-char-without-card']);
+  assert.deepEqual(codes(checkLesson({ ...clean, cards, extraTexts: ['', '我有猫。'] })), ['level-gap']);
+});
+
 test('checks: duplicate card, title and order number', () => {
   const otherLessons = [
     { id: 'l1', title: 'Ma famille', order: 3, packId: '' },

@@ -24,6 +24,7 @@ export const LESSON_FIELDS = [
   'title',
   'description',
   'sourceText',
+  'extraLevels',
   'characterRefs',
   'vocabularyRefs',
   'notes',
@@ -167,6 +168,10 @@ export function applyChangeset(content, changeset = {}) {
     }
     const previous = removeFromPacks(id);
     const fields = pick(incoming, LESSON_FIELDS);
+    // No levels beyond the first: nothing to write for a lesson that never had any.
+    if (Array.isArray(fields.extraLevels) && !fields.extraLevels.length && !previous?.lesson?.extraLevels) {
+      delete fields.extraLevels;
+    }
     const record = previous ? { ...previous.lesson, ...fields } : fields;
     const target = [...(packs[incoming.packId] || [])];
     if (previous && previous.packId === incoming.packId) target.splice(previous.index, 0, record);

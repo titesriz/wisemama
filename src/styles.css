@@ -1579,6 +1579,23 @@ body {
   gap: 8px;
 }
 
+.lesson-level-editor-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lesson-level-editor-tabs .lesson-level-tab small {
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.lesson-level-editor-hint {
+  margin: 0;
+  color: #636e72;
+  font-size: 13px;
+}
+
 .lesson-field {
   display: grid;
   gap: 4px;
@@ -3779,6 +3796,35 @@ body {
   background: white;
   border-radius: 10px;
   border: 2px solid #e0e0e0;
+}
+
+/* Level buttons above the lesson text (LessonTextView), same look as the
+   pinyin toggle next to them. */
+.lesson-level-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.lesson-level-tab {
+  flex: 1 1 0;
+  min-width: 96px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 2px solid #e0e0e0;
+  background: white;
+  color: #2d3436;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.lesson-level-tab.active {
+  background: #4ecdc4;
+  border-color: #4ecdc4;
+  color: #fff;
 }
 
 .toggle-option {
