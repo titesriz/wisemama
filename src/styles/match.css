@@ -65,9 +65,12 @@
 }
 
 .match-board {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  /* Room between the columns for the curves joining the pairs. */
+  column-gap: 72px;
+  row-gap: 16px;
   width: 100%;
   max-width: 420px;
   margin-top: 6px;
@@ -150,6 +153,31 @@
   object-fit: contain;
 }
 
+.match-links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.match-link {
+  fill: none;
+  stroke: var(--wm-color-success, #00b894);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: match-draw 0.35s ease-out;
+}
+
+@keyframes match-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
 @keyframes match-shake {
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-5px); }
@@ -165,7 +193,8 @@
     transform: none;
   }
 
-  .match-item.wrong {
+  .match-item.wrong,
+  .match-link {
     animation: none;
   }
 }

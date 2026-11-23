@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useUiSounds } from '../hooks/useUiSounds.js';
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
 import { speakHanzi } from '../lib/ttsFallback.js';
@@ -49,8 +49,41 @@ export default function MatchSession({
   const [results, setResults] = useState([]); // { id, kind, mistakes }
   const sessionIdRef = useRef('');
   const timerRef = useRef(null);
+  const boardRef = useRef(null);
+  const [links, setLinks] = useState([]); // { id, d }: a curve per matched pair
 
   useEffect(() => () => window.clearTimeout(timerRef.current), []);
+
+  // Each matched pair is joined by a curve, from the right edge of its left
+  // item to the left edge of its right item, measured on screen (again when
+  // the window is resized).
+  useLayoutEffect(() => {
+    const board = boardRef.current;
+    if (!board) {
+      setLinks([]);
+      return undefined;
+    }
+    const measure = () => {
+      const box = board.getBoundingClientRect();
+      const itemOf = (side, id) => [...board.querySelectorAll(`[data-side="${side}"]`)].find((el) => el.dataset.id === id);
+      setLinks([...matched].map((id) => {
+        const left = itemOf('left', id);
+        const right = itemOf('right', id);
+        if (!left || !right) return null;
+        const a = left.getBoundingClientRect();
+        const b = right.getBoundingClientRect();
+        const x1 = a.right - box.left;
+        const y1 = a.top + a.height / 2 - box.top;
+        const x2 = b.left - box.left;
+        const y2 = b.top + b.height / 2 - box.top;
+        const mid = (x1 + x2) / 2;
+        return { id, d: `M ${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}` };
+      }).filter(Boolean));
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [matched, screenIndex, choice]);
 
   const start = (nextChoice) => {
     sounds.playTap();
@@ -217,6 +250,8 @@ export default function MatchSession({
             key={id}
             type="button"
             className={`match-item match-item-${sides[side]} ui-pressable ${state}`}
+            data-side={side}
+            data-id={id}
             onClick={() => tap(side, id)}
             disabled={matched.has(id)}
             aria-pressed={state === 'selected'}
@@ -239,9 +274,14 @@ export default function MatchSession({
         <span>{pairsDone}/{pairsTotal} paires</span>
       </div>
       <p className="match-prompt">{PROMPTS[screen.kind]}</p>
-      <div className="match-board">
+      <div className="match-board" ref={boardRef}>
         {renderColumn('left')}
         {renderColumn('right')}
+        <svg className="match-links" aria-hidden="true">
+          {links.map((link) => (
+            <path key={link.id} className="match-link" d={link.d} pathLength="1" />
+          ))}
+        </svg>
       </div>
     </section>
   );
