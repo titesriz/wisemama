@@ -41,6 +41,12 @@ export const QUESTION_TYPE_COMPETENCIES = {
   'writing-dictee': ['ecoute', 'ecriture'],
   'writing-structure': ['ecriture'],
   'dictee-writing': ['ecoute', 'ecriture'],
+  // Association (MatchSession: match-<kind>)
+  'match-pinyin-char': ['caractere'],
+  'match-char-meaning': ['caractere', 'signification'],
+  'match-sound-char': ['ecoute', 'caractere'],
+  'match-color-char': ['caractere', 'signification'],
+  'match-image-char': ['caractere', 'signification'],
   // 'flashcard-mark' is the child's own say ("Je connais" / "Pas sûr"), not
   // a result: it counts in no competency.
 };

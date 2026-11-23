@@ -33,6 +33,7 @@ import RadicalWritingPage from './components/RadicalWritingPage.jsx';
 import RadicalQuizPage from './components/RadicalQuizPage.jsx';
 import HskQuizPage from './components/HskQuizPage.jsx';
 import LessonQuizPage from './components/LessonQuizPage.jsx';
+import MatchSession from './components/MatchSession.jsx';
 import LessonVocabWordPage from './components/LessonVocabWordPage.jsx';
 import LessonVocabWritingPage from './components/LessonVocabWritingPage.jsx';
 import ChoiceHubPage from './components/ChoiceHubPage.jsx';
@@ -105,6 +106,8 @@ const STANDALONE_VIEW = {
   WRITING_THEME_SELECT: 'writing-theme-select',
   DICTEE_HUB: 'dictee-hub',
   DICTEE_THEME_SELECT: 'dictee-theme-select',
+  MATCH_HUB: 'match-hub',
+  MATCH: 'match',
   LESSON_WRITING_SETUP: 'lesson-writing-setup',
   TEST_HUB: 'test-hub',
   LESSON_EDITOR: 'lesson-editor',
@@ -275,6 +278,9 @@ export default function App() {
   // only by the Test hub's Comprehension/Ecouter picks, and reset to null
   // by every other path into LESSON_QUIZ so it never leaks across sessions.
   const [quizAllowedTypes, setQuizAllowedTypes] = useState(null);
+  // Which words the association exercise uses: 'lesson' (the active lesson)
+  // or a theme deck ('hsk', 'colors', 'clothing', 'radicals').
+  const [matchSource, setMatchSource] = useState('lesson');
   // Difficulty passed to the deck writing screens (Colors/Clothing/
   // Radicals/HSK1/lesson-vocab) - 1 (easy, character shown) for normal
   // Ecriture entries, 3 (hard, character hidden) for Dictee entries. Reset
@@ -1332,6 +1338,16 @@ export default function App() {
     openLessonPicker('dictee', STANDALONE_VIEW.DICTEE_HUB);
   };
 
+  const MATCH_DECK_LABELS = { hsk: 'HSK1', colors: 'Couleurs', clothing: 'Vêtements', radicals: 'Radicaux' };
+
+  const openMatchDeck = (source) => {
+    setMatchSource(source);
+    setShowDailyRituel(false);
+    setStandaloneView(STANDALONE_VIEW.MATCH);
+    setEnteredApp(false);
+    setLastActivity({ contentLabel: MATCH_DECK_LABELS[source], modeLabel: 'Évaluation · Associer', resume: () => openMatchDeck(source) });
+  };
+
   const openDicteeHubFromLanding = () => {
     setShowDailyRituel(false);
     setStandaloneView(STANDALONE_VIEW.DICTEE_HUB);
@@ -2327,6 +2343,17 @@ export default function App() {
         });
         return;
       }
+      if (lessonPickerIntent === 'match') {
+        const openLessonMatch = () => {
+          setActiveLesson(id);
+          setMatchSource('lesson');
+          setStandaloneView(STANDALONE_VIEW.MATCH);
+          setEnteredApp(false);
+        };
+        openLessonMatch();
+        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Associer', resume: openLessonMatch });
+        return;
+      }
       if (lessonPickerIntent === 'dictee') {
         setActiveLesson(id);
         setVocabWordIndex(0);
@@ -2400,6 +2427,14 @@ export default function App() {
         crumbs: [
           { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
           { label: 'Dictée', onClick: () => setStandaloneView(STANDALONE_VIEW.DICTEE_HUB) },
+          { label: 'Par leçon' },
+        ],
+        activeHub: 'test',
+      },
+      match: {
+        crumbs: [
+          { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
+          { label: 'Associer', onClick: () => setStandaloneView(STANDALONE_VIEW.MATCH_HUB) },
           { label: 'Par leçon' },
         ],
         activeHub: 'test',
@@ -2584,6 +2619,12 @@ export default function App() {
             description: 'Écris le mot de mémoire - caractère caché, par leçon ou par thème',
             onSelect: openDicteeHubFromLanding,
           },
+          {
+            key: 'match',
+            label: 'Associer',
+            description: 'Relie des paires : pinyin, sens, son, couleur ou dessin ↔ caractère',
+            onSelect: () => setStandaloneView(STANDALONE_VIEW.MATCH_HUB),
+          },
         ]}
         onBack={() => {
           setStandaloneView(STANDALONE_VIEW.NONE);
@@ -2622,6 +2663,70 @@ export default function App() {
         crumbs: [
           { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
           { label: 'Dictée' },
+        ],
+        scope: { type: 'global' },
+        activeHub: 'test',
+      },
+    );
+  }
+
+  if (standaloneView === STANDALONE_VIEW.MATCH_HUB) {
+    return withShell(
+      <ChoiceHubPage
+        shellHeader
+        title="Associer"
+        subtitle="Relie chaque élément à son partenaire"
+        choices={[
+          {
+            key: 'by-lesson',
+            label: 'Par leçon',
+            description: 'Caractères et vocabulaire de la leçon, tous niveaux',
+            onSelect: () => openLessonPicker('match', STANDALONE_VIEW.MATCH_HUB),
+          },
+          ...Object.entries(MATCH_DECK_LABELS).map(([source, label]) => ({
+            key: source,
+            label,
+            onSelect: () => openMatchDeck(source),
+          })),
+        ]}
+        onBack={() => setStandaloneView(STANDALONE_VIEW.TEST_HUB)}
+      />,
+      {
+        crumbs: [
+          { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
+          { label: 'Associer' },
+        ],
+        scope: { type: 'global' },
+        activeHub: 'test',
+      },
+    );
+  }
+
+  if (standaloneView === STANDALONE_VIEW.MATCH) {
+    const CHARACTER_KINDS = ['pinyin-char', 'char-meaning', 'sound-char'];
+    const matchDecks = {
+      lesson: { deckId: activeLesson?.id, title: activeLesson?.title || 'Leçon', words: lessonAllWords, kinds: CHARACTER_KINDS },
+      hsk: { deckId: 'hsk1-deck', title: 'HSK1', words: hskWords, kinds: CHARACTER_KINDS, maxPairs: 20 },
+      colors: { deckId: 'colors-deck', title: 'Couleurs', words: colorsWords, kinds: ['color-char', ...CHARACTER_KINDS] },
+      clothing: { deckId: 'clothing-deck', title: 'Vêtements', words: clothingWords, kinds: ['image-char', ...CHARACTER_KINDS] },
+      radicals: { deckId: 'radical-deck', title: 'Radicaux', words: radicalsWords, kinds: CHARACTER_KINDS },
+    };
+    const deck = matchDecks[matchSource] || matchDecks.lesson;
+    return withShell(
+      <MatchSession
+        key={`${matchSource}:${deck.deckId}`}
+        profile={activeProfile}
+        deckId={deck.deckId}
+        title={deck.title}
+        words={deck.words}
+        kinds={deck.kinds}
+        maxPairs={deck.maxPairs}
+      />,
+      {
+        crumbs: [
+          { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
+          { label: 'Associer', onClick: () => setStandaloneView(STANDALONE_VIEW.MATCH_HUB) },
+          { label: deck.title },
         ],
         scope: { type: 'global' },
         activeHub: 'test',
