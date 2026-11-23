@@ -35,6 +35,7 @@ import HskQuizPage from './components/HskQuizPage.jsx';
 import LessonQuizPage from './components/LessonQuizPage.jsx';
 import MatchSession from './components/MatchSession.jsx';
 import NumbersSession from './components/NumbersSession.jsx';
+import ClozeSession from './components/ClozeSession.jsx';
 import LessonVocabWordPage from './components/LessonVocabWordPage.jsx';
 import LessonVocabWritingPage from './components/LessonVocabWritingPage.jsx';
 import ChoiceHubPage from './components/ChoiceHubPage.jsx';
@@ -110,6 +111,7 @@ const STANDALONE_VIEW = {
   MATCH_HUB: 'match-hub',
   MATCH: 'match',
   NUMBERS: 'numbers',
+  CLOZE: 'cloze',
   LESSON_WRITING_SETUP: 'lesson-writing-setup',
   TEST_HUB: 'test-hub',
   LESSON_EDITOR: 'lesson-editor',
@@ -2345,6 +2347,16 @@ export default function App() {
         });
         return;
       }
+      if (lessonPickerIntent === 'cloze') {
+        const openLessonCloze = () => {
+          setActiveLesson(id);
+          setStandaloneView(STANDALONE_VIEW.CLOZE);
+          setEnteredApp(false);
+        };
+        openLessonCloze();
+        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Phrases à trous', resume: openLessonCloze });
+        return;
+      }
       if (lessonPickerIntent === 'match') {
         const openLessonMatch = () => {
           setActiveLesson(id);
@@ -2430,6 +2442,13 @@ export default function App() {
           { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
           { label: 'Dictée', onClick: () => setStandaloneView(STANDALONE_VIEW.DICTEE_HUB) },
           { label: 'Par leçon' },
+        ],
+        activeHub: 'test',
+      },
+      cloze: {
+        crumbs: [
+          { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
+          { label: 'Phrases à trous' },
         ],
         activeHub: 'test',
       },
@@ -2628,6 +2647,12 @@ export default function App() {
             onSelect: () => setStandaloneView(STANDALONE_VIEW.MATCH_HUB),
           },
           {
+            key: 'cloze',
+            label: 'Phrases à trous',
+            description: 'Retrouve le caractère ou le mot qui manque, par leçon',
+            onSelect: () => openLessonPicker('cloze', STANDALONE_VIEW.TEST_HUB),
+          },
+          {
             key: 'numbers',
             label: 'Nombres',
             description: 'Écrire, lire et calculer en chinois, par palier',
@@ -2686,6 +2711,18 @@ export default function App() {
         activeHub: 'test',
       },
     );
+  }
+
+  if (standaloneView === STANDALONE_VIEW.CLOZE) {
+    return withShell(<ClozeSession key={activeLesson?.id || 'none'} profile={activeProfile} lesson={activeLesson} lessons={lessonOptions} />, {
+      crumbs: [
+        { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
+        { label: 'Phrases à trous', onClick: () => openLessonPicker('cloze', STANDALONE_VIEW.TEST_HUB) },
+        { label: activeLesson?.title || 'Leçon' },
+      ],
+      scope: { type: 'global' },
+      activeHub: 'test',
+    });
   }
 
   if (standaloneView === STANDALONE_VIEW.NUMBERS) {

@@ -51,6 +51,9 @@ export const QUESTION_TYPE_COMPETENCIES = {
   'number-to-chinese': ['caractere'],
   'chinese-to-number': ['caractere', 'signification'],
   'number-calc': ['signification'],
+  // Sentences with a gap (ClozeSession: a character or a word left out)
+  'cloze-char': ['caractere', 'signification'],
+  'cloze-word': ['caractere', 'signification'],
   // 'flashcard-mark' is the child's own say ("Je connais" / "Pas sûr"), not
   // a result: it counts in no competency.
 };
