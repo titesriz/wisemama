@@ -34,6 +34,7 @@ import RadicalQuizPage from './components/RadicalQuizPage.jsx';
 import HskQuizPage from './components/HskQuizPage.jsx';
 import LessonQuizPage from './components/LessonQuizPage.jsx';
 import MatchSession from './components/MatchSession.jsx';
+import NumbersSession from './components/NumbersSession.jsx';
 import LessonVocabWordPage from './components/LessonVocabWordPage.jsx';
 import LessonVocabWritingPage from './components/LessonVocabWritingPage.jsx';
 import ChoiceHubPage from './components/ChoiceHubPage.jsx';
@@ -108,6 +109,7 @@ const STANDALONE_VIEW = {
   DICTEE_THEME_SELECT: 'dictee-theme-select',
   MATCH_HUB: 'match-hub',
   MATCH: 'match',
+  NUMBERS: 'numbers',
   LESSON_WRITING_SETUP: 'lesson-writing-setup',
   TEST_HUB: 'test-hub',
   LESSON_EDITOR: 'lesson-editor',
@@ -2625,6 +2627,22 @@ export default function App() {
             description: 'Relie des paires : pinyin, sens, son, couleur ou dessin ↔ caractère',
             onSelect: () => setStandaloneView(STANDALONE_VIEW.MATCH_HUB),
           },
+          {
+            key: 'numbers',
+            label: 'Nombres',
+            description: 'Écrire, lire et calculer en chinois, par palier',
+            onSelect: () => {
+              setStandaloneView(STANDALONE_VIEW.NUMBERS);
+              setLastActivity({
+                contentLabel: 'Nombres',
+                modeLabel: 'Évaluation',
+                resume: () => {
+                  setStandaloneView(STANDALONE_VIEW.NUMBERS);
+                  setEnteredApp(false);
+                },
+              });
+            },
+          },
         ]}
         onBack={() => {
           setStandaloneView(STANDALONE_VIEW.NONE);
@@ -2668,6 +2686,17 @@ export default function App() {
         activeHub: 'test',
       },
     );
+  }
+
+  if (standaloneView === STANDALONE_VIEW.NUMBERS) {
+    return withShell(<NumbersSession profile={activeProfile} />, {
+      crumbs: [
+        { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
+        { label: 'Nombres' },
+      ],
+      scope: { type: 'global' },
+      activeHub: 'test',
+    });
   }
 
   if (standaloneView === STANDALONE_VIEW.MATCH_HUB) {

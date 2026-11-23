@@ -1,0 +1,214 @@
+/* Numbers exercise (NumbersSession.jsx), same look as the quizzes. */
+
+.numbers-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 16px 28px;
+  text-align: center;
+}
+
+.numbers-title {
+  margin: 0;
+  color: var(--accent-indigo, #1f2a5a);
+  font-size: 1.4rem;
+}
+
+.numbers-setting {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.numbers-setting p {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.numbers-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.numbers-chip {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: var(--wm-radius-pill, 999px);
+  border: 2px solid var(--soft-border, #e8ecff);
+  background: var(--card-bg, #fff);
+  color: var(--accent-indigo, #1f2a5a);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.numbers-chip.active {
+  border-color: var(--accent-indigo, #1f2a5a);
+  background: var(--accent-indigo, #1f2a5a);
+  color: #fff;
+}
+
+.numbers-start {
+  margin-top: 8px;
+  min-width: 200px;
+}
+
+.numbers-progress {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 420px;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.numbers-prompt-label {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+.numbers-prompt {
+  font-size: 3.2rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--accent-indigo, #1f2a5a);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.numbers-prompt-chinese,
+.numbers-option-chinese {
+  font-family: var(--wm-font-hanzi, serif);
+  font-weight: 400;
+}
+
+.numbers-sound {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--pill-border, #f2c987);
+  background: var(--pill-bg, #fff6e6);
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.numbers-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: 380px;
+}
+
+.numbers-option,
+.numbers-tile {
+  min-height: 64px;
+  padding: 8px;
+  border-radius: var(--wm-radius-md, 16px);
+  border: 2px solid var(--soft-border, #e8ecff);
+  background: var(--card-bg, #fff);
+  color: var(--accent-indigo, #1f2a5a);
+  font: inherit;
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.numbers-option.numbers-option-chinese,
+.numbers-tile.numbers-option-chinese {
+  font-family: var(--wm-font-hanzi, serif);
+}
+
+.numbers-option.correct {
+  border-color: var(--wm-color-success, #00b894);
+  box-shadow: 0 0 0 3px rgba(0, 184, 148, 0.35);
+}
+
+.numbers-option.wrong {
+  border-color: var(--wm-color-error, #e74c3c);
+  box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.3);
+}
+
+.numbers-compose {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 380px;
+}
+
+.numbers-composed {
+  min-height: 64px;
+  padding: 10px;
+  border-radius: var(--wm-radius-md, 16px);
+  border: 2px dashed var(--accent-indigo, #1f2a5a);
+  color: var(--accent-indigo, #1f2a5a);
+  font-size: 2.2rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.numbers-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.numbers-tile {
+  min-height: 52px;
+  font-size: 1.5rem;
+}
+
+.numbers-feedback {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.numbers-feedback p {
+  margin: 0;
+}
+
+.numbers-ok {
+  color: var(--wm-color-success, #00b894);
+  font-weight: 700;
+}
+
+.numbers-ko {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.numbers-answer {
+  color: var(--text-soft);
+}
+
+.numbers-answer-chinese {
+  font-family: var(--wm-font-hanzi, serif);
+  font-size: 1.4rem;
+  color: var(--accent-indigo, #1f2a5a);
+}
+
+.numbers-note {
+  max-width: 320px;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+
+.numbers-score {
+  margin: 0;
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--accent-indigo, #1f2a5a);
+}

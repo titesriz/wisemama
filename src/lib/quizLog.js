@@ -47,6 +47,10 @@ export const QUESTION_TYPE_COMPETENCIES = {
   'match-sound-char': ['ecoute', 'caractere'],
   'match-color-char': ['caractere', 'signification'],
   'match-image-char': ['caractere', 'signification'],
+  // Numbers (NumbersSession: writing a number, reading one, calculating)
+  'number-to-chinese': ['caractere'],
+  'chinese-to-number': ['caractere', 'signification'],
+  'number-calc': ['signification'],
   // 'flashcard-mark' is the child's own say ("Je connais" / "Pas sûr"), not
   // a result: it counts in no competency.
 };
