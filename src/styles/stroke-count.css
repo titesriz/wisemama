@@ -1,0 +1,116 @@
+/* Counting strokes (StrokeCountSession.jsx), same look as the quizzes. */
+
+.strokes-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 16px 28px;
+  text-align: center;
+}
+
+.strokes-title {
+  margin: 0;
+  color: var(--accent-indigo, #1f2a5a);
+  font-size: 1.4rem;
+}
+
+.strokes-score {
+  margin: 0;
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--accent-indigo, #1f2a5a);
+}
+
+.strokes-progress {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 420px;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.strokes-prompt {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+/* Same 200px box for the character and its animation, so nothing jumps. */
+.strokes-char,
+.strokes-animation {
+  width: 200px;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--wm-radius-md, 16px);
+  border: 2px solid var(--soft-border, #e8ecff);
+  background: var(--card-bg, #fff);
+}
+
+.strokes-char {
+  font-family: var(--wm-font-hanzi, serif);
+  font-size: 8rem;
+  line-height: 1;
+  color: var(--accent-indigo, #1f2a5a);
+}
+
+.strokes-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 360px;
+}
+
+.strokes-option {
+  min-height: 64px;
+  border-radius: var(--wm-radius-md, 16px);
+  border: 2px solid var(--soft-border, #e8ecff);
+  background: var(--card-bg, #fff);
+  color: var(--accent-indigo, #1f2a5a);
+  font: inherit;
+  font-size: 1.8rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.strokes-option.correct {
+  border-color: var(--wm-color-success, #00b894);
+  box-shadow: 0 0 0 3px rgba(0, 184, 148, 0.35);
+}
+
+.strokes-option.wrong {
+  border-color: var(--wm-color-error, #e74c3c);
+  box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.3);
+}
+
+.strokes-feedback {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.strokes-feedback p {
+  margin: 0;
+}
+
+.strokes-ok {
+  color: var(--wm-color-success, #00b894);
+  font-weight: 700;
+}
+
+.strokes-ko {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.strokes-feedback-char {
+  font-family: var(--wm-font-hanzi, serif);
+  font-size: 1.5em;
+  font-weight: 400;
+}

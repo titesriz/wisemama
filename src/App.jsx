@@ -36,6 +36,7 @@ import LessonQuizPage from './components/LessonQuizPage.jsx';
 import MatchSession from './components/MatchSession.jsx';
 import NumbersSession from './components/NumbersSession.jsx';
 import ClozeSession from './components/ClozeSession.jsx';
+import StrokeCountSession from './components/StrokeCountSession.jsx';
 import LessonVocabWordPage from './components/LessonVocabWordPage.jsx';
 import LessonVocabWritingPage from './components/LessonVocabWritingPage.jsx';
 import ChoiceHubPage from './components/ChoiceHubPage.jsx';
@@ -112,6 +113,7 @@ const STANDALONE_VIEW = {
   MATCH: 'match',
   NUMBERS: 'numbers',
   CLOZE: 'cloze',
+  STROKE_COUNT: 'stroke-count',
   LESSON_WRITING_SETUP: 'lesson-writing-setup',
   TEST_HUB: 'test-hub',
   LESSON_EDITOR: 'lesson-editor',
@@ -2347,6 +2349,16 @@ export default function App() {
         });
         return;
       }
+      if (lessonPickerIntent === 'strokes') {
+        const openLessonStrokes = () => {
+          setActiveLesson(id);
+          setStandaloneView(STANDALONE_VIEW.STROKE_COUNT);
+          setEnteredApp(false);
+        };
+        openLessonStrokes();
+        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Compter les traits', resume: openLessonStrokes });
+        return;
+      }
       if (lessonPickerIntent === 'cloze') {
         const openLessonCloze = () => {
           setActiveLesson(id);
@@ -2442,6 +2454,13 @@ export default function App() {
           { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
           { label: 'Dictée', onClick: () => setStandaloneView(STANDALONE_VIEW.DICTEE_HUB) },
           { label: 'Par leçon' },
+        ],
+        activeHub: 'test',
+      },
+      strokes: {
+        crumbs: [
+          { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
+          { label: 'Compter les traits' },
         ],
         activeHub: 'test',
       },
@@ -2653,6 +2672,12 @@ export default function App() {
             onSelect: () => openLessonPicker('cloze', STANDALONE_VIEW.TEST_HUB),
           },
           {
+            key: 'strokes',
+            label: 'Compter les traits',
+            description: 'Combien de traits dans ce caractère ? Par leçon',
+            onSelect: () => openLessonPicker('strokes', STANDALONE_VIEW.TEST_HUB),
+          },
+          {
             key: 'numbers',
             label: 'Nombres',
             description: 'Écrire, lire et calculer en chinois, par palier',
@@ -2711,6 +2736,18 @@ export default function App() {
         activeHub: 'test',
       },
     );
+  }
+
+  if (standaloneView === STANDALONE_VIEW.STROKE_COUNT) {
+    return withShell(<StrokeCountSession key={activeLesson?.id || 'none'} profile={activeProfile} lesson={activeLesson} />, {
+      crumbs: [
+        { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
+        { label: 'Compter les traits', onClick: () => openLessonPicker('strokes', STANDALONE_VIEW.TEST_HUB) },
+        { label: activeLesson?.title || 'Leçon' },
+      ],
+      scope: { type: 'global' },
+      activeHub: 'test',
+    });
   }
 
   if (standaloneView === STANDALONE_VIEW.CLOZE) {
