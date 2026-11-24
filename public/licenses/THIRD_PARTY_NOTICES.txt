@@ -20,7 +20,9 @@ Character structure (src/data/character-structure.json)
   any later version - see LGPL-3.0.txt and GPL-3.0.txt.
   Changes: converted to one JSON object keyed by character; keeps radical,
   decomposition, matches and etymology, drops definition and pinyin, and
-  adds a list of the components found in the decomposition. This data is
+  adds a list of the components found in the decomposition, and the number
+  of strokes of each character, counted from graphics.txt of the same
+  project (Arphic Public License, see below). This data is
   shipped as its own file (character-structure-*.js
   in the built app) and can be replaced by a modified version built with the
   same script.

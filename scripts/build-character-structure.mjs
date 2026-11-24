@@ -2,6 +2,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 const SOURCE_URL = 'https://raw.githubusercontent.com/skishore/makemeahanzi/master/dictionary.txt';
+// Stroke data of the same project: only the number of strokes is kept (for
+// the dictionary game, which sorts characters by strokes like a paper one).
+const GRAPHICS_URL = 'https://raw.githubusercontent.com/skishore/makemeahanzi/master/graphics.txt';
 const OUTPUT_PATH = path.resolve('src/data/character-structure.json');
 const IDC_CHARS = new Set(['⿰', '⿱', '⿲', '⿳', '⿴', '⿵', '⿶', '⿷', '⿸', '⿹', '⿺', '⿻']);
 const UNKNOWN_PARTS = new Set(['？', '?', '□']);
@@ -36,6 +39,11 @@ async function fetchText(url) {
 async function main() {
   const raw = await fetchText(SOURCE_URL);
   const lines = raw.split('\n').filter(Boolean);
+  const strokeCounts = new Map();
+  (await fetchText(GRAPHICS_URL)).split('\n').filter(Boolean).forEach((line) => {
+    const item = JSON.parse(line);
+    if (item?.character && Array.isArray(item.strokes)) strokeCounts.set(item.character, item.strokes.length);
+  });
   const output = {};
 
   lines.forEach((line) => {
@@ -47,6 +55,7 @@ async function main() {
       components: extractComponents(item.decomposition),
       matches: Array.isArray(item.matches) ? item.matches : [],
       etymology: normalizeEtymology(item.etymology),
+      ...(strokeCounts.has(item.character) ? { strokes: strokeCounts.get(item.character) } : {}),
     };
   });
 
