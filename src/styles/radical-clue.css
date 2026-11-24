@@ -1,0 +1,128 @@
+/* The radical as a clue (RadicalClueSession.jsx), same look as the quizzes. */
+
+.radical-clue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 16px 28px;
+  text-align: center;
+}
+
+.radical-clue-title {
+  margin: 0;
+  color: var(--accent-indigo, #1f2a5a);
+  font-size: 1.4rem;
+}
+
+.radical-clue-score {
+  margin: 0;
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--accent-indigo, #1f2a5a);
+}
+
+.radical-clue-progress {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 420px;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.radical-clue-char {
+  width: 140px;
+  height: 140px;
+  border-radius: var(--wm-radius-md, 16px);
+  border: 2px solid var(--soft-border, #e8ecff);
+  background: var(--card-bg, #fff);
+  color: var(--accent-indigo, #1f2a5a);
+  font-family: var(--wm-font-hanzi, serif);
+  font-size: 5.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.radical-clue-label {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+.radical-clue-step {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 380px;
+}
+
+.radical-clue-question {
+  margin: 0;
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+.radical-clue-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.radical-clue-option {
+  min-height: 56px;
+  padding: 8px;
+  border-radius: var(--wm-radius-md, 16px);
+  border: 2px solid var(--soft-border, #e8ecff);
+  background: var(--card-bg, #fff);
+  color: var(--accent-indigo, #1f2a5a);
+  font: inherit;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.radical-clue-option-hanzi {
+  font-family: var(--wm-font-hanzi, serif);
+  font-size: 2rem;
+  font-weight: 400;
+}
+
+.radical-clue-option.correct {
+  border-color: var(--wm-color-success, #00b894);
+  box-shadow: 0 0 0 3px rgba(0, 184, 148, 0.35);
+}
+
+.radical-clue-option.wrong {
+  border-color: var(--wm-color-error, #e74c3c);
+  box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.3);
+}
+
+.radical-clue-explain {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 380px;
+  padding: 12px 14px;
+  border-radius: var(--wm-radius-md, 16px);
+  background: var(--pill-bg, #fff6e6);
+}
+
+.radical-clue-explain p {
+  margin: 0;
+  color: var(--text-main);
+  line-height: 1.5;
+}
+
+.radical-clue-tag {
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--pill-border, #f2c987);
+  color: var(--text-soft);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

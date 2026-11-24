@@ -56,6 +56,9 @@ export const QUESTION_TYPE_COMPETENCIES = {
   'cloze-word': ['caractere', 'signification'],
   // Counting strokes (StrokeCountSession)
   'stroke-count': ['ecriture'],
+  // The radical as a clue (RadicalClueSession: find the radical, then its meaning)
+  'radical-find': ['caractere'],
+  'radical-meaning': ['signification'],
   // 'flashcard-mark' is the child's own say ("Je connais" / "Pas sûr"), not
   // a result: it counts in no competency.
 };

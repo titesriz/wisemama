@@ -38,6 +38,7 @@ import NumbersSession from './components/NumbersSession.jsx';
 import ClozeSession from './components/ClozeSession.jsx';
 import StrokeCountSession from './components/StrokeCountSession.jsx';
 import RadicalFamiliesPage from './components/RadicalFamiliesPage.jsx';
+import RadicalClueSession from './components/RadicalClueSession.jsx';
 import LessonVocabWordPage from './components/LessonVocabWordPage.jsx';
 import LessonVocabWritingPage from './components/LessonVocabWritingPage.jsx';
 import ChoiceHubPage from './components/ChoiceHubPage.jsx';
@@ -116,6 +117,7 @@ const STANDALONE_VIEW = {
   CLOZE: 'cloze',
   STROKE_COUNT: 'stroke-count',
   RADICAL_FAMILIES: 'radical-families',
+  RADICAL_CLUE: 'radical-clue',
   LESSON_WRITING_SETUP: 'lesson-writing-setup',
   TEST_HUB: 'test-hub',
   LESSON_EDITOR: 'lesson-editor',
@@ -2351,6 +2353,16 @@ export default function App() {
         });
         return;
       }
+      if (lessonPickerIntent === 'radical-clue') {
+        const openLessonRadicals = () => {
+          setActiveLesson(id);
+          setStandaloneView(STANDALONE_VIEW.RADICAL_CLUE);
+          setEnteredApp(false);
+        };
+        openLessonRadicals();
+        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Radicaux', resume: openLessonRadicals });
+        return;
+      }
       if (lessonPickerIntent === 'strokes') {
         const openLessonStrokes = () => {
           setActiveLesson(id);
@@ -2456,6 +2468,13 @@ export default function App() {
           { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
           { label: 'Dictée', onClick: () => setStandaloneView(STANDALONE_VIEW.DICTEE_HUB) },
           { label: 'Par leçon' },
+        ],
+        activeHub: 'test',
+      },
+      'radical-clue': {
+        crumbs: [
+          { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
+          { label: 'Radicaux' },
         ],
         activeHub: 'test',
       },
@@ -2680,6 +2699,12 @@ export default function App() {
             onSelect: () => openLessonPicker('cloze', STANDALONE_VIEW.TEST_HUB),
           },
           {
+            key: 'radical-clue',
+            label: 'Radicaux',
+            description: 'Trouve le radical et son sens, par leçon',
+            onSelect: () => openLessonPicker('radical-clue', STANDALONE_VIEW.TEST_HUB),
+          },
+          {
             key: 'strokes',
             label: 'Compter les traits',
             description: 'Combien de traits dans ce caractère ? Par leçon',
@@ -2744,6 +2769,18 @@ export default function App() {
         activeHub: 'test',
       },
     );
+  }
+
+  if (standaloneView === STANDALONE_VIEW.RADICAL_CLUE) {
+    return withShell(<RadicalClueSession key={activeLesson?.id || 'none'} profile={activeProfile} lesson={activeLesson} />, {
+      crumbs: [
+        { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
+        { label: 'Radicaux', onClick: () => openLessonPicker('radical-clue', STANDALONE_VIEW.TEST_HUB) },
+        { label: activeLesson?.title || 'Leçon' },
+      ],
+      scope: { type: 'global' },
+      activeHub: 'test',
+    });
   }
 
   if (standaloneView === STANDALONE_VIEW.RADICAL_FAMILIES) {
