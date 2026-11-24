@@ -1,0 +1,142 @@
+/* Radical families (RadicalFamiliesPage.jsx). */
+
+.radical-families {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 16px 28px;
+}
+
+.radical-families-title {
+  margin: 0;
+  color: var(--accent-indigo, #1f2a5a);
+  font-size: 1.4rem;
+}
+
+.radical-families-intro {
+  margin: 0;
+  max-width: 460px;
+  color: var(--text-soft);
+  text-align: center;
+}
+
+.radical-families-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 640px;
+}
+
+.radical-families-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 12px 8px;
+  border-radius: var(--wm-radius-md, 16px);
+  border: 2px solid var(--soft-border, #e8ecff);
+  background: var(--card-bg, #fff);
+  color: var(--accent-indigo, #1f2a5a);
+  font: inherit;
+  cursor: pointer;
+}
+
+.radical-families-radical {
+  font-family: var(--wm-font-hanzi, serif);
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+.radical-families-meaning {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.radical-families-count {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--pill-bg, #fff6e6);
+  color: var(--text-main);
+  font-size: 0.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.radical-families-back {
+  align-self: flex-start;
+}
+
+.radical-families-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 640px;
+}
+
+.radical-families-head .radical-families-radical {
+  font-size: 4rem;
+  color: var(--accent-indigo, #1f2a5a);
+}
+
+.radical-families-head h2 {
+  margin: 0;
+  color: var(--accent-indigo, #1f2a5a);
+}
+
+.radical-families-head p {
+  margin: 4px 0 0;
+  color: var(--text-soft);
+}
+
+.radical-families-members {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 640px;
+}
+
+.radical-families-member {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 12px 8px;
+  border-radius: var(--wm-radius-md, 16px);
+  border: 2px solid var(--soft-border, #e8ecff);
+  background: var(--card-bg, #fff);
+  color: var(--accent-indigo, #1f2a5a);
+  font: inherit;
+  cursor: pointer;
+}
+
+.radical-families-hanzi {
+  font-family: var(--wm-font-hanzi, serif);
+  font-size: 2.6rem;
+  line-height: 1.1;
+}
+
+.radical-families-pinyin {
+  color: var(--accent-orange, #ff6b6b);
+  font-weight: 700;
+}
+
+.radical-families-french {
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.radical-families-parts {
+  min-height: 1.2em;
+  color: var(--text-soft);
+  font-size: 0.85rem;
+}

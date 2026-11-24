@@ -37,6 +37,7 @@ import MatchSession from './components/MatchSession.jsx';
 import NumbersSession from './components/NumbersSession.jsx';
 import ClozeSession from './components/ClozeSession.jsx';
 import StrokeCountSession from './components/StrokeCountSession.jsx';
+import RadicalFamiliesPage from './components/RadicalFamiliesPage.jsx';
 import LessonVocabWordPage from './components/LessonVocabWordPage.jsx';
 import LessonVocabWritingPage from './components/LessonVocabWritingPage.jsx';
 import ChoiceHubPage from './components/ChoiceHubPage.jsx';
@@ -114,6 +115,7 @@ const STANDALONE_VIEW = {
   NUMBERS: 'numbers',
   CLOZE: 'cloze',
   STROKE_COUNT: 'stroke-count',
+  RADICAL_FAMILIES: 'radical-families',
   LESSON_WRITING_SETUP: 'lesson-writing-setup',
   TEST_HUB: 'test-hub',
   LESSON_EDITOR: 'lesson-editor',
@@ -2543,6 +2545,12 @@ export default function App() {
             description: 'Révision libre : HSK1, Couleurs, Vêtements, Radicaux',
             onSelect: openThemeSelectFromHub,
           },
+          {
+            key: 'by-radical',
+            label: 'Par radical',
+            description: 'Les familles de caractères qui partagent un radical',
+            onSelect: () => setStandaloneView(STANDALONE_VIEW.RADICAL_FAMILIES),
+          },
         ]}
         onBack={() => {
           setStandaloneView(STANDALONE_VIEW.NONE);
@@ -2736,6 +2744,17 @@ export default function App() {
         activeHub: 'test',
       },
     );
+  }
+
+  if (standaloneView === STANDALONE_VIEW.RADICAL_FAMILIES) {
+    return withShell(<RadicalFamiliesPage lessons={lessonOptions} />, {
+      crumbs: [
+        { label: 'Fiche', onClick: () => navigateTo(SCREEN.HUB_VOCAB) },
+        { label: 'Par radical' },
+      ],
+      scope: { type: 'global' },
+      activeHub: 'vocab',
+    });
   }
 
   if (standaloneView === STANDALONE_VIEW.STROKE_COUNT) {
