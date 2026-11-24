@@ -1,0 +1,224 @@
+{
+  "strokes": [
+    {
+      "id": "heng",
+      "hanzi": "横",
+      "pinyin": "héng",
+      "name": "trait horizontal",
+      "description": "De gauche à droite, en montant très légèrement.",
+      "examples": [
+        [
+          "一",
+          0
+        ],
+        [
+          "二",
+          1
+        ],
+        [
+          "三",
+          2
+        ]
+      ],
+      "checked": false
+    },
+    {
+      "id": "shu",
+      "hanzi": "竖",
+      "pinyin": "shù",
+      "name": "trait vertical",
+      "description": "De haut en bas, bien droit.",
+      "examples": [
+        [
+          "十",
+          1
+        ],
+        [
+          "中",
+          3
+        ],
+        [
+          "工",
+          1
+        ]
+      ],
+      "checked": false
+    },
+    {
+      "id": "pie",
+      "hanzi": "撇",
+      "pinyin": "piě",
+      "name": "trait tombant à gauche",
+      "description": "De haut en bas vers la gauche, en s’affinant au bout.",
+      "examples": [
+        [
+          "人",
+          0
+        ],
+        [
+          "八",
+          0
+        ],
+        [
+          "大",
+          1
+        ]
+      ],
+      "checked": false
+    },
+    {
+      "id": "dian",
+      "hanzi": "点",
+      "pinyin": "diǎn",
+      "name": "point",
+      "description": "Un petit trait court, appuyé vers le bas.",
+      "examples": [
+        [
+          "六",
+          0
+        ],
+        [
+          "主",
+          0
+        ],
+        [
+          "小",
+          1
+        ]
+      ],
+      "checked": false
+    },
+    {
+      "id": "na",
+      "hanzi": "捺",
+      "pinyin": "nà",
+      "name": "trait tombant à droite",
+      "description": "De haut en bas vers la droite, en s’élargissant puis en s’affinant à la fin.",
+      "examples": [
+        [
+          "人",
+          1
+        ],
+        [
+          "八",
+          1
+        ],
+        [
+          "大",
+          2
+        ]
+      ],
+      "checked": false
+    },
+    {
+      "id": "ti",
+      "hanzi": "提",
+      "pinyin": "tí",
+      "name": "trait montant",
+      "description": "D’en bas à gauche vers le haut à droite, court et rapide.",
+      "examples": [
+        [
+          "地",
+          2
+        ],
+        [
+          "江",
+          2
+        ],
+        [
+          "我",
+          3
+        ]
+      ],
+      "checked": false
+    },
+    {
+      "id": "zhe",
+      "hanzi": "折",
+      "pinyin": "zhé",
+      "name": "trait coudé",
+      "description": "Un seul trait qui change de direction (à l’horizontale puis vers le bas), sans lever le crayon.",
+      "examples": [
+        [
+          "口",
+          1
+        ],
+        [
+          "日",
+          1
+        ],
+        [
+          "田",
+          1
+        ]
+      ],
+      "checked": false
+    },
+    {
+      "id": "gou",
+      "hanzi": "钩",
+      "pinyin": "gōu",
+      "name": "crochet",
+      "description": "Le trait finit par un petit crochet, sans lever le crayon.",
+      "examples": [
+        [
+          "小",
+          0
+        ],
+        [
+          "了",
+          1
+        ],
+        [
+          "水",
+          0
+        ]
+      ],
+      "checked": false
+    }
+  ],
+  "rules": [
+    {
+      "id": "top-bottom",
+      "text": "De haut en bas.",
+      "example": "三",
+      "checked": false
+    },
+    {
+      "id": "left-right",
+      "text": "De gauche à droite.",
+      "example": "川",
+      "checked": false
+    },
+    {
+      "id": "horizontal-first",
+      "text": "Le trait horizontal avant le trait vertical qui le croise.",
+      "example": "十",
+      "checked": false
+    },
+    {
+      "id": "pie-before-na",
+      "text": "Le trait tombant à gauche (撇) avant le trait tombant à droite (捺).",
+      "example": "人",
+      "checked": false
+    },
+    {
+      "id": "outside-inside",
+      "text": "L’extérieur avant l’intérieur.",
+      "example": "月",
+      "checked": false
+    },
+    {
+      "id": "close-last",
+      "text": "On ferme le cadre en dernier : les côtés, l’intérieur, puis le trait du bas.",
+      "example": "国",
+      "checked": false
+    },
+    {
+      "id": "middle-first",
+      "text": "Le milieu avant les côtés quand ils sont symétriques.",
+      "example": "小",
+      "checked": false
+    }
+  ]
+}
