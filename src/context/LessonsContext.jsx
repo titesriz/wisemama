@@ -649,6 +649,9 @@ export function LessonsProvider({ children }) {
     return true;
   };
 
+  // Back office: the French meaning of a radical, saved as checked.
+  const saveRadicalMeaning = (radical, french) => writeToRepo({ radicals: { [radical]: { french, checked: true } } });
+
   // Commits the content files on the current branch (never pushes).
   const publishContent = async (message) => {
     await repoQueue.current;
@@ -1106,6 +1109,7 @@ export function LessonsProvider({ children }) {
       canEditPublishedLesson,
       publishPack,
       publishContent,
+      saveRadicalMeaning,
       refreshRepoStatus,
       repo,
     }),

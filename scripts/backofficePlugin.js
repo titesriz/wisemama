@@ -30,7 +30,8 @@ const OWN_WRITE_MS = 5000;
 const PACKS_DIR = 'src/data/packs';
 const CHARACTERS_FILE = 'src/data/character-database.json';
 const WORDS_FILE = 'src/data/vocabulary-database.json';
-export const CONTENT_PATHS = [PACKS_DIR, CHARACTERS_FILE, WORDS_FILE];
+const RADICALS_FILE = 'src/data/radical-meanings.json';
+export const CONTENT_PATHS = [PACKS_DIR, CHARACTERS_FILE, WORDS_FILE, RADICALS_FILE];
 // Module that reads the pack files (through a glob, so a new pack file
 // changes it too).
 const PUBLISHED_CONTENT_MODULE = 'src/utils/database/publishedContent.js';
@@ -94,6 +95,7 @@ function readContent(root) {
     packs,
     characters: readJson(path.join(root, CHARACTERS_FILE), {}),
     words: readJson(path.join(root, WORDS_FILE), []),
+    radicals: readJson(path.join(root, RADICALS_FILE), {}),
   };
 }
 
@@ -103,6 +105,7 @@ function writeTargets(root, touched) {
     ...(touched.manifest ? [path.join(root, PACKS_DIR, 'manifest.json')] : []),
     ...(touched.characters ? [path.join(root, CHARACTERS_FILE)] : []),
     ...(touched.words ? [path.join(root, WORDS_FILE)] : []),
+    ...(touched.radicals ? [path.join(root, RADICALS_FILE)] : []),
   ];
 }
 
@@ -116,6 +119,7 @@ function writeContent(root, content, touched) {
     ...(touched.manifest ? [content.manifest] : []),
     ...(touched.characters ? [content.characters] : []),
     ...(touched.words ? [content.words] : []),
+    ...(touched.radicals ? [content.radicals] : []),
   ];
   const files = writeTargets(root, touched);
   files.forEach((file, index) => {

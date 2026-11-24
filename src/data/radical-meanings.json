@@ -1,0 +1,418 @@
+{
+  "口": {
+    "french": "bouche",
+    "checked": true
+  },
+  "木": {
+    "french": "bois, arbre",
+    "checked": true
+  },
+  "女": {
+    "french": "fille, femme",
+    "checked": true
+  },
+  "讠": {
+    "french": "radical de la parole (言)",
+    "checked": true
+  },
+  "亻": {
+    "french": "radical de la personne (人)",
+    "checked": true
+  },
+  "一": {
+    "french": "un",
+    "checked": true
+  },
+  "大": {
+    "french": "grand",
+    "checked": true
+  },
+  "日": {
+    "french": "soleil, jour",
+    "checked": true
+  },
+  "月": {
+    "french": "lune, mois",
+    "checked": true
+  },
+  "八": {
+    "french": "huit",
+    "checked": true
+  },
+  "氵": {
+    "french": "radical de l'eau (水)",
+    "checked": true
+  },
+  "艹": {
+    "french": "radical de l'herbe (艸)",
+    "checked": true
+  },
+  "衤": {
+    "french": "radical du vêtement (衣)",
+    "checked": true
+  },
+  "目": {
+    "french": "œil",
+    "checked": true
+  },
+  "二": {
+    "french": "deux",
+    "checked": false
+  },
+  "囗": {
+    "french": "enclos, entourer",
+    "checked": true
+  },
+  "阝": {
+    "french": "colline (à gauche), ville (à droite)",
+    "checked": false
+  },
+  "心": {
+    "french": "cœur",
+    "checked": false
+  },
+  "见": {
+    "french": "voir",
+    "checked": false
+  },
+  "子": {
+    "french": "enfant",
+    "checked": false
+  },
+  "王": {
+    "french": "roi ; jade (玉)",
+    "checked": false
+  },
+  "人": {
+    "french": "personne",
+    "checked": false
+  },
+  "辶": {
+    "french": "radical du mouvement (辵)",
+    "checked": true
+  },
+  "丨": {
+    "french": "trait vertical",
+    "checked": false
+  },
+  "⺼": {
+    "french": "chair, corps (肉)",
+    "checked": false
+  },
+  "土": {
+    "french": "terre",
+    "checked": true
+  },
+  "十": {
+    "french": "dix",
+    "checked": true
+  },
+  "宀": {
+    "french": "toit",
+    "checked": true
+  },
+  "小": {
+    "french": "petit",
+    "checked": false
+  },
+  "又": {
+    "french": "main ; encore",
+    "checked": false
+  },
+  "刂": {
+    "french": "radical du couteau (刀)",
+    "checked": true
+  },
+  "牛": {
+    "french": "bœuf, vache",
+    "checked": false
+  },
+  "糸": {
+    "french": "soie, fil",
+    "checked": false
+  },
+  "夕": {
+    "french": "soir",
+    "checked": false
+  },
+  "父": {
+    "french": "père",
+    "checked": false
+  },
+  "白": {
+    "french": "blanc",
+    "checked": false
+  },
+  "纟": {
+    "french": "soie, fil (糸)",
+    "checked": false
+  },
+  "米": {
+    "french": "riz",
+    "checked": false
+  },
+  "儿": {
+    "french": "enfant ; jambes",
+    "checked": false
+  },
+  "灬": {
+    "french": "feu (火)",
+    "checked": false
+  },
+  "亠": {
+    "french": "couvercle",
+    "checked": false
+  },
+  "钅": {
+    "french": "métal (金)",
+    "checked": false
+  },
+  "犭": {
+    "french": "animal, chien (犬)",
+    "checked": false
+  },
+  "冫": {
+    "french": "glace",
+    "checked": false
+  },
+  "乙": {
+    "french": "crochet ; deuxième",
+    "checked": false
+  },
+  "攵": {
+    "french": "frapper, agir",
+    "checked": false
+  },
+  "戈": {
+    "french": "hallebarde, arme",
+    "checked": false
+  },
+  "爫": {
+    "french": "griffe (爪)",
+    "checked": false
+  },
+  "老": {
+    "french": "vieux",
+    "checked": false
+  },
+  "巾": {
+    "french": "tissu, serviette",
+    "checked": false
+  },
+  "冂": {
+    "french": "cadre, enclos",
+    "checked": false
+  },
+  "生": {
+    "french": "naître, vie",
+    "checked": false
+  },
+  "礻": {
+    "french": "autel, rite (示)",
+    "checked": false
+  },
+  "豸": {
+    "french": "animal à griffes",
+    "checked": false
+  },
+  "覀": {
+    "french": "couvercle (西)",
+    "checked": false
+  },
+  "寸": {
+    "french": "pouce, mesure",
+    "checked": false
+  },
+  "走": {
+    "french": "marcher",
+    "checked": false
+  },
+  "丷": {
+    "french": "deux points (八 renversé)",
+    "checked": false
+  },
+  "用": {
+    "french": "utiliser",
+    "checked": false
+  },
+  "气": {
+    "french": "air, souffle",
+    "checked": false
+  },
+  "丿": {
+    "french": "trait penché",
+    "checked": false
+  },
+  "几": {
+    "french": "petite table",
+    "checked": false
+  },
+  "弓": {
+    "french": "arc",
+    "checked": false
+  },
+  "山": {
+    "french": "montagne",
+    "checked": false
+  },
+  "文": {
+    "french": "écriture, culture",
+    "checked": false
+  },
+  "欠": {
+    "french": "bâiller, manquer",
+    "checked": false
+  },
+  "页": {
+    "french": "tête",
+    "checked": false
+  },
+  "色": {
+    "french": "couleur",
+    "checked": false
+  },
+  "黄": {
+    "french": "jaune",
+    "checked": false
+  },
+  "黑": {
+    "french": "noir",
+    "checked": false
+  },
+  "穴": {
+    "french": "grotte, trou",
+    "checked": false
+  },
+  "田": {
+    "french": "champ",
+    "checked": false
+  },
+  "火": {
+    "french": "feu",
+    "checked": false
+  },
+  "衣": {
+    "french": "vêtement",
+    "checked": false
+  },
+  "毛": {
+    "french": "poil, fourrure",
+    "checked": false
+  },
+  "疒": {
+    "french": "maladie",
+    "checked": false
+  },
+  "高": {
+    "french": "haut",
+    "checked": false
+  },
+  "鼻": {
+    "french": "nez",
+    "checked": false
+  },
+  "巳": {
+    "french": "serpent",
+    "checked": false
+  },
+  "长": {
+    "french": "long",
+    "checked": false
+  },
+  "彳": {
+    "french": "pas, marcher",
+    "checked": false
+  },
+  "亅": {
+    "french": "crochet",
+    "checked": false
+  },
+  "饣": {
+    "french": "nourriture (食)",
+    "checked": false
+  },
+  "广": {
+    "french": "abri, maison",
+    "checked": false
+  },
+  "匸": {
+    "french": "cacher, coffre",
+    "checked": false
+  },
+  "匕": {
+    "french": "cuillère",
+    "checked": false
+  },
+  "面": {
+    "french": "visage",
+    "checked": false
+  },
+  "里": {
+    "french": "village ; à l’intérieur",
+    "checked": false
+  },
+  "干": {
+    "french": "sec ; bouclier",
+    "checked": false
+  },
+  "刀": {
+    "french": "couteau",
+    "checked": false
+  },
+  "西": {
+    "french": "ouest",
+    "checked": false
+  },
+  "水": {
+    "french": "eau",
+    "checked": false
+  },
+  "飞": {
+    "french": "voler",
+    "checked": false
+  },
+  "凵": {
+    "french": "récipient ouvert",
+    "checked": false
+  },
+  "禾": {
+    "french": "céréale, tige de grain",
+    "checked": false
+  },
+  "车": {
+    "french": "véhicule, char",
+    "checked": false
+  },
+  "曰": {
+    "french": "dire",
+    "checked": false
+  },
+  "彡": {
+    "french": "poils, motif",
+    "checked": false
+  },
+  "冖": {
+    "french": "couvercle, couverture",
+    "checked": false
+  },
+  "厶": {
+    "french": "soi, privé",
+    "checked": false
+  },
+  "扌": {
+    "french": "main (手)",
+    "checked": false
+  },
+  "廾": {
+    "french": "deux mains",
+    "checked": false
+  },
+  "工": {
+    "french": "travail, outil",
+    "checked": false
+  },
+  "雨": {
+    "french": "pluie",
+    "checked": false
+  }
+}

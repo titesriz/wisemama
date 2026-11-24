@@ -11,6 +11,7 @@
 import packManifest from '../../data/packs/manifest.json';
 import bundledCharacterDb from '../../data/character-database.json';
 import bundledVocabularyDb from '../../data/vocabulary-database.json';
+import radicalMeanings from '../../data/radical-meanings.json';
 import { enrichCharacterDatabase, enrichCharacterRecord } from '../../lib/characterStructure.js';
 import { applyChangeset } from '../../lib/backoffice/changeset.js';
 
@@ -29,6 +30,7 @@ let content = {
   packs: Object.fromEntries(manifest.map((pack) => [pack.id, packFile(pack.id)])),
   characters: bundledCharacterDb && typeof bundledCharacterDb === 'object' ? bundledCharacterDb : {},
   words: Array.isArray(bundledVocabularyDb) ? bundledVocabularyDb : [],
+  radicals: radicalMeanings && typeof radicalMeanings === 'object' ? radicalMeanings : {},
 };
 
 // Bumped on every in-memory change, so caches built on top know to rebuild.
@@ -95,6 +97,16 @@ export function getPublishedWords() {
 
 export function getPublishedWord(hanzi) {
   return publishedWordsByHanzi.get(hanzi) || null;
+}
+
+// French meaning of the radicals: { [radical]: { french, checked } }.
+// checked = reviewed by Anna; the others are drafts, used all the same.
+export function getRadicalMeanings() {
+  return content.radicals || {};
+}
+
+export function getRadicalMeaning(radical) {
+  return content.radicals?.[radical]?.french || '';
 }
 
 export function isPublishedWord(hanzi) {

@@ -27,7 +27,7 @@ test('changeset: a lesson is replaced in place and only its pack file is touched
   assert.deepEqual(next.packs.core.map((item) => item.title), ['Nouveau titre', 'b']);
   assert.equal('cards' in next.packs.core[0], false);
   assert.equal('published' in next.packs.core[0], false);
-  assert.deepEqual(touched, { manifest: false, packIds: ['core'], characters: false, words: false });
+  assert.deepEqual(touched, { manifest: false, packIds: ['core'], characters: false, words: false, radicals: false });
   assert.equal(content.packs.core[0].title, 'a', 'input left unchanged');
 });
 
@@ -86,6 +86,19 @@ test('changeset: characters keep family fields, merge lessons; new ones get the 
   assert.equal(next.characters.猫.pinyin, 'mao1');
   assert.deepEqual(next.characters.猫.audioRecordings, []);
   assert.deepEqual(next.characters.猫.appearsInLessons, ['b']);
+});
+
+test('changeset: radical meanings are set, checked or not, and validated', () => {
+  const content = { ...base(), radicals: { 女: { french: 'femme', checked: true } } };
+  const { content: next, touched } = applyChangeset(content, {
+    radicals: { 女: { french: ' fille, femme ', checked: true }, 宀: { french: 'toit' } },
+  });
+  assert.deepEqual(next.radicals, { 女: { french: 'fille, femme', checked: true }, 宀: { french: 'toit', checked: false } });
+  assert.equal(touched.radicals, true);
+  assert.equal(content.radicals.女.french, 'femme', 'input left unchanged');
+  assert.throws(() => applyChangeset(content, { radicals: { 女: { french: ' ' } } }), /doit avoir un sens/);
+  assert.throws(() => applyChangeset(content, { radicals: { 女子: { french: 'x' } } }), /Radical invalide/);
+  assert.equal(applyChangeset(base(), {}).touched.radicals, false);
 });
 
 test('changeset: words are merged by hanzi or appended', () => {

@@ -8,12 +8,14 @@
  * content   { manifest: [{ id, name, description }],
  *             packs: { [packId]: lessonRecord[] },
  *             characters: { [hanzi]: characterRecord },
- *             words: wordRecord[] }
+ *             words: wordRecord[],
+ *             radicals: { [radical]: { french, checked } } }
  * changeset { packs?: [{ id, name, description }]        add or rename a pack
  *             lessons?: lessonRecord[]                    add or replace, by id
  *             removeLessonIds?: string[]
  *             characters?: { [hanzi]: fields }            merged into the record
- *             words?: wordRecord[] }                      merged, by hanzi
+ *             words?: wordRecord[]                        merged, by hanzi
+ *             radicals?: { [radical]: { french, checked } } }  French meaning of a radical
  */
 
 // Fields of a lesson record kept in a pack file, in file order for new ones.
@@ -120,7 +122,7 @@ export function serializeJson(value, eol = '\n') {
 export function applyChangeset(content, changeset = {}) {
   const manifest = content.manifest.map((pack) => ({ ...pack }));
   const packs = { ...content.packs };
-  const touched = { manifest: false, packIds: [], characters: false, words: false };
+  const touched = { manifest: false, packIds: [], characters: false, words: false, radicals: false };
   const touchPack = (packId) => {
     if (!touched.packIds.includes(packId)) touched.packIds.push(packId);
   };
@@ -247,7 +249,20 @@ export function applyChangeset(content, changeset = {}) {
     touched.words = true;
   }
 
-  return { content: { manifest, packs, characters, words }, touched };
+  let radicals = content.radicals || {};
+  const radicalChanges = Object.entries(changeset.radicals || {});
+  if (radicalChanges.length) {
+    radicals = { ...radicals };
+    radicalChanges.forEach(([radical, fields]) => {
+      if (Array.from(radical).length !== 1) throw new Error(`Radical invalide : « ${radical} ».`);
+      const french = String(fields?.french || '').trim();
+      if (!french) throw new Error(`Le radical ${radical} doit avoir un sens.`);
+      radicals[radical] = { french, checked: Boolean(fields?.checked) };
+    });
+    touched.radicals = true;
+  }
+
+  return { content: { manifest, packs, characters, words, radicals }, touched };
 }
 
 /**
