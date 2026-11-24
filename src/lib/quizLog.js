@@ -59,6 +59,10 @@ export const QUESTION_TYPE_COMPETENCIES = {
   // The radical as a clue (RadicalClueSession: find the radical, then its meaning)
   'radical-find': ['caractere'],
   'radical-meaning': ['signification'],
+  // Dictionary game (DictionarySession: one event per character looked up)
+  'dictionary-search': ['caractere'],
+  // Strokes and radical (StrokeRadicalSession: trace the radical)
+  'radical-trace': ['ecriture'],
   // 'flashcard-mark' is the child's own say ("Je connais" / "Pas sûr"), not
   // a result: it counts in no competency.
 };
