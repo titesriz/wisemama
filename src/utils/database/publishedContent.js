@@ -12,6 +12,7 @@ import packManifest from '../../data/packs/manifest.json';
 import bundledCharacterDb from '../../data/character-database.json';
 import bundledVocabularyDb from '../../data/vocabulary-database.json';
 import radicalMeanings from '../../data/radical-meanings.json';
+import strokesContent from '../../data/strokes-content.json';
 import { enrichCharacterDatabase, enrichCharacterRecord } from '../../lib/characterStructure.js';
 import { applyChangeset } from '../../lib/backoffice/changeset.js';
 
@@ -31,6 +32,7 @@ let content = {
   characters: bundledCharacterDb && typeof bundledCharacterDb === 'object' ? bundledCharacterDb : {},
   words: Array.isArray(bundledVocabularyDb) ? bundledVocabularyDb : [],
   radicals: radicalMeanings && typeof radicalMeanings === 'object' ? radicalMeanings : {},
+  strokes: strokesContent && typeof strokesContent === 'object' ? strokesContent : { strokes: [], rules: [] },
 };
 
 // Bumped on every in-memory change, so caches built on top know to rebuild.
@@ -107,6 +109,11 @@ export function getRadicalMeanings() {
 
 export function getRadicalMeaning(radical) {
   return content.radicals?.[radical]?.french || '';
+}
+
+// The basic strokes and the stroke order rules (strokes-content.json).
+export function getStrokesContent() {
+  return content.strokes || { strokes: [], rules: [] };
 }
 
 export function isPublishedWord(hanzi) {

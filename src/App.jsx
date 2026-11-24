@@ -41,6 +41,9 @@ import RadicalFamiliesPage from './components/RadicalFamiliesPage.jsx';
 import RadicalClueSession from './components/RadicalClueSession.jsx';
 import DictionarySession from './components/DictionarySession.jsx';
 import StrokeRadicalSession from './components/StrokeRadicalSession.jsx';
+import BasicStrokesPage from './components/BasicStrokesPage.jsx';
+import StrokeOrderSession from './components/StrokeOrderSession.jsx';
+import StrokeRulesPage from './components/StrokeRulesPage.jsx';
 import LessonVocabWordPage from './components/LessonVocabWordPage.jsx';
 import LessonVocabWritingPage from './components/LessonVocabWritingPage.jsx';
 import ChoiceHubPage from './components/ChoiceHubPage.jsx';
@@ -123,6 +126,10 @@ const STANDALONE_VIEW = {
   DICTIONARY_HUB: 'dictionary-hub',
   DICTIONARY: 'dictionary',
   STROKE_RADICAL: 'stroke-radical',
+  BASIC_STROKES: 'basic-strokes',
+  STROKE_ORDER_HUB: 'stroke-order-hub',
+  STROKE_RULES: 'stroke-rules',
+  STROKE_ORDER: 'stroke-order',
   LESSON_WRITING_SETUP: 'lesson-writing-setup',
   TEST_HUB: 'test-hub',
   LESSON_EDITOR: 'lesson-editor',
@@ -2360,6 +2367,16 @@ export default function App() {
         });
         return;
       }
+      if (lessonPickerIntent === 'stroke-order') {
+        const openLessonStrokeOrder = () => {
+          setActiveLesson(id);
+          setStandaloneView(STANDALONE_VIEW.STROKE_ORDER);
+          setEnteredApp(false);
+        };
+        openLessonStrokeOrder();
+        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Écriture · Ordre des traits', resume: openLessonStrokeOrder });
+        return;
+      }
       if (lessonPickerIntent === 'stroke-radical') {
         const openLessonStrokeRadical = () => {
           setActiveLesson(id);
@@ -2498,6 +2515,14 @@ export default function App() {
           { label: 'Par leçon' },
         ],
         activeHub: 'test',
+      },
+      'stroke-order': {
+        crumbs: [
+          { label: 'Écriture', onClick: () => navigateTo(SCREEN.HUB_WRITING) },
+          { label: 'Ordre des traits', onClick: () => setStandaloneView(STANDALONE_VIEW.STROKE_ORDER_HUB) },
+          { label: 'Par leçon' },
+        ],
+        activeHub: 'writing',
       },
       'stroke-radical': {
         crumbs: [
@@ -2677,6 +2702,18 @@ export default function App() {
             description: 'HSK1, Couleurs, Vêtements, Radicaux',
             onSelect: openWritingThemeSelectFromHub,
           },
+          {
+            key: 'basic-strokes',
+            label: 'Traits de base',
+            description: 'Les 8 traits de base : les voir, les tracer, les reconnaître',
+            onSelect: () => setStandaloneView(STANDALONE_VIEW.BASIC_STROKES),
+          },
+          {
+            key: 'stroke-order',
+            label: 'Ordre des traits',
+            description: 'Les règles, puis s’entraîner par leçon',
+            onSelect: () => setStandaloneView(STANDALONE_VIEW.STROKE_ORDER_HUB),
+          },
         ]}
         onBack={() => {
           setStandaloneView(STANDALONE_VIEW.NONE);
@@ -2824,6 +2861,73 @@ export default function App() {
         activeHub: 'test',
       },
     );
+  }
+
+  if (standaloneView === STANDALONE_VIEW.BASIC_STROKES) {
+    return withShell(<BasicStrokesPage profile={activeProfile} />, {
+      crumbs: [
+        { label: 'Écriture', onClick: () => navigateTo(SCREEN.HUB_WRITING) },
+        { label: 'Traits de base' },
+      ],
+      scope: { type: 'global' },
+      activeHub: 'writing',
+    });
+  }
+
+  if (standaloneView === STANDALONE_VIEW.STROKE_ORDER_HUB) {
+    return withShell(
+      <ChoiceHubPage
+        shellHeader
+        title="Ordre des traits"
+        choices={[
+          {
+            key: 'rules',
+            label: 'Les règles',
+            description: 'Les 7 règles, avec un exemple qui s’écrit',
+            onSelect: () => setStandaloneView(STANDALONE_VIEW.STROKE_RULES),
+          },
+          {
+            key: 'by-lesson',
+            label: 'S’entraîner par leçon',
+            description: 'Quel trait vient ensuite ? Remets les traits dans l’ordre.',
+            onSelect: () => openLessonPicker('stroke-order', STANDALONE_VIEW.STROKE_ORDER_HUB),
+          },
+        ]}
+        onBack={() => navigateTo(SCREEN.HUB_WRITING)}
+      />,
+      {
+        crumbs: [
+          { label: 'Écriture', onClick: () => navigateTo(SCREEN.HUB_WRITING) },
+          { label: 'Ordre des traits' },
+        ],
+        scope: { type: 'global' },
+        activeHub: 'writing',
+      },
+    );
+  }
+
+  if (standaloneView === STANDALONE_VIEW.STROKE_RULES) {
+    return withShell(<StrokeRulesPage />, {
+      crumbs: [
+        { label: 'Écriture', onClick: () => navigateTo(SCREEN.HUB_WRITING) },
+        { label: 'Ordre des traits', onClick: () => setStandaloneView(STANDALONE_VIEW.STROKE_ORDER_HUB) },
+        { label: 'Les règles' },
+      ],
+      scope: { type: 'global' },
+      activeHub: 'writing',
+    });
+  }
+
+  if (standaloneView === STANDALONE_VIEW.STROKE_ORDER) {
+    return withShell(<StrokeOrderSession key={activeLesson?.id || 'none'} profile={activeProfile} lesson={activeLesson} />, {
+      crumbs: [
+        { label: 'Écriture', onClick: () => navigateTo(SCREEN.HUB_WRITING) },
+        { label: 'Ordre des traits', onClick: () => setStandaloneView(STANDALONE_VIEW.STROKE_ORDER_HUB) },
+        { label: activeLesson?.title || 'Leçon' },
+      ],
+      scope: { type: 'global' },
+      activeHub: 'writing',
+    });
   }
 
   if (standaloneView === STANDALONE_VIEW.STROKE_RADICAL) {
