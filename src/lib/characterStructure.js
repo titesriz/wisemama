@@ -26,6 +26,12 @@ export function isCharacterStructureLoaded() {
   return structureData !== null;
 }
 
+// The whole data ({ [hanzi]: structure }) once loaded, else null (the
+// dictionary game needs every character, not one).
+export function getCharacterStructureData() {
+  return structureData;
+}
+
 function hasText(value) {
   return typeof value === 'string' && value.trim().length > 0;
 }

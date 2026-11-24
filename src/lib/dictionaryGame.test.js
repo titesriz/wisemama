@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildDictionarySearch, dictionaryPage, numberOptions, radicalTable } from './dictionaryGame.js';
+import { buildDictionarySearch, canLookUp, dictionaryPage, numberOptions, radicalTable } from './dictionaryGame.js';
 import { QUESTION_TYPE_COMPETENCIES } from './quizLog.js';
 
 const structure = {
@@ -46,6 +46,9 @@ test('dictionary: the steps to look 好 up', () => {
   assert.deepEqual(search.page, ['她', '好', '妈']);
   assert.equal(buildDictionarySearch('怪', structure), null, 'radical strokes unknown');
   assert.equal(buildDictionarySearch('猫', structure), null, 'no data');
+  assert.equal(canLookUp(structure, '好'), true);
+  assert.equal(canLookUp(structure, '怪'), false);
+  assert.equal(radicalTable(structure), radicalTable(structure), 'built once');
   assert.ok(QUESTION_TYPE_COMPETENCIES['dictionary-search']);
 });
 

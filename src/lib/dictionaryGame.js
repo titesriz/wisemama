@@ -24,7 +24,11 @@ const byCodePoint = (a, b) => a.codePointAt(0) - b.codePointAt(0);
  * strokes, every radical used by at least one character and whose own
  * stroke count is known.
  */
+// Built once per structure object (9 500 entries), not once per search.
+const tableCache = new WeakMap();
+
 export function radicalTable(structure) {
+  if (tableCache.has(structure)) return tableCache.get(structure);
   const groups = new Map();
   const seen = new Set();
   Object.values(structure).forEach((entry) => {
@@ -36,9 +40,17 @@ export function radicalTable(structure) {
     if (!groups.has(strokes)) groups.set(strokes, []);
     groups.get(strokes).push(radical);
   });
-  return [...groups.entries()]
+  const table = [...groups.entries()]
     .sort((a, b) => a[0] - b[0])
     .map(([strokes, radicals]) => ({ strokes, radicals: radicals.sort(byCodePoint) }));
+  tableCache.set(structure, table);
+  return table;
+}
+
+// Whether a character can be looked up (its strokes and its radical's known).
+export function canLookUp(structure, hanzi) {
+  const entry = structure?.[hanzi];
+  return Boolean(entry?.radical && entry.strokes && structure[entry.radical]?.strokes);
 }
 
 // The characters of a radical's page with that many strokes besides the radical.

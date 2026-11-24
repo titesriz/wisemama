@@ -1,0 +1,208 @@
+/* The dictionary game (DictionarySession.jsx). */
+
+.dictionary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 16px 28px;
+  text-align: center;
+}
+
+.dictionary-title {
+  margin: 0;
+  color: var(--accent-indigo, #1f2a5a);
+  font-size: 1.4rem;
+}
+
+.dictionary-score {
+  margin: 0;
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--accent-indigo, #1f2a5a);
+}
+
+.dictionary-hint {
+  margin: 0;
+  max-width: 420px;
+  color: var(--text-soft);
+}
+
+.dictionary-ok {
+  margin: 0;
+  color: var(--wm-color-success, #00b894);
+  font-weight: 700;
+}
+
+.dictionary-progress {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 460px;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.dictionary-target {
+  font-family: var(--wm-font-hanzi, serif);
+  font-size: 5rem;
+  line-height: 1;
+  color: var(--accent-indigo, #1f2a5a);
+}
+
+.dictionary-step {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  max-width: 460px;
+}
+
+.dictionary-question {
+  margin: 0;
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+.dictionary-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dictionary-options.dictionary-grid {
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 8px;
+}
+
+.dictionary-option,
+.dictionary-cell {
+  position: relative;
+  min-height: 56px;
+  border-radius: var(--wm-radius-md, 16px);
+  border: 2px solid var(--soft-border, #e8ecff);
+  background: var(--card-bg, #fff);
+  color: var(--accent-indigo, #1f2a5a);
+  font: inherit;
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.dictionary-options-hanzi .dictionary-option,
+.dictionary-grid .dictionary-option,
+.dictionary-cell {
+  font-family: var(--wm-font-hanzi, serif);
+  font-weight: 400;
+}
+
+.dictionary-option.shake {
+  border-color: var(--wm-color-error, #e74c3c);
+  animation: dictionary-shake 0.35s ease;
+}
+
+.dictionary-met {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--wm-color-success, #00b894);
+}
+
+.dictionary-help {
+  justify-self: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--pill-border, #f2c987);
+  background: var(--pill-bg, #fff6e6);
+  color: var(--text-main);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dictionary-pick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.dictionary-card {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 380px;
+  padding: 16px;
+  border-radius: var(--wm-radius-md, 16px);
+  border: 2px solid var(--soft-border, #e8ecff);
+  background: var(--card-bg, #fff);
+}
+
+.dictionary-card-hanzi {
+  border: 0;
+  background: none;
+  font-family: var(--wm-font-hanzi, serif);
+  font-size: 4.5rem;
+  line-height: 1;
+  color: var(--accent-indigo, #1f2a5a);
+  cursor: pointer;
+}
+
+.dictionary-card-pinyin {
+  margin: 0;
+  color: var(--accent-orange, #ff6b6b);
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.dictionary-card-meaning {
+  margin: 0;
+  color: var(--accent-indigo, #1f2a5a);
+  font-weight: 700;
+}
+
+.dictionary-card-facts {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  margin: 6px 0;
+}
+
+.dictionary-card-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--soft-border, #e8ecff);
+}
+
+.dictionary-card-facts dt {
+  color: var(--text-soft);
+}
+
+.dictionary-card-facts dd {
+  margin: 0;
+  color: var(--text-main);
+  font-weight: 700;
+  text-align: right;
+}
+
+@keyframes dictionary-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dictionary-option.shake {
+    animation: none;
+  }
+}

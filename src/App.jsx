@@ -39,6 +39,7 @@ import ClozeSession from './components/ClozeSession.jsx';
 import StrokeCountSession from './components/StrokeCountSession.jsx';
 import RadicalFamiliesPage from './components/RadicalFamiliesPage.jsx';
 import RadicalClueSession from './components/RadicalClueSession.jsx';
+import DictionarySession from './components/DictionarySession.jsx';
 import LessonVocabWordPage from './components/LessonVocabWordPage.jsx';
 import LessonVocabWritingPage from './components/LessonVocabWritingPage.jsx';
 import ChoiceHubPage from './components/ChoiceHubPage.jsx';
@@ -118,6 +119,8 @@ const STANDALONE_VIEW = {
   STROKE_COUNT: 'stroke-count',
   RADICAL_FAMILIES: 'radical-families',
   RADICAL_CLUE: 'radical-clue',
+  DICTIONARY_HUB: 'dictionary-hub',
+  DICTIONARY: 'dictionary',
   LESSON_WRITING_SETUP: 'lesson-writing-setup',
   TEST_HUB: 'test-hub',
   LESSON_EDITOR: 'lesson-editor',
@@ -291,6 +294,8 @@ export default function App() {
   // Which words the association exercise uses: 'lesson' (the active lesson)
   // or a theme deck ('hsk', 'colors', 'clothing', 'radicals').
   const [matchSource, setMatchSource] = useState('lesson');
+  // Dictionary game: 'lesson' (the active lesson's characters) or 'search' (any character met).
+  const [dictionaryMode, setDictionaryMode] = useState('search');
   // Difficulty passed to the deck writing screens (Colors/Clothing/
   // Radicals/HSK1/lesson-vocab) - 1 (easy, character shown) for normal
   // Ecriture entries, 3 (hard, character hidden) for Dictee entries. Reset
@@ -2353,6 +2358,17 @@ export default function App() {
         });
         return;
       }
+      if (lessonPickerIntent === 'dictionary') {
+        const openLessonDictionary = () => {
+          setActiveLesson(id);
+          setDictionaryMode('lesson');
+          setStandaloneView(STANDALONE_VIEW.DICTIONARY);
+          setEnteredApp(false);
+        };
+        openLessonDictionary();
+        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Fiche · Dictionnaire', resume: openLessonDictionary });
+        return;
+      }
       if (lessonPickerIntent === 'radical-clue') {
         const openLessonRadicals = () => {
           setActiveLesson(id);
@@ -2471,6 +2487,14 @@ export default function App() {
         ],
         activeHub: 'test',
       },
+      dictionary: {
+        crumbs: [
+          { label: 'Fiche', onClick: () => navigateTo(SCREEN.HUB_VOCAB) },
+          { label: 'Dictionnaire', onClick: () => setStandaloneView(STANDALONE_VIEW.DICTIONARY_HUB) },
+          { label: 'Par leçon' },
+        ],
+        activeHub: 'vocab',
+      },
       'radical-clue': {
         crumbs: [
           { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
@@ -2563,6 +2587,12 @@ export default function App() {
             label: 'Par thème',
             description: 'Révision libre : HSK1, Couleurs, Vêtements, Radicaux',
             onSelect: openThemeSelectFromHub,
+          },
+          {
+            key: 'dictionary',
+            label: 'Dictionnaire',
+            description: 'Cherche un caractère comme dans un vrai dictionnaire',
+            onSelect: () => setStandaloneView(STANDALONE_VIEW.DICTIONARY_HUB),
           },
           {
             key: 'by-radical',
@@ -2767,6 +2797,63 @@ export default function App() {
         ],
         scope: { type: 'global' },
         activeHub: 'test',
+      },
+    );
+  }
+
+  if (standaloneView === STANDALONE_VIEW.DICTIONARY_HUB) {
+    return withShell(
+      <ChoiceHubPage
+        shellHeader
+        title="Dictionnaire"
+        subtitle="Radical, traits, table des radicaux, puis la page du caractère"
+        choices={[
+          {
+            key: 'by-lesson',
+            label: 'Par leçon',
+            description: 'Les caractères d’une leçon, l’un après l’autre',
+            onSelect: () => openLessonPicker('dictionary', STANDALONE_VIEW.DICTIONARY_HUB),
+          },
+          {
+            key: 'search',
+            label: 'Chercher un caractère',
+            description: 'Choisis n’importe quel caractère que tu as déjà vu',
+            onSelect: () => {
+              setDictionaryMode('search');
+              setStandaloneView(STANDALONE_VIEW.DICTIONARY);
+            },
+          },
+        ]}
+        onBack={() => navigateTo(SCREEN.HUB_VOCAB)}
+      />,
+      {
+        crumbs: [
+          { label: 'Fiche', onClick: () => navigateTo(SCREEN.HUB_VOCAB) },
+          { label: 'Dictionnaire' },
+        ],
+        scope: { type: 'global' },
+        activeHub: 'vocab',
+      },
+    );
+  }
+
+  if (standaloneView === STANDALONE_VIEW.DICTIONARY) {
+    return withShell(
+      <DictionarySession
+        key={`${dictionaryMode}:${activeLesson?.id || ''}`}
+        profile={activeProfile}
+        mode={dictionaryMode}
+        lesson={activeLesson}
+        lessons={lessonOptions}
+      />,
+      {
+        crumbs: [
+          { label: 'Fiche', onClick: () => navigateTo(SCREEN.HUB_VOCAB) },
+          { label: 'Dictionnaire', onClick: () => setStandaloneView(STANDALONE_VIEW.DICTIONARY_HUB) },
+          { label: dictionaryMode === 'lesson' ? activeLesson?.title || 'Leçon' : 'Chercher' },
+        ],
+        scope: { type: 'global' },
+        activeHub: 'vocab',
       },
     );
   }
