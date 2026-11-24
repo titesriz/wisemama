@@ -27,7 +27,7 @@ test('changeset: a lesson is replaced in place and only its pack file is touched
   assert.deepEqual(next.packs.core.map((item) => item.title), ['Nouveau titre', 'b']);
   assert.equal('cards' in next.packs.core[0], false);
   assert.equal('published' in next.packs.core[0], false);
-  assert.deepEqual(touched, { manifest: false, packIds: ['core'], characters: false, words: false, radicals: false });
+  assert.deepEqual(touched, { manifest: false, packIds: ['core'], characters: false, words: false, radicals: false, strokes: false });
   assert.equal(content.packs.core[0].title, 'a', 'input left unchanged');
 });
 
@@ -99,6 +99,27 @@ test('changeset: radical meanings are set, checked or not, and validated', () =>
   assert.throws(() => applyChangeset(content, { radicals: { 女: { french: ' ' } } }), /doit avoir un sens/);
   assert.throws(() => applyChangeset(content, { radicals: { 女子: { french: 'x' } } }), /Radical invalide/);
   assert.equal(applyChangeset(base(), {}).touched.radicals, false);
+});
+
+test('changeset: basic stroke and order rule texts are edited and validated', () => {
+  const content = {
+    ...base(),
+    strokes: {
+      strokes: [{ id: 'heng', hanzi: '横', name: 'horizontal', description: 'gauche à droite', examples: [['一', 0]], checked: false }],
+      rules: [{ id: 'top-bottom', text: 'De haut en bas.', example: '三', checked: false }],
+    },
+  };
+  const { content: next, touched } = applyChangeset(content, {
+    strokeTexts: { heng: { name: ' trait horizontal ', checked: true } },
+    ruleTexts: { 'top-bottom': { text: 'Du haut vers le bas.', checked: true } },
+  });
+  assert.deepEqual(next.strokes.strokes[0], { id: 'heng', hanzi: '横', name: 'trait horizontal', description: 'gauche à droite', examples: [['一', 0]], checked: true });
+  assert.deepEqual(next.strokes.rules[0], { id: 'top-bottom', text: 'Du haut vers le bas.', example: '三', checked: true });
+  assert.equal(touched.strokes, true);
+  assert.equal(content.strokes.strokes[0].checked, false, 'input left unchanged');
+  assert.throws(() => applyChangeset(content, { strokeTexts: { nope: { name: 'x' } } }), /Trait inconnu/);
+  assert.throws(() => applyChangeset(content, { strokeTexts: { heng: { description: ' ' } } }), /nom et une description/);
+  assert.throws(() => applyChangeset(content, { ruleTexts: { 'top-bottom': { text: '' } } }), /texte/);
 });
 
 test('changeset: words are merged by hanzi or appended', () => {

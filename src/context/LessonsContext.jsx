@@ -652,6 +652,10 @@ export function LessonsProvider({ children }) {
   // Back office: the French meaning of a radical, saved as checked.
   const saveRadicalMeaning = (radical, french) => writeToRepo({ radicals: { [radical]: { french, checked: true } } });
 
+  // Back office: the texts of a basic stroke / an order rule, saved as checked.
+  const saveStrokeText = (id, fields) => writeToRepo({ strokeTexts: { [id]: { ...fields, checked: true } } });
+  const saveRuleText = (id, text) => writeToRepo({ ruleTexts: { [id]: { text, checked: true } } });
+
   // Commits the content files on the current branch (never pushes).
   const publishContent = async (message) => {
     await repoQueue.current;
@@ -1110,6 +1114,8 @@ export function LessonsProvider({ children }) {
       publishPack,
       publishContent,
       saveRadicalMeaning,
+      saveStrokeText,
+      saveRuleText,
       refreshRepoStatus,
       repo,
     }),

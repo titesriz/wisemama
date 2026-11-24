@@ -306,6 +306,51 @@
   }
 }
 
+.strokes-editor-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--wm-radius-sm);
+  border: 1px solid var(--parent-border);
+  background: var(--wm-color-surface);
+}
+
+.strokes-editor-row.todo {
+  border-left: 4px solid #f39c12;
+}
+
+.strokes-editor-fields {
+  display: grid;
+  gap: 6px;
+}
+
+.strokes-editor-fields label {
+  display: grid;
+  gap: 2px;
+  color: var(--parent-text-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.strokes-editor-fields input {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--wm-radius-sm);
+  border: 1px solid #c9cfdd;
+  background: #fff;
+  color: var(--parent-text-strong);
+  font: inherit;
+  font-weight: 400;
+}
+
+@media (max-width: 640px) {
+  .strokes-editor-row {
+    grid-template-columns: 40px 1fr;
+  }
+}
+
 .parent-credits summary {
   cursor: pointer;
   color: var(--parent-text-strong);

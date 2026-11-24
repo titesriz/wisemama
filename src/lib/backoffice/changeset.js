@@ -9,13 +9,16 @@
  *             packs: { [packId]: lessonRecord[] },
  *             characters: { [hanzi]: characterRecord },
  *             words: wordRecord[],
- *             radicals: { [radical]: { french, checked } } }
+ *             radicals: { [radical]: { french, checked } },
+ *             strokes: { strokes: [...], rules: [...] } }
  * changeset { packs?: [{ id, name, description }]        add or rename a pack
  *             lessons?: lessonRecord[]                    add or replace, by id
  *             removeLessonIds?: string[]
  *             characters?: { [hanzi]: fields }            merged into the record
  *             words?: wordRecord[]                        merged, by hanzi
- *             radicals?: { [radical]: { french, checked } } }  French meaning of a radical
+ *             radicals?: { [radical]: { french, checked } }  French meaning of a radical
+ *             strokeTexts?: { [strokeId]: { name, description, checked } }
+ *             ruleTexts?: { [ruleId]: { text, checked } } }    basic strokes / order rules
  */
 
 // Fields of a lesson record kept in a pack file, in file order for new ones.
@@ -122,7 +125,7 @@ export function serializeJson(value, eol = '\n') {
 export function applyChangeset(content, changeset = {}) {
   const manifest = content.manifest.map((pack) => ({ ...pack }));
   const packs = { ...content.packs };
-  const touched = { manifest: false, packIds: [], characters: false, words: false, radicals: false };
+  const touched = { manifest: false, packIds: [], characters: false, words: false, radicals: false, strokes: false };
   const touchPack = (packId) => {
     if (!touched.packIds.includes(packId)) touched.packIds.push(packId);
   };
@@ -262,7 +265,32 @@ export function applyChangeset(content, changeset = {}) {
     touched.radicals = true;
   }
 
-  return { content: { manifest, packs, characters, words, radicals }, touched };
+  let strokes = content.strokes || { strokes: [], rules: [] };
+  const strokeChanges = Object.entries(changeset.strokeTexts || {});
+  const ruleChanges = Object.entries(changeset.ruleTexts || {});
+  if (strokeChanges.length || ruleChanges.length) {
+    const nextStrokes = (strokes.strokes || []).map((item) => ({ ...item }));
+    const nextRules = (strokes.rules || []).map((item) => ({ ...item }));
+    strokeChanges.forEach(([id, fields]) => {
+      const item = nextStrokes.find((stroke) => stroke.id === id);
+      if (!item) throw new Error(`Trait inconnu : « ${id} ».`);
+      const name = String(fields?.name ?? item.name ?? '').trim();
+      const description = String(fields?.description ?? item.description ?? '').trim();
+      if (!name || !description) throw new Error(`Le trait ${item.hanzi || id} doit avoir un nom et une description.`);
+      Object.assign(item, { name, description, checked: Boolean(fields?.checked) });
+    });
+    ruleChanges.forEach(([id, fields]) => {
+      const item = nextRules.find((rule) => rule.id === id);
+      if (!item) throw new Error(`Règle inconnue : « ${id} ».`);
+      const text = String(fields?.text ?? item.text ?? '').trim();
+      if (!text) throw new Error('Une règle doit avoir un texte.');
+      Object.assign(item, { text, checked: Boolean(fields?.checked) });
+    });
+    strokes = { ...strokes, strokes: nextStrokes, rules: nextRules };
+    touched.strokes = true;
+  }
+
+  return { content: { manifest, packs, characters, words, radicals, strokes }, touched };
 }
 
 /**
