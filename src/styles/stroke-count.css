@@ -114,3 +114,20 @@
   font-size: 1.5em;
   font-weight: 400;
 }
+
+.strokes-trace {
+  width: 220px;
+  height: 220px;
+  border-radius: var(--wm-radius-md, 16px);
+  border: 2px solid var(--soft-border, #e8ecff);
+  background: var(--card-bg, #fff);
+  touch-action: none;
+}
+
+.strokes-summary {
+  max-width: 380px;
+}
+
+.strokes-summary-pair {
+  font-size: 1.6rem;
+}

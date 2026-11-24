@@ -40,6 +40,7 @@ import StrokeCountSession from './components/StrokeCountSession.jsx';
 import RadicalFamiliesPage from './components/RadicalFamiliesPage.jsx';
 import RadicalClueSession from './components/RadicalClueSession.jsx';
 import DictionarySession from './components/DictionarySession.jsx';
+import StrokeRadicalSession from './components/StrokeRadicalSession.jsx';
 import LessonVocabWordPage from './components/LessonVocabWordPage.jsx';
 import LessonVocabWritingPage from './components/LessonVocabWritingPage.jsx';
 import ChoiceHubPage from './components/ChoiceHubPage.jsx';
@@ -121,6 +122,7 @@ const STANDALONE_VIEW = {
   RADICAL_CLUE: 'radical-clue',
   DICTIONARY_HUB: 'dictionary-hub',
   DICTIONARY: 'dictionary',
+  STROKE_RADICAL: 'stroke-radical',
   LESSON_WRITING_SETUP: 'lesson-writing-setup',
   TEST_HUB: 'test-hub',
   LESSON_EDITOR: 'lesson-editor',
@@ -2358,6 +2360,16 @@ export default function App() {
         });
         return;
       }
+      if (lessonPickerIntent === 'stroke-radical') {
+        const openLessonStrokeRadical = () => {
+          setActiveLesson(id);
+          setStandaloneView(STANDALONE_VIEW.STROKE_RADICAL);
+          setEnteredApp(false);
+        };
+        openLessonStrokeRadical();
+        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Traits et radical', resume: openLessonStrokeRadical });
+        return;
+      }
       if (lessonPickerIntent === 'dictionary') {
         const openLessonDictionary = () => {
           setActiveLesson(id);
@@ -2484,6 +2496,13 @@ export default function App() {
           { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
           { label: 'Dictée', onClick: () => setStandaloneView(STANDALONE_VIEW.DICTEE_HUB) },
           { label: 'Par leçon' },
+        ],
+        activeHub: 'test',
+      },
+      'stroke-radical': {
+        crumbs: [
+          { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
+          { label: 'Traits et radical' },
         ],
         activeHub: 'test',
       },
@@ -2735,6 +2754,12 @@ export default function App() {
             onSelect: () => openLessonPicker('radical-clue', STANDALONE_VIEW.TEST_HUB),
           },
           {
+            key: 'stroke-radical',
+            label: 'Traits et radical',
+            description: 'Compte les traits, puis écris le radical, par leçon',
+            onSelect: () => openLessonPicker('stroke-radical', STANDALONE_VIEW.TEST_HUB),
+          },
+          {
             key: 'strokes',
             label: 'Compter les traits',
             description: 'Combien de traits dans ce caractère ? Par leçon',
@@ -2799,6 +2824,18 @@ export default function App() {
         activeHub: 'test',
       },
     );
+  }
+
+  if (standaloneView === STANDALONE_VIEW.STROKE_RADICAL) {
+    return withShell(<StrokeRadicalSession key={activeLesson?.id || 'none'} profile={activeProfile} lesson={activeLesson} />, {
+      crumbs: [
+        { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
+        { label: 'Traits et radical', onClick: () => openLessonPicker('stroke-radical', STANDALONE_VIEW.TEST_HUB) },
+        { label: activeLesson?.title || 'Leçon' },
+      ],
+      scope: { type: 'global' },
+      activeHub: 'test',
+    });
   }
 
   if (standaloneView === STANDALONE_VIEW.DICTIONARY_HUB) {
