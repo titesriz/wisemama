@@ -4445,6 +4445,62 @@ body {
   text-align: center;
 }
 
+/* Above the card: the 440px character overflows its line box upward and
+   would otherwise catch the taps meant for these buttons. */
+.module-read-modes {
+  position: relative;
+  z-index: 2;
+  width: min(540px, 100%);
+  margin: 8px auto 0;
+  padding: 0 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.module-read-mode {
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 2px solid #e0e0e0;
+  background: #fff;
+  color: #2d3436;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.module-read-mode.active {
+  background: #4ecdc4;
+  border-color: #4ecdc4;
+  color: #fff;
+}
+
+.module-card-face-down {
+  margin-top: 16px;
+}
+
+.module-read-instruction {
+  margin: 0 0 8px;
+  color: #636e72;
+  font-size: 15px;
+}
+
+.module-pinyin-alone {
+  font-size: 3rem;
+}
+
+.module-study-actions.module-study-actions-single {
+  grid-template-columns: 1fr;
+}
+
+.module-study-btn.module-study-btn-flip {
+  background: #4ecdc4;
+  color: #fff;
+}
+
 .module-study-actions {
   width: min(540px, 100%);
   margin: 18px auto 0;

@@ -7,6 +7,26 @@ import { getParentModel } from '../lib/audioStore.js';
 import { speakHanzi } from '../lib/ttsFallback.js';
 import { recordStudyMark } from '../lib/studyMarks.js';
 
+// Reading aloud (modules 18, 23, 27): the card first shows only the
+// character (or word) or only the pinyin; the child reads it aloud and says
+// the meaning, flips the card to see everything and hear the model, then
+// says how it went. No recording of the child's voice.
+const READ_MODES = [
+  { id: 'off', label: 'Fiche' },
+  { id: 'hanzi', label: 'Lire : caractère' },
+  { id: 'pinyin', label: 'Lire : pinyin' },
+];
+const READ_MODE_KEY = 'wisemama-read-aloud-mode';
+
+function loadReadMode() {
+  try {
+    const stored = localStorage.getItem(READ_MODE_KEY);
+    return READ_MODES.some((mode) => mode.id === stored) ? stored : 'off';
+  } catch {
+    return 'off';
+  }
+}
+
 // Builds the initial study queue from the deck in order. A ref (not state)
 // holds the per-session "pas sur" marks so marking a card doesn't itself
 // trigger a re-render before the queue-advance logic runs.
@@ -45,6 +65,10 @@ export default function ModuleFrame({
   const [showLessonPicker, setShowLessonPicker] = useState(false);
   const [autoPlay, setAutoPlay] = useState(false);
   const autoPlayRef = useRef(false);
+  const [readMode, setReadMode] = useState(loadReadMode);
+  const [revealed, setRevealed] = useState(false);
+  const readModeRef = useRef(readMode);
+  const revealedRef = useRef(false);
   const isFirstCardRef = useRef(true);
   const availableLessons = lessons.length ? lessons : [{ id: lessonId || 'current', title: lessonTitle || 'Lecon', cards: [] }];
 
@@ -100,6 +124,24 @@ export default function ModuleFrame({
   const currentId = queue[position];
   const currentWord = wordById.get(currentId) || null;
 
+  // A new card always starts face down in the reading modes.
+  useEffect(() => {
+    setRevealed(false);
+    revealedRef.current = false;
+  }, [currentId, queue]);
+
+  useEffect(() => {
+    readModeRef.current = readMode;
+    try {
+      localStorage.setItem(READ_MODE_KEY, readMode);
+    } catch {
+      // a convenience only
+    }
+  }, [readMode]);
+
+  const reading = readMode !== 'off';
+  const faceDown = reading && !revealed;
+
   // These slots depend on whichever word is actually showing right now -
   // which lives in this component's own queue state, not in whatever the
   // caller's `word` prop pointed at when the deck was first handed over -
@@ -145,6 +187,7 @@ export default function ModuleFrame({
 
   // A swipe past the card either direction counts as "knows it" - there's
   // no "previous" concept left once Prec/Suiv are gone (see markKnown).
+  // Not while a card is face down: it has to be read and flipped first.
   const swipeHandlers = useSwipeNav(markKnown, markKnown);
 
   // Only a tap on the buttons is remembered (studyMarks.js, used by the
@@ -219,7 +262,9 @@ export default function ModuleFrame({
       if (!isMounted) return;
       setAudioSrc(resolvedSrc);
 
-      if (autoPlayRef.current && !isFirstCard) {
+      // Face down, the sound would give the answer away.
+      const faceDownNow = readModeRef.current !== 'off' && !revealedRef.current;
+      if (autoPlayRef.current && !isFirstCard && !faceDownNow) {
         if (recordingBlob) {
           const preview = new Audio(objectUrl);
           preview.play().catch(() => speakHanzi(currentWord?.hanzi));
@@ -238,7 +283,7 @@ export default function ModuleFrame({
   }, [lessonId, currentWord?.id, currentWord?.audioUrl]);
 
   return (
-    <section className="writing-screen module-screen" aria-label="Module harmonise" {...(isComplete ? {} : swipeHandlers)}>
+    <section className="writing-screen module-screen" aria-label="Module harmonise" {...(isComplete || faceDown ? {} : swipeHandlers)}>
       {shellHeader ? null : (
       <div className="writing-top-banner">
         <button
@@ -335,7 +380,7 @@ export default function ModuleFrame({
             type="button"
             className={`writing-sound-btn ui-pressable ${autoPlay ? 'active' : ''}`}
             onClick={toggleAutoPlay}
-            disabled={!audioSrc && !currentWord?.hanzi}
+            disabled={faceDown || (!audioSrc && !currentWord?.hanzi)}
             aria-pressed={autoPlay}
           >
             Son
@@ -345,7 +390,7 @@ export default function ModuleFrame({
             type="button"
             className="writing-sound-repeat-btn ui-pressable"
             onClick={playCardAudio}
-            disabled={!audioSrc && !currentWord?.hanzi}
+            disabled={faceDown || (!audioSrc && !currentWord?.hanzi)}
             aria-label="Rejouer le son"
           >
             🔊
@@ -353,6 +398,28 @@ export default function ModuleFrame({
         </div>
         {audioSrc ? <audio ref={audioRef} src={audioSrc} preload="auto" /> : null}
       </div>
+
+      {!isComplete ? (
+        <div className="module-read-modes" role="radiogroup" aria-label="Mode de la fiche">
+          {READ_MODES.map((mode) => (
+            <button
+              key={mode.id}
+              type="button"
+              role="radio"
+              aria-checked={readMode === mode.id}
+              className={`module-read-mode ui-pressable ${readMode === mode.id ? 'active' : ''}`}
+              onClick={() => {
+                sounds.playTap();
+                setReadMode(mode.id);
+                setRevealed(false);
+                revealedRef.current = false;
+              }}
+            >
+              {mode.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       {isComplete ? (
         <div className="module-complete-screen wm-enter-fade">
@@ -388,6 +455,18 @@ export default function ModuleFrame({
         </div>
       ) : (
         <>
+          {faceDown ? (
+            <div className="module-card-center module-card-face-down wm-enter-fade">
+              <p className="module-read-instruction">
+                {readMode === 'pinyin' ? 'Lis ce pinyin à voix haute' : 'Lis à voix haute'}, puis dis ce que ça veut dire.
+              </p>
+              {readMode === 'pinyin' && currentWord?.pinyin ? (
+                <div className="module-pinyin-large module-pinyin-alone">{formatPinyinDisplay(currentWord.pinyin)}</div>
+              ) : (
+                <div className="module-hanzi-large">{resolvedHanziContent || currentWord?.hanzi}</div>
+              )}
+            </div>
+          ) : (
           <div className="module-card-center wm-enter-fade">
             {resolvedBeforeHanzi}
             <div className="module-pinyin-large">{formatPinyinDisplay(currentWord?.pinyin || '')}</div>
@@ -405,17 +484,34 @@ export default function ModuleFrame({
               </div>
             </div>
           </div>
+          )}
 
-          {children ? <div className="module-content-area">{children}</div> : null}
+          {children && !faceDown ? <div className="module-content-area">{children}</div> : null}
 
-          <div className="module-study-actions">
-            <button type="button" className="module-study-btn module-study-btn-known ui-pressable" onClick={tapKnown}>
-              Je connais
-            </button>
-            <button type="button" className="module-study-btn module-study-btn-unsure ui-pressable" onClick={tapUnsure}>
-              Pas sûr
-            </button>
-          </div>
+          {faceDown ? (
+            <div className="module-study-actions module-study-actions-single">
+              <button
+                type="button"
+                className="module-study-btn module-study-btn-flip ui-pressable"
+                onClick={() => {
+                  setRevealed(true);
+                  revealedRef.current = true;
+                  playCardAudio();
+                }}
+              >
+                Retourner la carte
+              </button>
+            </div>
+          ) : (
+            <div className="module-study-actions">
+              <button type="button" className="module-study-btn module-study-btn-known ui-pressable" onClick={tapKnown}>
+                {reading ? 'Je savais' : 'Je connais'}
+              </button>
+              <button type="button" className="module-study-btn module-study-btn-unsure ui-pressable" onClick={tapUnsure}>
+                Pas sûr
+              </button>
+            </div>
+          )}
         </>
       )}
     </section>
