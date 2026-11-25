@@ -52,6 +52,10 @@
 }
 
 .strokes-char {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
   font-family: var(--wm-font-hanzi, serif);
   font-size: 8rem;
   line-height: 1;
@@ -130,4 +134,15 @@
 
 .strokes-summary-pair {
   font-size: 1.6rem;
+}
+
+.strokes-pinyin {
+  padding: 2px 12px;
+  border: 0;
+  background: none;
+  color: var(--accent-orange, #ff6b6b);
+  font: inherit;
+  font-size: 1.4rem;
+  font-weight: 700;
+  cursor: pointer;
 }

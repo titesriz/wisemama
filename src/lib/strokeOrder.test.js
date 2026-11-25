@@ -8,6 +8,7 @@ import {
   isNextInOrder,
   nextStrokeQuestion,
   orderQuestion,
+  NEXT_MIN_OPTIONS,
 } from './strokeOrder.js';
 import { QUESTION_TYPE_COMPETENCIES } from './quizLog.js';
 
@@ -16,16 +17,19 @@ const data = (count) => ({ strokes: Array.from({ length: count }, (_, i) => `M${
 test('stroke order: the next stroke is among the options, never a drawn one', () => {
   for (let i = 0; i < 100; i += 1) {
     const q = nextStrokeQuestion('家', data(10));
-    assert.ok(q.drawn >= 1 && q.drawn <= 9);
+    assert.ok(q.drawn >= 1 && q.drawn <= 10 - NEXT_MIN_OPTIONS);
     assert.equal(q.answer, q.drawn);
     assert.ok(q.options.includes(q.answer));
-    assert.ok(q.options.length >= 1 && q.options.length <= 4);
+    assert.ok(q.options.length >= NEXT_MIN_OPTIONS && q.options.length <= 4, 'never the answer alone');
     assert.ok(q.options.every((index) => index >= q.drawn && index < 10));
     assert.equal(new Set(q.options).size, q.options.length);
   }
   assert.equal(nextStrokeQuestion('一', data(1)), null);
-  const two = nextStrokeQuestion('十', data(2));
-  assert.deepEqual([two.drawn, two.options], [1, [1]], 'last stroke: one option only');
+  assert.equal(nextStrokeQuestion('大', data(3)), null, 'too few strokes to choose from');
+  for (let i = 0; i < 30; i += 1) {
+    const four = nextStrokeQuestion('木', data(4));
+    assert.deepEqual([four.drawn, [...four.options].sort()], [1, [1, 2, 3]]);
+  }
 });
 
 test('stroke order: putting the strokes back in order', () => {

@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import HanziWriter from 'hanzi-writer';
+import { pinyin as pinyinFromText } from 'pinyin-pro';
 import { useUiSounds } from '../hooks/useUiSounds.js';
+import { speakHanzi } from '../lib/ttsFallback.js';
+import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 import { strokeCountCharacters, strokeCountOptions } from '../lib/strokeCount.js';
 import { createSessionId, logQuizEvent } from '../lib/quizLog.js';
 import '../styles/stroke-count.css';
@@ -8,7 +11,8 @@ import '../styles/stroke-count.css';
 /**
  * Counting strokes (module 9, strokeCount.js): the characters of a lesson
  * one by one, "how many strokes?", 4 numbers to choose from, then the
- * character drawn stroke by stroke. The count comes from the hanzi-writer
+ * character drawn stroke by stroke. Its pinyin is shown, and tapping it
+ * plays its sound. The count comes from the hanzi-writer
  * stroke data (downloaded, as for the writing screens). The character is
  * shown as stored (simplified): its strokes are the ones counted.
  */
@@ -131,8 +135,13 @@ export default function StrokeCountSession({ profile, lesson }) {
         // Keyed apart: hanzi-writer fills this box itself, React must not reuse it for the character.
         <div key="animation" className="strokes-animation" ref={animationRef} aria-label={`${char} tracé trait par trait`} />
       ) : (
-        <div key="char" className="strokes-char">{char}</div>
+        <button key="char" type="button" className="strokes-char ui-pressable" onClick={() => speakHanzi(char)} aria-label={`${char}, écouter`}>
+          {char}
+        </button>
       )}
+      <button type="button" className="strokes-pinyin ui-pressable" onClick={() => speakHanzi(char)}>
+        {formatPinyinDisplay((lesson?.cards || []).find((card) => card.hanzi === char)?.pinyin || '') || pinyinFromText(char)}
+      </button>
 
       {charData === 'error' ? (
         <div className="strokes-feedback">

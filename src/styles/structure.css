@@ -382,3 +382,22 @@
   color: var(--text-main);
   font-size: 0.9rem;
 }
+
+/* The example of the separators: its lines draw themselves. */
+.structure-trace-line.example {
+  stroke: var(--accent-orange, #ff6b6b);
+  stroke-dasharray: 400;
+  stroke-dashoffset: 400;
+  animation: structure-trace-draw 1.2s ease-out 0.3s forwards;
+}
+
+@keyframes structure-trace-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .structure-trace-line.example {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}

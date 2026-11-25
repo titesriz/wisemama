@@ -8,6 +8,9 @@
  */
 
 export const ORDER_MAX_STROKES = 6;
+// "Which stroke comes next?" always offers at least this many strokes: with
+// the last stroke left, the only option was the answer itself.
+export const NEXT_MIN_OPTIONS = 3;
 
 function shuffle(list) {
   const next = [...list];
@@ -20,13 +23,14 @@ function shuffle(list) {
 
 /**
  * "Which stroke comes next?": the first `drawn` strokes are shown, the
- * options are up to 4 strokes not drawn yet, one of them the next.
- * Null for a character of a single stroke.
+ * options are 3 or 4 strokes not drawn yet, one of them the next (at least
+ * NEXT_MIN_OPTIONS strokes are left to write). Null for a character of
+ * fewer than NEXT_MIN_OPTIONS + 1 strokes.
  */
 export function nextStrokeQuestion(hanzi, charData) {
   const count = charData?.strokes?.length || 0;
-  if (count < 2) return null;
-  const drawn = 1 + Math.floor(Math.random() * (count - 1));
+  if (count < NEXT_MIN_OPTIONS + 1) return null;
+  const drawn = 1 + Math.floor(Math.random() * (count - NEXT_MIN_OPTIONS));
   const later = [];
   for (let index = drawn + 1; index < count; index += 1) later.push(index);
   const options = shuffle([drawn, ...shuffle(later).slice(0, 3)]);
@@ -48,7 +52,8 @@ export function orderQuestion(hanzi, charData) {
 
 /**
  * A session over the characters whose data is loaded: an ordering question
- * for every other short character, "next stroke" otherwise.
+ * for every other short character, "next stroke" otherwise (and the other
+ * kind when the wanted one does not fit the character).
  */
 export function buildStrokeOrderSession(chars, dataByChar, count = 10) {
   const questions = [];
@@ -56,7 +61,9 @@ export function buildStrokeOrderSession(chars, dataByChar, count = 10) {
     if (questions.length >= count) return;
     const data = dataByChar[hanzi];
     const wantOrder = questions.length % 2 === 1;
-    const question = (wantOrder && orderQuestion(hanzi, data)) || nextStrokeQuestion(hanzi, data);
+    const question = wantOrder
+      ? orderQuestion(hanzi, data) || nextStrokeQuestion(hanzi, data)
+      : nextStrokeQuestion(hanzi, data) || orderQuestion(hanzi, data);
     if (question) questions.push(question);
   });
   return questions;

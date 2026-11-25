@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { pinyin as pinyinFromText } from 'pinyin-pro';
 import { useUiSounds } from '../hooks/useUiSounds.js';
 import { useCharacterStructure } from '../hooks/useCharacterStructure.js';
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
@@ -13,6 +14,16 @@ import { createSessionId, logQuizEvent } from '../lib/quizLog.js';
 import '../styles/cloze.css';
 
 const EXCLUDED_KEY = 'wisemama-cloze-excluded';
+const PINYIN_KEY = 'wisemama-cloze-pinyin';
+
+// Pinyin over the sentence, kept per device.
+function readPinyin() {
+  try {
+    return window.localStorage.getItem(PINYIN_KEY) === 'on';
+  } catch {
+    return false;
+  }
+}
 const CJK_RE = /[㐀-鿿豈-﫿]/u;
 
 // Sentences a parent reported as having two right answers, per lesson.
@@ -90,6 +101,19 @@ export default function ClozeSession({ profile, lesson, lessons = [] }) {
   const [listened, setListened] = useState(false);
   const [score, setScore] = useState(0);
   const [notice, setNotice] = useState('');
+  const [showPinyin, setShowPinyin] = useState(readPinyin);
+
+  const togglePinyin = () => {
+    sounds.playTap();
+    setShowPinyin((prev) => {
+      try {
+        window.localStorage.setItem(PINYIN_KEY, prev ? 'off' : 'on');
+      } catch {
+        // kept for this visit only
+      }
+      return !prev;
+    });
+  };
 
   const restart = () => {
     sounds.playTap();
@@ -127,10 +151,26 @@ export default function ClozeSession({ profile, lesson, lessons = [] }) {
 
   const answerPinyin = data.pinyinOf.get(question.answer)
     || Array.from(question.answer).map((char) => data.pinyinOf.get(char) || '').join(' ');
-  const sentencePinyin = Array.from(question.sentence)
-    .map((char) => (CJK_RE.test(char) ? formatPinyinDisplay(data.pinyinOf.get(char) || '') : char))
-    .join(' ')
-    .replace(/ ([，。！？、,.!?])/g, '$1');
+  // Read on the whole sentence (妈妈 mā ma, 不客气 bú kèqi).
+  const sentencePinyin = pinyinFromText(question.sentence).replace(/ ([，。！？、,.!?])/g, '$1');
+
+  // A piece of the sentence (from character `offset`), with the pinyin over
+  // each character when shown: read on the whole sentence, so 妈妈 is
+  // mā ma and 不客气 bú kèqi.
+  const fullSentence = `${question.before}${question.answer}${question.after}`;
+  const readings = showPinyin ? pinyinFromText(fullSentence, { type: 'array' }) : [];
+  const withPinyin = (text, offset) => (showPinyin
+    ? Array.from(text).map((char, at) => (CJK_RE.test(char)
+      ? (
+        <ruby key={at}>
+          {convert(char)}
+          <rt>{readings[offset + at] || formatPinyinDisplay(data.pinyinOf.get(char) || '')}</rt>
+        </ruby>
+      )
+      : char))
+    : convert(text));
+  const answerOffset = Array.from(question.before).length;
+  const afterOffset = answerOffset + Array.from(question.answer).length;
 
   const choose = (option) => {
     if (answered) return;
@@ -175,16 +215,19 @@ export default function ClozeSession({ profile, lesson, lessons = [] }) {
         <span>{score} juste{score > 1 ? 's' : ''}</span>
       </div>
       <p className="cloze-prompt">Complète la phrase</p>
-      <p className="cloze-sentence">
-        {convert(question.before)}
+      <p className={`cloze-sentence ${showPinyin ? 'with-pinyin' : ''}`}>
+        {withPinyin(question.before, 0)}
         <span
           className={`cloze-gap ${answered ? (answered === question.answer ? 'right' : 'filled') : ''}`}
           style={{ minWidth: `${Array.from(question.answer).length * 1.2 + 0.4}em` }}
         >
-          {answered ? convert(question.answer) : '？'}
+          {answered ? withPinyin(question.answer, answerOffset) : '？'}
         </span>
-        {convert(question.after)}
+        {withPinyin(question.after, afterOffset)}
       </p>
+      <button type="button" className="cloze-help-btn ui-pressable" onClick={togglePinyin} aria-pressed={showPinyin}>
+        {showPinyin ? 'Cacher le pinyin' : 'Montrer le pinyin'}
+      </button>
 
       <div className="cloze-options">
         {question.options.map((option) => {

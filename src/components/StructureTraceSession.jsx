@@ -13,7 +13,7 @@ import '../styles/structure.css';
 
 const SIZE = 280;
 const PADDING = 12;
-const MAX_QUESTIONS = 8;
+const MAX_QUESTIONS = 6; // after the example
 const MAX_MISTAKES = 3;
 
 function shuffle(list) {
@@ -35,9 +35,11 @@ const HINTS = {
 /**
  * "Tracer les séparateurs" (module 14, step 3, structureTrace.js): a
  * side-by-side or top-bottom character of the lesson, drawn lightly in a
- * square; the child draws the line(s) between its parts. After 3 misses the
- * lines are shown. The parts then get their colours. Each character goes
- * to the results journal (correct = no miss).
+ * square; the child draws the line(s) between its parts, without being told
+ * which way nor how many. The first character is an example, its lines
+ * drawn for the child; then 6 to do. After 3 misses the lines are shown.
+ * The parts then get their colours. Each character but the example goes to
+ * the results journal (correct = no miss).
  */
 export default function StructureTraceSession({ profile, lesson }) {
   const sounds = useUiSounds();
@@ -50,13 +52,14 @@ export default function StructureTraceSession({ profile, lesson }) {
   const [wrongLine, setWrongLine] = useState(null);
   const [hint, setHint] = useState('');
   const [score, setScore] = useState({ right: 0, total: 0 });
+  const [exampleSeen, setExampleSeen] = useState(false);
   const boxRef = useRef(null);
 
   const newSession = () => {
     const groups = groupByKind(lessonCharacters([{ cards: lesson?.cards || [] }]), findCharacterStructure);
     return {
       id: createSessionId(),
-      questions: shuffle(TRACE_KINDS.flatMap((kind) => groups[kind])).slice(0, MAX_QUESTIONS),
+      questions: shuffle(TRACE_KINDS.flatMap((kind) => groups[kind])).slice(0, MAX_QUESTIONS + 1),
     };
   };
 
@@ -103,6 +106,9 @@ export default function StructureTraceSession({ profile, lesson }) {
     setHint('');
     setScore({ right: 0, total: 0 });
   };
+  // The first usable character is the example (a skipped one passes it on).
+  const isExample = !exampleSeen;
+  const toDo = Math.max(1, session.questions.length - 1);
 
   if (!question) {
     return (
@@ -118,7 +124,7 @@ export default function StructureTraceSession({ profile, lesson }) {
   const lineCount = trace?.lines.length || 0;
   const solved = Boolean(trace) && placed.length === lineCount;
   const revealed = Boolean(trace) && !solved && mistakes >= MAX_MISTAKES;
-  const done = solved || revealed;
+  const done = isExample ? Boolean(trace) : solved || revealed;
   const card = (lesson?.cards || []).find((item) => item.hanzi === question.hanzi);
   const parts = done ? strokeParts(findCharacterStructure(question.hanzi)) : [];
 
@@ -182,6 +188,7 @@ export default function StructureTraceSession({ profile, lesson }) {
 
   const next = () => {
     sounds.playTap();
+    if (isExample) setExampleSeen(true);
     setIndex((prev) => prev + 1);
     setPlaced([]);
     setMistakes(0);
@@ -198,12 +205,11 @@ export default function StructureTraceSession({ profile, lesson }) {
   return (
     <section className="structure-page" aria-label={`Séparateurs ${lesson?.title || ''}`}>
       <div className="structure-progress">
-        <span>Caractère {index + 1}/{session.questions.length}</span>
+        <span>{isExample ? 'Exemple' : `Caractère ${Math.min(score.total + 1, toDo)}/${toDo}`}</span>
         <span>{score.right} du premier coup</span>
       </div>
       <p className="structure-question">
-        {question.structure.kind === 'side' ? 'Sépare la gauche et la droite' : 'Sépare le haut et le bas'}
-        {lineCount ? ` : ${lineCount} trait${lineCount > 1 ? 's' : ''} à tracer.` : '.'}
+        {isExample ? 'Regarde : on trace un trait entre les parties du caractère.' : 'Trace les traits qui séparent les parties.'}
       </p>
       <svg
         ref={boxRef}
@@ -232,12 +238,12 @@ export default function StructureTraceSession({ profile, lesson }) {
         ) : null}
         {trace?.lines.map((line, lineIndex) => {
           const shown = placed.includes(lineIndex);
-          if (!shown && !revealed) return null;
+          if (!shown && !revealed && !isExample) return null;
           const [x1, y1, x2, y2] = lineEnds(line);
           return (
             <line
-              key={lineIndex}
-              className={shown ? 'structure-trace-line' : 'structure-trace-line revealed'}
+              key={`${index}-${lineIndex}`}
+              className={isExample ? 'structure-trace-line example' : shown ? 'structure-trace-line' : 'structure-trace-line revealed'}
               x1={x1}
               y1={y1}
               x2={x2}
@@ -252,14 +258,16 @@ export default function StructureTraceSession({ profile, lesson }) {
       {done ? (
         <div className="structure-explain">
           <p className={solved ? 'structure-ok' : 'structure-ko'}>
-            {solved ? (mistakes ? 'Trouvé !' : 'Bravo, du premier coup !') : 'Voici où passent les séparations.'}
+            {isExample
+              ? `Ici, ${lineCount} trait${lineCount > 1 ? 's séparent' : ' sépare'} les parties. À toi !`
+              : solved ? (mistakes ? 'Trouvé !' : 'Bravo, du premier coup !') : 'Voici où passent les séparations.'}
           </p>
           <button type="button" className="structure-trace-say ui-pressable" onClick={() => speakHanzi(question.hanzi)}>
             {describeParts(question.hanzi, question.structure)}
             {cardLine(card)}
           </button>
           <button type="button" className="button ui-pressable" onClick={next}>
-            {index + 1 >= session.questions.length ? 'Voir mon score' : 'Suivant ►'}
+            {isExample ? 'À toi ►' : index + 1 >= session.questions.length ? 'Voir mon score' : 'Suivant ►'}
           </button>
         </div>
       ) : null}

@@ -159,3 +159,15 @@
   color: var(--text-soft);
   font-size: 0.85rem;
 }
+
+/* Pinyin over the sentence (the "Montrer le pinyin" button). */
+.cloze-sentence.with-pinyin {
+  line-height: 2.2;
+}
+
+.cloze-sentence rt {
+  color: var(--accent-orange, #ff6b6b);
+  font-family: var(--wm-font-body, sans-serif);
+  font-size: 0.38em;
+  font-weight: 700;
+}

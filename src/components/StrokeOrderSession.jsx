@@ -101,7 +101,8 @@ export default function StrokeOrderSession({ profile, lesson }) {
           <StrokeFigure
             data={charData}
             size={170}
-            styleOf={(i) => (i < question.drawn ? 'on' : picked !== null && i === question.answer ? 'hl' : null)}
+            // The whole character shows, the strokes still to write in light grey.
+            styleOf={(i) => (i < question.drawn ? 'on' : picked !== null && i === question.answer ? 'hl' : 'faint')}
             label={`${question.hanzi}, ${question.drawn} traits déjà écrits`}
           />
           <div className="strokes-page-candidates">
