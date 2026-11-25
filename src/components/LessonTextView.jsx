@@ -165,10 +165,7 @@ export default function LessonTextView({
     const handleScroll = () => {
       const scrolled = window.scrollY > SCROLL_THRESHOLD;
       setIsScrolled(scrolled);
-      if (!scrolled) {
-        setPinyinCapsuleExpanded(false);
-        setTranslationCapsuleExpanded(false);
-      }
+      if (!scrolled) setPinyinCapsuleExpanded(false);
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
@@ -251,7 +248,6 @@ export default function LessonTextView({
     lessonVocabWords.filter((word) => word.supplementary),
     currentLevelText,
   );
-  const hasVocabulary = coreVocabWords.length > 0 || supplementaryVocabWords.length > 0;
 
   const playSentence = async (sentence, sentenceIndex) => {
     if (!sentence || playingSentenceIndex >= 0) return;
@@ -488,8 +484,7 @@ export default function LessonTextView({
               </div>
             ) : null}
             {isScrolled ? (
-              <div className="lesson-text-sticky-instructions lesson-text-floating-stack">
-              <div className="lesson-text-top-row lesson-text-pinyin-floating">
+              <div className="lesson-text-top-row lesson-text-sticky-instructions lesson-text-pinyin-floating">
                 <button
                   type="button"
                   className="pinyin-float-btn ui-pressable"
@@ -520,32 +515,6 @@ export default function LessonTextView({
                   </div>
                 ) : null}
               </div>
-              {hasVocabulary ? (
-                <div className="lesson-text-top-row lesson-text-pinyin-floating">
-                  <button
-                    type="button"
-                    className="pinyin-float-btn ui-pressable"
-                    onClick={() => setTranslationCapsuleExpanded((prev) => !prev)}
-                    aria-label="Options traduction"
-                    aria-expanded={translationCapsuleExpanded}
-                  >
-                    <span aria-hidden="true">🌐</span> Traduction
-                  </button>
-                  {translationCapsuleExpanded ? (
-                  <div className="pinyin-toggle" role="radiogroup" aria-label="Mode traduction">
-                    <label className="toggle-option">
-                      <input type="radio" name="vocabTranslationMode" value="shown" checked={showVocabTranslation} onChange={() => setShowVocabTranslation(true)} />
-                      <span className="radio-label"><span className="radio-icon">🟢</span>Afficher</span>
-                    </label>
-                    <label className="toggle-option">
-                      <input type="radio" name="vocabTranslationMode" value="hidden" checked={!showVocabTranslation} onChange={() => setShowVocabTranslation(false)} />
-                      <span className="radio-label"><span className="radio-icon">⚪</span>Masquer</span>
-                    </label>
-                  </div>
-                  ) : null}
-                </div>
-              ) : null}
-              </div>
             ) : (
               <div className="lesson-text-top-row lesson-text-sticky-instructions">
                 <div className="pinyin-toggle" role="radiogroup" aria-label="Mode pinyin">
@@ -566,18 +535,6 @@ export default function LessonTextView({
                     <span className="radio-label"><span className="radio-icon">⚪</span>Aucun pinyin</span>
                   </label>
                 </div>
-                {hasVocabulary ? (
-                  <div className="pinyin-toggle" role="radiogroup" aria-label="Mode traduction">
-                    <label className="toggle-option">
-                      <input type="radio" name="vocabTranslationMode" value="shown" checked={showVocabTranslation} onChange={() => setShowVocabTranslation(true)} />
-                      <span className="radio-label"><span className="radio-icon">🟢</span>Traduction affichée</span>
-                    </label>
-                    <label className="toggle-option">
-                      <input type="radio" name="vocabTranslationMode" value="hidden" checked={!showVocabTranslation} onChange={() => setShowVocabTranslation(false)} />
-                      <span className="radio-label"><span className="radio-icon">⚪</span>Traduction masquée</span>
-                    </label>
-                  </div>
-                ) : null}
               </div>
             )}
             <div className="text-display">
@@ -647,6 +604,30 @@ export default function LessonTextView({
 
           {coreVocabWords.length > 0 || supplementaryVocabWords.length > 0 ? (
             <>
+              <div className="lesson-text-top-row lesson-text-vocab-toggle-row">
+                <button
+                  type="button"
+                  className="pinyin-float-btn ui-pressable"
+                  onClick={() => setTranslationCapsuleExpanded((prev) => !prev)}
+                  aria-label="Options traduction"
+                  aria-expanded={translationCapsuleExpanded}
+                >
+                  <span aria-hidden="true">🌐</span> Traduction
+                </button>
+                {translationCapsuleExpanded ? (
+                  <div className="pinyin-toggle" role="radiogroup" aria-label="Mode traduction">
+                    <label className="toggle-option">
+                      <input type="radio" name="vocabTranslationMode" value="shown" checked={showVocabTranslation} onChange={() => setShowVocabTranslation(true)} />
+                      <span className="radio-label"><span className="radio-icon">🟢</span>Afficher</span>
+                    </label>
+                    <label className="toggle-option">
+                      <input type="radio" name="vocabTranslationMode" value="hidden" checked={!showVocabTranslation} onChange={() => setShowVocabTranslation(false)} />
+                      <span className="radio-label"><span className="radio-icon">⚪</span>Masquer</span>
+                    </label>
+                  </div>
+                ) : null}
+              </div>
+
               {coreVocabWords.length > 0 ? (
                 <section className="vocabulary-section lesson-text-vocab">
                   <div className="vocab-section-header">

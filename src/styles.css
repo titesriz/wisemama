@@ -6078,13 +6078,6 @@ body {
   flex-wrap: nowrap;
 }
 
-/* The floating pinyin and translation buttons, one under the other. */
-.lesson-text-floating-stack {
-  display: grid;
-  justify-items: start;
-  gap: 6px;
-}
-
 /* A vocabulary line and its magnifier, which opens the word's card. */
 .vocab-row-wrap {
   display: flex;
