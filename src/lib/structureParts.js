@@ -89,3 +89,71 @@ export function buildPartsQuiz({ cards = [], structureOf, extraParts = [], count
   });
   return questions;
 }
+
+// A zone whose centre is this close to the middle is not "à gauche" etc.
+const CENTRE = 0.08;
+const INSIDE_SLACK = 30;
+
+/**
+ * Where a zone sits in the character, in words for the child: "à gauche",
+ * "en haut", "en haut à droite", "au milieu", "à l’intérieur", "autour" (a part spanning
+ * the whole character: the outer part of an enclosure). From the zone's centre and size within the
+ * box around all the zones.
+ */
+export function zonePosition(box, boxes) {
+  const all = {
+    minX: Math.min(...boxes.map((item) => item.minX)),
+    maxX: Math.max(...boxes.map((item) => item.maxX)),
+    minY: Math.min(...boxes.map((item) => item.minY)),
+    maxY: Math.max(...boxes.map((item) => item.maxY)),
+  };
+  const width = all.maxX - all.minX || 1;
+  const height = all.maxY - all.minY || 1;
+  const wide = (box.maxX - box.minX) / width > 0.8;
+  const tall = (box.maxY - box.minY) / height > 0.8;
+  const cx = ((box.minX + box.maxX) / 2 - all.minX) / width;
+  const cy = (all.maxY - (box.minY + box.maxY) / 2) / height; // 0 = top
+  // The outer part of an enclosure (国's 囗, 这's 辶) spans everything.
+  if (wide && tall) return 'autour';
+  const inside = boxes.some((other) => other !== box
+    && other.minX <= box.minX + INSIDE_SLACK && other.maxX >= box.maxX - INSIDE_SLACK
+    && other.minY <= box.minY + INSIDE_SLACK && other.maxY >= box.maxY - INSIDE_SLACK);
+  if (inside) return 'à l’intérieur';
+  const vertical = tall ? '' : cy < 0.5 - CENTRE ? 'en haut' : cy > 0.5 + CENTRE ? 'en bas' : '';
+  const horizontal = wide ? '' : cx < 0.5 - CENTRE ? 'à gauche' : cx > 0.5 + CENTRE ? 'à droite' : '';
+  if (vertical && horizontal) return `${vertical} ${horizontal}`;
+  return vertical || horizontal || 'au milieu';
+}
+
+/**
+ * The zones in the order the strokes visit them (each group once, at its
+ * first stroke): [1, 0] for 这, whose 辶 is written last.
+ */
+export function zoneOrder(groups) {
+  const order = [];
+  groups.forEach((group) => {
+    if (group >= 0 && !order.includes(group)) order.push(group);
+  });
+  return order;
+}
+
+const RANKS = {
+  side: ['à gauche', 'au milieu', 'à droite'],
+  stack: ['en haut', 'au milieu', 'en bas'],
+};
+
+/**
+ * The words for each zone of a character: for side by side and top-bottom
+ * characters by rank (高 = 亠 en haut, 口 au milieu, 冋 en bas), else from
+ * where the zone sits (zonePosition).
+ */
+export function zoneWords(kind, boxes) {
+  const ranks = RANKS[kind];
+  if (ranks && boxes.length <= 3) {
+    return boxes.map((box, index) => {
+      if (index === 0) return ranks[0];
+      return index === boxes.length - 1 ? ranks[2] : ranks[1];
+    });
+  }
+  return boxes.map((box) => zonePosition(box, boxes));
+}

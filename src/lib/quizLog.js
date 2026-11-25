@@ -72,6 +72,7 @@ export const QUESTION_TYPE_COMPETENCIES = {
   'structure-kind': ['caractere'],
   'structure-trace': ['ecriture'],
   'structure-parts': ['caractere'],
+  'structure-write': ['ecriture'],
   // 'flashcard-mark' is the child's own say ("Je connais" / "Pas sûr"), not
   // a result: it counts in no competency.
 };

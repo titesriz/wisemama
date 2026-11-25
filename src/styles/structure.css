@@ -355,3 +355,30 @@
   opacity: 0.45;
   cursor: default;
 }
+
+/* Writing zone by zone (StructureWriteSession): the zones behind the
+   hanzi-writer drawing. */
+.structure-write-box {
+  position: relative;
+  max-width: 100%;
+}
+
+.structure-write-zones,
+.structure-write-writer {
+  position: absolute;
+  inset: 0;
+}
+
+.structure-write-writer {
+  touch-action: none;
+}
+
+.structure-write-note {
+  margin: 0;
+  max-width: 420px;
+  padding: 6px 12px;
+  border-radius: var(--wm-radius-md, 16px);
+  background: rgba(255, 107, 107, 0.12);
+  color: var(--text-main);
+  font-size: 0.9rem;
+}

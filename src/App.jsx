@@ -43,6 +43,7 @@ import StructuresPage from './components/StructuresPage.jsx';
 import StructureQuizSession from './components/StructureQuizSession.jsx';
 import StructureTraceSession from './components/StructureTraceSession.jsx';
 import StructurePartsSession from './components/StructurePartsSession.jsx';
+import StructureWriteSession from './components/StructureWriteSession.jsx';
 import DictionarySession from './components/DictionarySession.jsx';
 import StrokeRadicalSession from './components/StrokeRadicalSession.jsx';
 import BasicStrokesPage from './components/BasicStrokesPage.jsx';
@@ -131,6 +132,7 @@ const STANDALONE_VIEW = {
   STRUCTURE_QUIZ: 'structure-quiz',
   STRUCTURE_TRACE: 'structure-trace',
   STRUCTURE_PARTS: 'structure-parts',
+  STRUCTURE_WRITE: 'structure-write',
   DICTIONARY_HUB: 'dictionary-hub',
   DICTIONARY: 'dictionary',
   STROKE_RADICAL: 'stroke-radical',
@@ -2406,6 +2408,16 @@ export default function App() {
         setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Fiche · Dictionnaire', resume: openLessonDictionary });
         return;
       }
+      if (lessonPickerIntent === 'structure-write') {
+        const openLessonWrite = () => {
+          setActiveLesson(id);
+          setStandaloneView(STANDALONE_VIEW.STRUCTURE_WRITE);
+          setEnteredApp(false);
+        };
+        openLessonWrite();
+        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Écriture · Écrire par zone', resume: openLessonWrite });
+        return;
+      }
       if (lessonPickerIntent === 'structure-parts') {
         const openLessonParts = () => {
           setActiveLesson(id);
@@ -2583,6 +2595,13 @@ export default function App() {
           { label: 'Radicaux' },
         ],
         activeHub: 'test',
+      },
+      'structure-write': {
+        crumbs: [
+          { label: 'Écriture', onClick: () => navigateTo(SCREEN.HUB_WRITING) },
+          { label: 'Écrire par zone' },
+        ],
+        activeHub: 'writing',
       },
       'structure-trace': {
         crumbs: [
@@ -2784,6 +2803,12 @@ export default function App() {
             label: 'Séparer les parties',
             description: 'Trace les traits qui séparent les parties d’un caractère, par leçon',
             onSelect: () => openLessonPicker('structure-trace', STANDALONE_VIEW.WRITING_HUB),
+          },
+          {
+            key: 'structure-write',
+            label: 'Écrire par zone',
+            description: 'Écris le caractère partie par partie, chacune à sa place, par leçon',
+            onSelect: () => openLessonPicker('structure-write', STANDALONE_VIEW.WRITING_HUB),
           },
         ]}
         onBack={() => {
@@ -3091,6 +3116,18 @@ export default function App() {
       ],
       scope: { type: 'global' },
       activeHub: 'test',
+    });
+  }
+
+  if (standaloneView === STANDALONE_VIEW.STRUCTURE_WRITE) {
+    return withShell(<StructureWriteSession key={activeLesson?.id || 'none'} profile={activeProfile} lesson={activeLesson} />, {
+      crumbs: [
+        { label: 'Écriture', onClick: () => navigateTo(SCREEN.HUB_WRITING) },
+        { label: 'Écrire par zone', onClick: () => openLessonPicker('structure-write', STANDALONE_VIEW.WRITING_HUB) },
+        { label: activeLesson?.title || 'Leçon' },
+      ],
+      scope: { type: 'global' },
+      activeHub: 'writing',
     });
   }
 
