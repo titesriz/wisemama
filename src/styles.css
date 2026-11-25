@@ -4450,6 +4450,13 @@ body {
   cursor: default;
 }
 
+.module-other-readings {
+  margin: -6px 0 0;
+  color: #636e72;
+  font-size: 15px;
+  font-weight: 700;
+}
+
 .module-practice-btn {
   padding: 8px 16px;
   border-radius: 999px;

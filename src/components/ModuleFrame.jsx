@@ -6,6 +6,8 @@ import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 import { getParentModel } from '../lib/audioStore.js';
 import { speakHanzi, speakText } from '../lib/ttsFallback.js';
 import PracticeWritingModal from './PracticeWritingModal.jsx';
+import { readingsIn, wordPinyinInContext } from '../lib/contextPinyin.js';
+import { getAllWords } from '../utils/database/vocabularyDB.js';
 import { recordStudyMark } from '../lib/studyMarks.js';
 
 // Reading aloud (modules 18, 23, 27): the card first shows only the
@@ -466,8 +468,15 @@ export default function ModuleFrame({
             {/* Tapping the pinyin or the character plays the sound (a word
                 of several characters keeps its per-character gloss). */}
             <button type="button" className="module-pinyin-large module-tap-sound" onClick={playCardAudio}>
-              {formatPinyinDisplay(currentWord?.pinyin || '')}
+              {Array.from(currentWord?.hanzi || '').length > 1
+                ? wordPinyinInContext(currentWord.hanzi, currentWord.pinyin)
+                : formatPinyinDisplay(currentWord?.pinyin || '')}
             </button>
+            {Array.from(currentWord?.hanzi || '').length === 1 && readingsIn(currentWord.hanzi, getAllWords()).length > 1 ? (
+              <p className="module-other-readings">
+                Se lit aussi : {readingsIn(currentWord.hanzi, getAllWords()).filter((reading) => reading !== formatPinyinDisplay(currentWord.pinyin || '')).join(' · ')}
+              </p>
+            ) : null}
             {resolvedHanziContent ? (
               <div className="module-hanzi-large">{resolvedHanziContent}</div>
             ) : (

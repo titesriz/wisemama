@@ -6,7 +6,7 @@ import { formatPinyinDisplay, extractToneAccent } from '../lib/pinyinDisplay.js'
 import { segmentLessonText } from '../lib/lessonTextSegmentation.js';
 import { getTraditionalChar } from '../lib/traditionalForm.js';
 import { sortVocabByTextAppearance } from '../lib/vocabularyOrder.js';
-import { parseWordPinyin } from '../lib/pinyinBuilder.js';
+import { contextReadings, wordPinyinInContext } from '../lib/contextPinyin.js';
 import WordCardPopover from './WordCardPopover.jsx';
 import { filledLevels, levelOfHanzi, levelOfRef, levelTexts } from '../lib/lessonLevels.js';
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
@@ -209,6 +209,12 @@ export default function LessonTextView({
     const baseText = currentLevelText || (currentLevel === 1 ? fallback : '');
     return segmentLessonText(baseText);
   }, [lesson?.cards, currentLevelText, currentLevel]);
+  // The pinyin over each character, read in its sentence (不 bú before a
+  // 4th tone, 长 in 长头发 cháng...), else the card's.
+  const sentenceReadings = useMemo(
+    () => sentences.map((sentence) => contextReadings(sentence, Array.from(sentence).map((char) => cardByHanzi.get(char)?.card?.pinyin || ''))),
+    [sentences, cardByHanzi],
+  );
 
   // Optional multi-character vocabulary words (e.g. 礼貌) authored per
   // lesson - distinct from the per-character writing selection, which now
@@ -302,13 +308,18 @@ export default function LessonTextView({
         const card = cardByHanzi.get(char)?.card;
         return card && getCharacterStatus(lesson.id, card, progressMap, seenCharsBeforeSet) === 'new';
       });
-      return isNew ? formatPinyinDisplay(word.pinyin) : '';
+      return isNew ? wordPinyinInContext(word.hanzi, word.pinyin) : '';
     }
     if (pinyinMode === 'tone') {
-      const syllables = parseWordPinyin(word.pinyin, word.hanzi);
-      return syllables ? syllables.map((syllable) => (syllable.tone >= 1 && syllable.tone <= 4 ? TONE_MARKS[syllable.tone - 1] : '·')).join(' ') : '';
+      return wordPinyinInContext(word.hanzi, word.pinyin)
+        .split(' ')
+        .map((syllable) => {
+          const { tone } = extractToneAccent(syllable);
+          return tone >= 1 && tone <= 4 ? TONE_MARKS[tone - 1] : '·';
+        })
+        .join(' ');
     }
-    return formatPinyinDisplay(word.pinyin);
+    return wordPinyinInContext(word.hanzi, word.pinyin);
   };
 
   const renderVocabWord = (word) => {
@@ -597,10 +608,11 @@ export default function LessonTextView({
 
                       let pinyinSlot = '\u00A0';
                       let toneClass = '';
+                      const reading = sentenceReadings[sentenceIndex]?.[charIndex] || formatPinyinDisplay(card.pinyin || '');
                       if (showPinyin) {
-                        pinyinSlot = formatPinyinDisplay(card.pinyin || '');
+                        pinyinSlot = reading;
                       } else if (pinyinMode === 'tone' && !manuallyToggledIds.has(card.id) && card.pinyinEnabled !== false) {
-                        const { accent, tone } = extractToneAccent(card.pinyin || '');
+                        const { accent, tone } = extractToneAccent(reading);
                         pinyinSlot = accent;
                         toneClass = ` char-tone-only char-tone-${tone}`;
                       }
