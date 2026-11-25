@@ -944,15 +944,27 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
       {isBackOffice && repo.error ? <p className="error-line">{repo.error}</p> : null}
 
       {readOnly ? (
-        <div className="lesson-readonly-note">
+        // Read-only: every field below is locked (the fieldset), so nothing
+        // can be typed and then lost; switching lessons and duplicating stay
+        // available here.
+        <div className="lesson-readonly-note lesson-readonly-banner" role="status">
+          <strong>Lecture seule</strong>
           <span>
             {isBackOffice
               ? 'Leçon publiée à l’ancien format (fiches écrites dans la leçon) : le back office ne la modifie pas. Tu peux la déplacer dans l’atelier de packs, ou la dupliquer.'
-              : 'Leçon publiée, en lecture seule. Pour l’adapter, duplique-la : la copie va dans « Mes leçons ».'}
+              : 'Cette leçon fait partie de l’appli : ici elle ne peut pas être modifiée. Pour la modifier, ouvre le back office sur l’ordinateur ; ou duplique-la : la copie va dans « Mes leçons », sur cet appareil seulement.'}
           </span>
-          <button type="button" className="button secondary ui-pressable" onClick={handleDuplicateLesson}>
-            Dupliquer pour modifier
-          </button>
+          <div className="lesson-readonly-actions">
+            <select aria-label="Changer de leçon" value={selectedLessonId} onChange={(e) => loadLesson(e.target.value)}>
+              <option value="">Nouvelle lecon</option>
+              {orderedLessons.map((lesson) => (
+                <option key={lesson.id} value={lesson.id}>{lesson.order ? `${lesson.order}. ` : ''}{lesson.title}</option>
+              ))}
+            </select>
+            <button type="button" className="button secondary ui-pressable" onClick={handleDuplicateLesson}>
+              Dupliquer pour modifier
+            </button>
+          </div>
         </div>
       ) : null}
 
@@ -980,6 +992,7 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
         </section>
       ) : null}
 
+      <fieldset className="lesson-readonly-fieldset" disabled={readOnly} aria-disabled={readOnly}>
       <div className="lesson-pro-columns">
         <section className="lesson-beta-card lesson-pro-col source-col">
           <div className="lesson-beta-grid">
@@ -1407,6 +1420,7 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
           )}
         </section>
       </div>
+      </fieldset>
 
       {status ? (
         <p className={statusType === 'error' ? 'error-line' : 'ok-line wm-ok-line wm-success-pulse'}>

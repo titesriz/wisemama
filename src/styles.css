@@ -6137,3 +6137,42 @@ body {
   font-size: 12px;
   font-weight: 800;
 }
+
+/* Lesson editor, read-only lesson: the fields are locked and dimmed, the
+   banner stays in view with the way out (another lesson, duplicate). */
+.lesson-readonly-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lesson-readonly-fieldset:disabled {
+  opacity: 0.6;
+}
+
+.lesson-readonly-banner {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 2px solid #ffb26b;
+  background: #fff6ec;
+}
+
+.lesson-readonly-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lesson-readonly-actions select {
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 8px;
+  border-radius: 10px;
+  font: inherit;
+}
