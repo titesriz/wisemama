@@ -8,7 +8,8 @@ import { useCharacterStructure } from '../hooks/useCharacterStructure.js';
 import { useCharData } from '../hooks/useCharData.js';
 import { speakHanzi } from '../lib/ttsFallback.js';
 import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
-import { findCharacterStructure } from '../lib/characterStructure.js';
+import { displayRadical, findCharacterStructure, getCharacterStructureData } from '../lib/characterStructure.js';
+import { dictionaryPage, radicalTable } from '../lib/dictionaryGame.js';
 import { classifyStructure, STRUCTURE_KINDS } from '../lib/structureKinds.js';
 import { loadDictionary, searchDictionary, entriesOf, wordsWith } from '../lib/dictionary.js';
 import { getDictionaryHidden, getRadicalMeaning } from '../utils/database/publishedContent.js';
@@ -87,7 +88,7 @@ function CharacterDetails({ hanzi, onOpen, list, known, hidden }) {
             <>
               <dt>Radical</dt>
               <dd>
-                <button type="button" className="dictionary-lookup-link" onClick={() => onOpen(structure.radical)}>{structure.radical}</button>
+                <button type="button" className="dictionary-lookup-link" onClick={() => onOpen(displayRadical(structure.radical))}>{displayRadical(structure.radical)}</button>
                 {radicalMeaning ? ` · ${radicalMeaning}` : ''}
               </dd>
             </>
@@ -138,6 +139,10 @@ export default function DictionaryLookupPage({ lessons = [] }) {
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState('');
   const [trail, setTrail] = useState([]); // the words opened, last one shown
+  // Looking up by radical: the table of radicals, then one radical's page.
+  const [byRadical, setByRadical] = useState(false);
+  const [radical, setRadical] = useState('');
+  const structureReady = useCharacterStructure('口');
 
   useEffect(() => {
     let alive = true;
@@ -162,6 +167,26 @@ export default function DictionaryLookupPage({ lessons = [] }) {
     () => (list ? searchDictionary(list, query, { known, hidden, limit: 40 }) : []),
     [list, query, known, hidden],
   );
+  const inDictionary = useMemo(() => new Set((list || []).map((entry) => entry.simplified)), [list]);
+  const table = useMemo(() => {
+    const structure = getCharacterStructureData();
+    return structure ? radicalTable(structure) : [];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [structureReady]);
+  // The characters of a radical with a dictionary entry, grouped by the
+  // strokes besides the radical: [{ remaining, chars }].
+  const radicalPage = useMemo(() => {
+    const structure = getCharacterStructureData();
+    if (!radical || !structure) return [];
+    const total = structure[radical]?.strokes || 0;
+    const groups = [];
+    for (let remaining = 0; remaining <= 30; remaining += 1) {
+      const chars = dictionaryPage(structure, radical, remaining).filter((char) => inDictionary.has(char) && !hidden.has(char));
+      if (chars.length) groups.push({ remaining, chars });
+    }
+    return total ? groups : [];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [radical, structureReady, inDictionary, hidden]);
 
   if (failed) return <p className="empty">Le dictionnaire n’a pas pu se charger. Vérifie la connexion et réessaie.</p>;
   if (!list) return <p className="empty">Chargement du dictionnaire…</p>;
@@ -257,7 +282,72 @@ export default function DictionaryLookupPage({ lessons = [] }) {
           onChange={(event) => setQuery(event.target.value)}
         />
       </label>
-      {!query.trim() ? (
+      <button
+        type="button"
+        className={`dictionary-lookup-radical-toggle ui-pressable ${byRadical ? 'active' : ''}`}
+        onClick={() => {
+          sounds.playTap();
+          setByRadical((prev) => !prev);
+          setRadical('');
+        }}
+        aria-pressed={byRadical}
+      >
+        {byRadical ? '← Chercher par mot' : 'Chercher par radical'}
+      </button>
+      {byRadical ? (
+        radical ? (
+          <section className="dictionary-lookup-radical-page" aria-label={`Caractères du radical ${displayRadical(radical)}`}>
+            <div className="dictionary-lookup-nav">
+              <button type="button" className="button secondary ui-pressable" onClick={() => setRadical('')}>← Les radicaux</button>
+            </div>
+            <h3>
+              <span className="dictionary-lookup-radical-big">{displayRadical(radical)}</span>
+              {getRadicalMeaning(radical) ? ` · ${getRadicalMeaning(radical)}` : ''}
+            </h3>
+            <p className="dictionary-lookup-hint">Rangés par nombre de traits en plus du radical. En vert : les caractères de tes leçons.</p>
+            {radicalPage.length ? radicalPage.map((group) => (
+              <div key={group.remaining} className="dictionary-lookup-radical-group">
+                <span className="dictionary-lookup-radical-count">+{group.remaining}</span>
+                <div className="dictionary-lookup-chips">
+                  {group.chars.map((char) => (
+                    <button key={char} type="button" className={`dictionary-lookup-chip ui-pressable ${known.has(char) ? 'known' : ''}`} onClick={() => open(char)}>
+                      <span className="dictionary-lookup-chip-hanzi">{char}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )) : <p className="empty">Pas de caractère de ce radical dans le dictionnaire.</p>}
+          </section>
+        ) : (
+          <section className="dictionary-lookup-radicals" aria-label="Les radicaux">
+            <p className="dictionary-lookup-hint">Choisis un radical, rangé par nombre de traits.</p>
+            {table.map((row) => (
+              <div key={row.strokes} className="dictionary-lookup-radical-group">
+                <span className="dictionary-lookup-radical-count">{row.strokes}</span>
+                <div className="dictionary-lookup-chips">
+                  {row.radicals.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      className="dictionary-lookup-chip dictionary-lookup-radical-chip ui-pressable"
+                      onClick={() => {
+                        sounds.playTap();
+                        setRadical(item);
+                      }}
+                      title={getRadicalMeaning(item) || ''}
+                    >
+                      <span className="dictionary-lookup-chip-hanzi">{displayRadical(item)}</span>
+                      {/* ⺼ shows as 月: its meaning tells the two apart. */}
+                      {displayRadical(item) !== item ? <span className="dictionary-lookup-radical-sense">{getRadicalMeaning(item).split(',')[0]}</span> : null}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </section>
+        )
+      ) : null}
+      {!byRadical && !query.trim() ? (
         <div className="dictionary-lookup-examples">
           <span>Par exemple :</span>
           {EXAMPLES.map((example) => (
@@ -267,8 +357,8 @@ export default function DictionaryLookupPage({ lessons = [] }) {
           ))}
         </div>
       ) : null}
-      {query.trim() && !results.length ? <p className="empty">Rien trouvé pour « {query.trim()} ».</p> : null}
-      <ul className="dictionary-lookup-results">
+      {!byRadical && query.trim() && !results.length ? <p className="empty">Rien trouvé pour « {query.trim()} ».</p> : null}
+      <ul className="dictionary-lookup-results" hidden={byRadical}>
         {results.map((entry, index) => (
           <li key={`${entry.simplified}-${entry.pinyin}-${index}`}>
             <button type="button" className="dictionary-lookup-result ui-pressable" onClick={() => open(entry.simplified)}>

@@ -232,3 +232,71 @@
   color: var(--text-soft);
   font-size: 0.8rem;
 }
+
+/* Looking up by radical. */
+.dictionary-lookup-radical-toggle {
+  align-self: flex-start;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 2px solid var(--accent-indigo, #1f2a5a);
+  background: var(--card-bg, #fff);
+  color: var(--accent-indigo, #1f2a5a);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dictionary-lookup-radical-toggle.active {
+  background: var(--accent-indigo, #1f2a5a);
+  color: #fff;
+}
+
+.dictionary-lookup-hint {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+.dictionary-lookup-radical-group {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: start;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--soft-border, #e8ecff);
+}
+
+.dictionary-lookup-radical-count {
+  padding-top: 8px;
+  color: var(--text-soft);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.dictionary-lookup-radical-chip {
+  padding: 4px 10px;
+}
+
+.dictionary-lookup-chip.known {
+  border-color: var(--wm-color-success, #00b894);
+  background: rgba(0, 184, 148, 0.08);
+}
+
+.dictionary-lookup-radical-page h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--accent-indigo, #1f2a5a);
+}
+
+.dictionary-lookup-radical-big {
+  font-family: var(--wm-font-hanzi, serif);
+  font-size: 2.6rem;
+}
+
+.dictionary-lookup-radical-sense {
+  color: var(--text-soft);
+  font-size: 0.7rem;
+  font-weight: 700;
+}

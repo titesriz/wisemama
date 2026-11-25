@@ -44,6 +44,12 @@ function hasObject(value) {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length > 0;
 }
 
+// A radical as shown: ⺼ (肉 in its flesh form, drawn like 月) displays as
+// 月, its own glyph being deformed in the fonts; its meaning stays chair.
+export function displayRadical(radical) {
+  return radical === '⺼' ? '月' : radical || '';
+}
+
 export function findCharacterStructure(hanzi) {
   if (!hanzi || !structureData) return null;
   return structureData[hanzi] || null;
