@@ -73,6 +73,10 @@ export const QUESTION_TYPE_COMPETENCIES = {
   'structure-trace': ['ecriture'],
   'structure-parts': ['caractere'],
   'structure-write': ['ecriture'],
+  // Building the pinyin of a word (PinyinBuildSession: per syllable, the sound
+  // - initial and final - and the tone are logged apart)
+  'pinyin-sound': ['pinyin'],
+  'pinyin-tone': ['pinyin'],
   // 'flashcard-mark' is the child's own say ("Je connais" / "Pas sûr"), not
   // a result: it counts in no competency.
 };

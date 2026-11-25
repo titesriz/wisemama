@@ -1,0 +1,181 @@
+/* Building the pinyin of a word (PinyinBuildSession.jsx), same look as the
+   other exercises. */
+
+.pinyin-build {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 16px 28px;
+  text-align: center;
+}
+
+.pinyin-build-title {
+  margin: 0;
+  color: var(--accent-indigo, #1f2a5a);
+  font-size: 1.4rem;
+}
+
+.pinyin-build-score {
+  margin: 0;
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--accent-indigo, #1f2a5a);
+}
+
+.pinyin-build-label {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+.pinyin-build-progress {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 420px;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pinyin-build-word {
+  display: flex;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: var(--wm-radius-md, 16px);
+  border: 2px solid var(--soft-border, #e8ecff);
+  background: var(--card-bg, #fff);
+  color: var(--accent-indigo, #1f2a5a);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pinyin-build-cell {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 72px;
+  padding: 4px 6px;
+  border-radius: 12px;
+}
+
+.pinyin-build-cell.current {
+  background: rgba(255, 107, 107, 0.12);
+  box-shadow: inset 0 0 0 2px var(--accent-orange, #ff6b6b);
+}
+
+.pinyin-build-syllable {
+  min-height: 1.6em;
+  color: var(--accent-orange, #ff6b6b);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.pinyin-build-hanzi {
+  font-family: var(--wm-font-hanzi, serif);
+  font-size: 3.4rem;
+  line-height: 1.1;
+}
+
+.pinyin-build-row {
+  display: grid;
+  grid-template-columns: 56px repeat(5, minmax(0, 1fr));
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 440px;
+}
+
+.pinyin-build-row-label {
+  color: var(--text-soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.pinyin-build-tile {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 10px 2px;
+  border-radius: var(--wm-radius-md, 16px);
+  border: 2px solid var(--soft-border, #e8ecff);
+  background: var(--card-bg, #fff);
+  color: var(--accent-indigo, #1f2a5a);
+  font: inherit;
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pinyin-build-tile:disabled {
+  cursor: default;
+}
+
+.pinyin-build-tone {
+  padding: 4px 2px;
+  font-size: 0.95rem;
+}
+
+.pinyin-build-contour path,
+.pinyin-build-contour circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.pinyin-build-contour circle {
+  fill: currentColor;
+}
+
+.pinyin-build-tile.chosen {
+  border-color: var(--accent-indigo, #1f2a5a);
+  background: rgba(31, 42, 90, 0.08);
+}
+
+.pinyin-build-tile.correct {
+  border-color: var(--wm-color-success, #00b894);
+  box-shadow: 0 0 0 3px rgba(0, 184, 148, 0.35);
+}
+
+.pinyin-build-tile.wrong {
+  border-color: var(--wm-color-error, #e74c3c);
+  box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.3);
+}
+
+.pinyin-build-feedback {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.pinyin-build-ok {
+  margin: 0;
+  color: var(--wm-color-success, #00b894);
+  font-weight: 700;
+}
+
+.pinyin-build-ko {
+  margin: 0;
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.pinyin-build-written {
+  margin: 0;
+  color: var(--accent-indigo, #1f2a5a);
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.pinyin-build-note {
+  margin: 0;
+  max-width: 420px;
+  padding: 6px 12px;
+  border-radius: var(--wm-radius-md, 16px);
+  background: rgba(255, 107, 107, 0.12);
+  color: var(--text-main);
+  font-size: 0.9rem;
+}

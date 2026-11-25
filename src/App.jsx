@@ -44,6 +44,7 @@ import StructureQuizSession from './components/StructureQuizSession.jsx';
 import StructureTraceSession from './components/StructureTraceSession.jsx';
 import StructurePartsSession from './components/StructurePartsSession.jsx';
 import StructureWriteSession from './components/StructureWriteSession.jsx';
+import PinyinBuildSession from './components/PinyinBuildSession.jsx';
 import DictionarySession from './components/DictionarySession.jsx';
 import StrokeRadicalSession from './components/StrokeRadicalSession.jsx';
 import BasicStrokesPage from './components/BasicStrokesPage.jsx';
@@ -133,6 +134,7 @@ const STANDALONE_VIEW = {
   STRUCTURE_TRACE: 'structure-trace',
   STRUCTURE_PARTS: 'structure-parts',
   STRUCTURE_WRITE: 'structure-write',
+  PINYIN_BUILD: 'pinyin-build',
   DICTIONARY_HUB: 'dictionary-hub',
   DICTIONARY: 'dictionary',
   STROKE_RADICAL: 'stroke-radical',
@@ -2408,6 +2410,16 @@ export default function App() {
         setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Fiche · Dictionnaire', resume: openLessonDictionary });
         return;
       }
+      if (lessonPickerIntent === 'pinyin-build') {
+        const openLessonPinyin = () => {
+          setActiveLesson(id);
+          setStandaloneView(STANDALONE_VIEW.PINYIN_BUILD);
+          setEnteredApp(false);
+        };
+        openLessonPinyin();
+        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Écrire le pinyin', resume: openLessonPinyin });
+        return;
+      }
       if (lessonPickerIntent === 'structure-write') {
         const openLessonWrite = () => {
           setActiveLesson(id);
@@ -2593,6 +2605,13 @@ export default function App() {
         crumbs: [
           { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
           { label: 'Radicaux' },
+        ],
+        activeHub: 'test',
+      },
+      'pinyin-build': {
+        crumbs: [
+          { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
+          { label: 'Écrire le pinyin' },
         ],
         activeHub: 'test',
       },
@@ -2893,6 +2912,12 @@ export default function App() {
             onSelect: () => openLessonPicker('structure-quiz', STANDALONE_VIEW.TEST_HUB),
           },
           {
+            key: 'pinyin-build',
+            label: 'Écrire le pinyin',
+            description: 'Compose le pinyin d’un mot : début, fin et ton, par leçon',
+            onSelect: () => openLessonPicker('pinyin-build', STANDALONE_VIEW.TEST_HUB),
+          },
+          {
             key: 'structure-parts',
             label: 'Composants',
             description: 'Retrouve les parties d’un caractère et leur place, par leçon',
@@ -3112,6 +3137,18 @@ export default function App() {
       crumbs: [
         { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
         { label: 'Radicaux', onClick: () => openLessonPicker('radical-clue', STANDALONE_VIEW.TEST_HUB) },
+        { label: activeLesson?.title || 'Leçon' },
+      ],
+      scope: { type: 'global' },
+      activeHub: 'test',
+    });
+  }
+
+  if (standaloneView === STANDALONE_VIEW.PINYIN_BUILD) {
+    return withShell(<PinyinBuildSession key={activeLesson?.id || 'none'} profile={activeProfile} lesson={activeLesson} />, {
+      crumbs: [
+        { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
+        { label: 'Écrire le pinyin', onClick: () => openLessonPicker('pinyin-build', STANDALONE_VIEW.TEST_HUB) },
         { label: activeLesson?.title || 'Leçon' },
       ],
       scope: { type: 'global' },

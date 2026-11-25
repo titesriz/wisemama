@@ -17,6 +17,7 @@ const COMPETENCY_LABELS = {
   ecoute: 'Ecoute',
   caractere: 'Caractere',
   signification: 'Signification',
+  pinyin: 'Pinyin',
 };
 
 const NO_HINTS = { promptPinyin: [], promptHanzi: [], optionPinyin: [], tintSound: [] };
