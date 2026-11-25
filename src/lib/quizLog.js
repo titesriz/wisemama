@@ -79,6 +79,9 @@ export const QUESTION_TYPE_COMPETENCIES = {
   'pinyin-tone': ['pinyin'],
   // Sentences in tiles (SentenceTilesSession: one event per sentence)
   'sentence-tiles': ['caractere', 'signification'],
+  // Questions and answers (QuestionAnswerSession: pick the answer, then build it)
+  'qa-choice': ['signification'],
+  'qa-tiles': ['caractere', 'signification'],
   // 'flashcard-mark' is the child's own say ("Je connais" / "Pas sûr"), not
   // a result: it counts in no competency.
 };

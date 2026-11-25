@@ -1,18 +1,25 @@
 /**
- * Sentences in tiles (module 17, stage 1): a sentence of the lesson texts,
- * cut into word tiles (小朋友 | 们 | 有 | 礼貌) to put back in order, like
- * fridge magnets. Pure functions only (randomness from Math.random), tested
- * with `node --test`. The screen is SentenceTilesSession.jsx.
+ * Sentences in tiles (module 17): a sentence of the lesson texts, cut into
+ * word tiles (小朋友 | 们 | 有 | 礼貌) to put back in order, like fridge
+ * magnets (stage 1, SentenceTilesSession.jsx); then the answer to a
+ * question of the lesson dialogues (stage 2, QuestionAnswerSession.jsx).
+ * Pure functions only (randomness from Math.random), tested with
+ * `node --test`.
  */
 
 const CJK = /[㐀-鿿豈-﫿]/u;
 const END = /[。！？!?]/u;
-const INNER = /[，、；：,;:]/u;
+// Punctuation inside a body stays with the tile before it (对不起， | 没关系;
+// an answer of two sentences keeps its inner 。: 有。 | 我 | 有 ...).
+const INNER = /[，、；：,;:。！？!?]/u;
 // "老师：", "王天一: " - who speaks, not part of the sentence.
 const SPEAKER = /^[㐀-鿿]{1,5}\s*[：:]\s*/u;
 
 export const MIN_TILES = 3;
 export const MAX_TILES = 8;
+export const MIN_ANSWER_TILES = 2;
+// An answer can be a little longer (我 | 喜欢 | 红 | 色、 | 黄 | 色 | 和 | 蓝 | 色).
+export const MAX_ANSWER_TILES = 10;
 
 /**
  * The sentences of some lesson texts: each line cut after its final
@@ -72,16 +79,53 @@ function shuffle(list) {
   return next;
 }
 
+const asSet = (list) => new Set(list.filter((word) => Array.from(word || '').length > 1));
+const bareWord = (tile) => tile.replace(new RegExp(INNER.source, 'gu'), '');
+
+/**
+ * The tiles of a body: cut with all (the known words); when that gives
+ * fewer than min tiles (同学 | 你好), one word at a time goes into
+ * characters, a word not in fine (the lesson's own) first, the longest
+ * first: 同 | 学 | 你好, 老师 | 再 | 见. Null when the body cannot be cut or
+ * has more than max tiles.
+ */
+function tilesFor(body, all, fine, min, max) {
+  let tiles = cutIntoTiles(body, all);
+  while (tiles && tiles.length < min) {
+    const splittable = tiles
+      .map((tile, index) => ({ index, length: Array.from(bareWord(tile)).length, taught: fine.has(bareWord(tile)) }))
+      .filter((item) => item.length > 1)
+      .sort((a, b) => Number(a.taught) - Number(b.taught) || b.length - a.length);
+    if (!splittable.length) break;
+    const { index } = splittable[0];
+    const pieces = [];
+    Array.from(tiles[index]).forEach((char) => {
+      if (INNER.test(char) && pieces.length) pieces[pieces.length - 1] += char;
+      else pieces.push(char);
+    });
+    tiles = [...tiles.slice(0, index), ...pieces, ...tiles.slice(index + 1)];
+  }
+  return tiles && tiles.length >= min && tiles.length <= max ? tiles : null;
+}
+
+const asTiles = (tiles) => tiles.map((text, index) => ({ id: `t${index}`, text }));
+
+// The shuffled pool of a sentence's tiles, never already in order when the
+// tiles allow another one.
+function withPool(sentence) {
+  let pool = shuffle(sentence.tiles.map((tile) => tile.id));
+  const inOrder = () => pool.map((id) => sentence.tiles.find((tile) => tile.id === id).text).join('') === sentence.text;
+  const distinct = new Set(sentence.tiles.map((tile) => tile.text)).size > 1;
+  for (let guard = 0; distinct && inOrder() && guard < 20; guard += 1) pool = shuffle(pool);
+  return { ...sentence, pool };
+}
+
 /**
  * Up to count sentences of the lesson, each { text, end, tiles: [{ id,
- * text }] (in order), pool: [id] (shuffled, never already in order when the
- * tiles allow another one) }. Sentences of MIN_TILES to MAX_TILES tiles,
- * once each. Cut with words (all the known words); when that gives too
- * few tiles (同学 | 你好), one word at a time goes into characters, a word
- * not in fineWords (the lesson's own) first: 同 | 学 | 你好.
+ * text }] (in order), pool: [id] (shuffled) }. Sentences of MIN_TILES to
+ * MAX_TILES tiles (see tilesFor), once each.
  */
 export function buildTilesSession({ texts = [], words = [], fineWords = [], count = 8 }) {
-  const asSet = (list) => new Set(list.filter((word) => Array.from(word || '').length > 1));
   const all = asSet(words);
   const fine = asSet(fineWords);
   const seen = new Set();
@@ -89,36 +133,80 @@ export function buildTilesSession({ texts = [], words = [], fineWords = [], coun
   lessonSentences(texts).forEach(({ body, end }) => {
     if (seen.has(body)) return;
     seen.add(body);
-    let tiles = cutIntoTiles(body, all);
-    // Too few: one word at a time into its characters, a word the
-    // lesson does not teach first, the longest first (老师 | 再见 ->
-    // 老师 | 再 | 见).
-    while (tiles && tiles.length < MIN_TILES) {
-      const word = (tile) => tile.replace(new RegExp(INNER.source, 'gu'), '');
-      const splittable = tiles
-        .map((tile, index) => ({ index, length: Array.from(word(tile)).length, taught: fine.has(word(tile)) }))
-        .filter((item) => item.length > 1)
-        .sort((a, b) => Number(a.taught) - Number(b.taught) || b.length - a.length);
-      if (!splittable.length) break;
-      const { index } = splittable[0];
-      const chars = Array.from(tiles[index]);
-      const pieces = [];
-      chars.forEach((char) => {
-        if (INNER.test(char) && pieces.length) pieces[pieces.length - 1] += char;
-        else pieces.push(char);
-      });
-      tiles = [...tiles.slice(0, index), ...pieces, ...tiles.slice(index + 1)];
+    const tiles = tilesFor(body, all, fine, MIN_TILES, MAX_TILES);
+    if (tiles) usable.push({ text: body, end, tiles: asTiles(tiles) });
+  });
+  return shuffle(usable).slice(0, count).map(withPool);
+}
+
+/**
+ * The questions of the dialogues and their answers: a sentence ending with
+ * ？ and the turn after it - the next speaker's sentences (老师：他几岁？ ->
+ * 王和：八岁。, 王和：有。我有一个哥哥。 as one answer), or without speakers the
+ * next sentence (你叫什么？我叫天一。). [{ speaker, question: { body, end },
+ * answer: { speaker, body, end } }], once each; the answer's body keeps its
+ * inner punctuation (有。我有一个哥哥).
+ */
+export function dialoguePairs(texts = []) {
+  const sentences = [];
+  texts.forEach((text) => {
+    String(text || '').split(/\r?\n/).forEach((line) => {
+      const match = line.trim().match(SPEAKER);
+      const speaker = match ? match[0].replace(/\s*[：:]\s*$/u, '').trim() : '';
+      lessonSentences([line]).forEach((sentence) => sentences.push({ ...sentence, speaker }));
+    });
+  });
+  const pairs = [];
+  const seen = new Set();
+  sentences.forEach((sentence, index) => {
+    if (!/[？?]/u.test(sentence.end)) return;
+    const first = sentences[index + 1];
+    if (!first || /[？?]/u.test(first.end)) return;
+    if (sentence.speaker && first.speaker === sentence.speaker) return;
+    const turn = [first];
+    if (first.speaker) {
+      for (let next = index + 2; sentences[next]?.speaker === first.speaker; next += 1) turn.push(sentences[next]);
     }
-    if (!tiles || tiles.length < MIN_TILES || tiles.length > MAX_TILES) return;
-    usable.push({ text: body, end, tiles: tiles.map((text, index) => ({ id: `t${index}`, text })) });
+    const body = turn.map((item, at) => (at < turn.length - 1 ? `${item.body}${item.end}` : item.body)).join('');
+    const key = `${sentence.body}|${body}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    pairs.push({
+      speaker: sentence.speaker,
+      question: { body: sentence.body, end: sentence.end },
+      answer: { speaker: first.speaker, body, end: turn[turn.length - 1].end },
+    });
   });
-  return shuffle(usable).slice(0, count).map((sentence) => {
-    let pool = shuffle(sentence.tiles.map((tile) => tile.id));
-    const inOrder = () => pool.map((id) => sentence.tiles.find((tile) => tile.id === id).text).join('') === sentence.text;
-    const distinct = new Set(sentence.tiles.map((tile) => tile.text)).size > 1;
-    for (let guard = 0; distinct && inOrder() && guard < 20; guard += 1) pool = shuffle(pool);
-    return { ...sentence, pool };
+  return pairs;
+}
+
+/**
+ * Up to count questions of the lesson dialogues, each { speaker,
+ * answerSpeaker, question, text (the answer), end, tiles, pool, choices }:
+ * the answer in tiles (MIN_ANSWER_TILES to MAX_ANSWER_TILES), and choices, the
+ * answer among 3 to pick first (the 2 others from otherAnswers, e.g. the
+ * pack's dialogues), null when there are not 2 others.
+ */
+export function buildQuestionSession({ texts = [], words = [], fineWords = [], otherAnswers = [], count = 8 }) {
+  const all = asSet(words);
+  const fine = asSet(fineWords);
+  const usable = [];
+  dialoguePairs(texts).forEach((pair) => {
+    const tiles = tilesFor(pair.answer.body, all, fine, MIN_ANSWER_TILES, MAX_ANSWER_TILES);
+    if (!tiles) return;
+    const answer = `${pair.answer.body}${pair.answer.end}`;
+    const others = shuffle([...new Set(otherAnswers.filter((other) => other && other !== answer))]).slice(0, 2);
+    usable.push({
+      speaker: pair.speaker,
+      answerSpeaker: pair.answer.speaker,
+      question: pair.question,
+      text: pair.answer.body,
+      end: pair.answer.end,
+      tiles: asTiles(tiles),
+      choices: others.length === 2 ? shuffle([answer, ...others]) : null,
+    });
   });
+  return shuffle(usable).slice(0, count).map(withPool);
 }
 
 /**

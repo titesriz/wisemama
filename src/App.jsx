@@ -47,6 +47,7 @@ import StructureWriteSession from './components/StructureWriteSession.jsx';
 import PinyinBuildSession from './components/PinyinBuildSession.jsx';
 import DictionaryLookupPage from './components/DictionaryLookupPage.jsx';
 import SentenceTilesSession from './components/SentenceTilesSession.jsx';
+import QuestionAnswerSession from './components/QuestionAnswerSession.jsx';
 import DictionarySession from './components/DictionarySession.jsx';
 import StrokeRadicalSession from './components/StrokeRadicalSession.jsx';
 import BasicStrokesPage from './components/BasicStrokesPage.jsx';
@@ -139,6 +140,7 @@ const STANDALONE_VIEW = {
   PINYIN_BUILD: 'pinyin-build',
   DICTIONARY_LOOKUP: 'dictionary-lookup',
   SENTENCE_TILES: 'sentence-tiles',
+  QUESTION_ANSWER: 'question-answer',
   DICTIONARY_HUB: 'dictionary-hub',
   DICTIONARY: 'dictionary',
   STROKE_RADICAL: 'stroke-radical',
@@ -2414,6 +2416,16 @@ export default function App() {
         setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Fiche · Dictionnaire', resume: openLessonDictionary });
         return;
       }
+      if (lessonPickerIntent === 'question-answer') {
+        const openLessonQuestions = () => {
+          setActiveLesson(id);
+          setStandaloneView(STANDALONE_VIEW.QUESTION_ANSWER);
+          setEnteredApp(false);
+        };
+        openLessonQuestions();
+        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Questions-réponses', resume: openLessonQuestions });
+        return;
+      }
       if (lessonPickerIntent === 'sentence-tiles') {
         const openLessonTiles = () => {
           setActiveLesson(id);
@@ -2619,6 +2631,13 @@ export default function App() {
         crumbs: [
           { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
           { label: 'Radicaux' },
+        ],
+        activeHub: 'test',
+      },
+      'question-answer': {
+        crumbs: [
+          { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
+          { label: 'Questions-réponses' },
         ],
         activeHub: 'test',
       },
@@ -2939,6 +2958,12 @@ export default function App() {
             onSelect: () => openLessonPicker('sentence-tiles', STANDALONE_VIEW.TEST_HUB),
           },
           {
+            key: 'question-answer',
+            label: 'Questions-réponses',
+            description: 'Réponds aux questions des dialogues de la leçon, avec des tuiles',
+            onSelect: () => openLessonPicker('question-answer', STANDALONE_VIEW.TEST_HUB),
+          },
+          {
             key: 'pinyin-build',
             label: 'Écrire le pinyin',
             description: 'Compose le pinyin d’un mot : début, fin et ton, par leçon',
@@ -3182,6 +3207,18 @@ export default function App() {
       crumbs: [
         { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
         { label: 'Radicaux', onClick: () => openLessonPicker('radical-clue', STANDALONE_VIEW.TEST_HUB) },
+        { label: activeLesson?.title || 'Leçon' },
+      ],
+      scope: { type: 'global' },
+      activeHub: 'test',
+    });
+  }
+
+  if (standaloneView === STANDALONE_VIEW.QUESTION_ANSWER) {
+    return withShell(<QuestionAnswerSession key={activeLesson?.id || 'none'} profile={activeProfile} lesson={activeLesson} lessons={lessonOptions} />, {
+      crumbs: [
+        { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
+        { label: 'Questions-réponses', onClick: () => openLessonPicker('question-answer', STANDALONE_VIEW.TEST_HUB) },
         { label: activeLesson?.title || 'Leçon' },
       ],
       scope: { type: 'global' },

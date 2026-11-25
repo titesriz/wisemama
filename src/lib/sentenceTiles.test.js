@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { lessonSentences, cutIntoTiles, buildTilesSession, checkTiles, MIN_TILES, MAX_TILES } from './sentenceTiles.js';
+import { lessonSentences, cutIntoTiles, buildTilesSession, checkTiles, dialoguePairs, buildQuestionSession, MIN_TILES, MAX_TILES } from './sentenceTiles.js';
 import { QUESTION_TYPE_COMPETENCIES } from './quizLog.js';
 
 test('sentence tiles: sentences of the texts, without who speaks', () => {
@@ -65,4 +65,38 @@ test('sentence tiles: every core lesson gives sentences', () => {
   }).length);
   assert.ok(counts.filter((count) => count > 0).length >= lessons.length - 2, `sentences per lesson: ${counts.join(',')}`);
   assert.ok(MIN_TILES <= MAX_TILES);
+});
+
+test('question-answer: pairs from the dialogues, a turn as one answer', () => {
+  const pairs = dialoguePairs([
+    '老师：你有哥哥吗？\n王和：有。我有一个哥哥。\n老师：他几岁？\n王和：八岁。\n关文文：我喜欢白色。',
+    '你叫什么？我叫天一。\n气球，气球，什么颜色？\n红色。\n气球，气球，什么颜色？\n红色。',
+    '老师：你好吗？\n老师：好！',
+  ]);
+  assert.deepEqual(pairs, [
+    { speaker: '老师', question: { body: '你有哥哥吗', end: '？' }, answer: { speaker: '王和', body: '有。我有一个哥哥', end: '。' } },
+    { speaker: '老师', question: { body: '他几岁', end: '？' }, answer: { speaker: '王和', body: '八岁', end: '。' } },
+    { speaker: '', question: { body: '你叫什么', end: '？' }, answer: { speaker: '', body: '我叫天一', end: '。' } },
+    { speaker: '', question: { body: '气球，气球，什么颜色', end: '？' }, answer: { speaker: '', body: '红色', end: '。' } },
+  ], 'a speaker does not answer themselves; the same pair once');
+});
+
+test('question-answer: the answer in tiles, and 3 answers to choose from', () => {
+  const texts = ['老师：你有哥哥吗？\n王和：有。我有一个哥哥。\n老师：他几岁？\n王和：八岁。'];
+  const session = buildQuestionSession({ texts, words: ['哥哥'], otherAnswers: ['八岁。', '四岁。', '我姓王。', '有。我有一个哥哥。'] });
+  assert.equal(session.length, 2);
+  const brother = session.find((item) => item.question.body === '你有哥哥吗');
+  assert.deepEqual(brother.tiles.map((tile) => tile.text), ['有。', '我', '有', '一', '个', '哥哥']);
+  assert.equal(brother.end, '。');
+  assert.equal(brother.speaker, '老师');
+  assert.equal(brother.answerSpeaker, '王和');
+  assert.equal(brother.choices.length, 3);
+  assert.ok(brother.choices.includes('有。我有一个哥哥。'));
+  assert.equal(new Set(brother.choices).size, 3);
+  const age = session.find((item) => item.question.body === '他几岁');
+  assert.deepEqual(age.tiles.map((tile) => tile.text), ['八', '岁'], 'a 1-word answer split into 2 tiles');
+  assert.equal(buildQuestionSession({ texts, otherAnswers: ['八岁。'] })[0].choices, null, 'not 2 other answers');
+  assert.equal(checkTiles(age, ['t0', 't1']).correct, true);
+  assert.deepEqual(QUESTION_TYPE_COMPETENCIES['qa-choice'], ['signification']);
+  assert.deepEqual(QUESTION_TYPE_COMPETENCIES['qa-tiles'], ['caractere', 'signification']);
 });
