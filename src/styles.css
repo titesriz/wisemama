@@ -6169,3 +6169,32 @@ body {
   border-radius: 10px;
   font: inherit;
 }
+
+/* Writing, dictation: the meaning and the sound of what to write. */
+.writing-dictee-context {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 6px;
+}
+
+.writing-dictee-sound {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 2px solid #ff6b6b;
+  background: #fff5f5;
+  color: #d64545;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.writing-dictee-meaning {
+  font-size: 18px;
+  font-weight: 800;
+  color: #2d3436;
+  overflow-wrap: anywhere;
+}

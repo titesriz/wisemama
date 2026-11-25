@@ -780,6 +780,21 @@ export default function WritingPractice({
               </button>
             </div>
           </div>
+          {isDicteeMode ? (
+            // Dictation: what to write, without the character - its meaning
+            // and its sound.
+            <div className="writing-dictee-context">
+              <button
+                type="button"
+                className="writing-dictee-sound ui-pressable"
+                onClick={playCardAudio}
+                disabled={!audioSrc && !targetChar}
+              >
+                🔊 Écouter
+              </button>
+              {card?.french ? <span className="writing-dictee-meaning">{card.french}</span> : null}
+            </div>
+          ) : null}
           {showStrokeCount ? (
             <div className="writing-stroke-count-box" aria-label="Nombre de traits">
               <strong>{totalStrokes || '…'}</strong>

@@ -656,7 +656,8 @@ export default function App() {
   const earnedAllWordsStars = currentAllWordsCardKey ? currentStarsMap[currentAllWordsCardKey] ?? 0 : 0;
 
   const handleLessonVocabWritingSuccess = (mistakes) => {
-    const vocabWord = vocabWordsActive[vocabWordIndex];
+    // The character being written (the writing skips the lesson words).
+    const vocabWord = vocabWordsActive[writingCharIndex >= 0 ? writingCharIndex : vocabWordIndex];
     if (!vocabWord || !activeLesson || !currentProfileKey) return;
 
     const cardKey = getCardKey(activeLesson.id, vocabWord.id);
@@ -673,6 +674,20 @@ export default function App() {
         },
       };
     });
+  };
+
+  // Writing (from the fiche, and the dictation) goes through the lesson's
+  // characters only, not its words: the indexes of the single characters
+  // in the browsed list, and moves between them.
+  const writingCharIndexes = vocabWordsActive
+    .map((word, index) => (Array.from(word?.hanzi || '').length === 1 ? index : -1))
+    .filter((index) => index >= 0);
+  const writingCharIndex = writingCharIndexes.find((index) => index >= vocabWordIndex) ?? writingCharIndexes[0] ?? -1;
+  const goToWritingChar = (step) => {
+    if (!writingCharIndexes.length) return;
+    const at = Math.max(0, writingCharIndexes.indexOf(writingCharIndex));
+    const next = (at + step + writingCharIndexes.length) % writingCharIndexes.length;
+    setVocabWordIndex(writingCharIndexes[next]);
   };
 
   const goToNextVocabWord = () => {
@@ -1982,7 +1997,6 @@ export default function App() {
   }
 
   if (standaloneView === STANDALONE_VIEW.LESSON_VOCAB_WRITING) {
-    const vocabWords = vocabWordsActive;
     const isDictee = deckWritingDifficulty === 3;
     return withShell(
       <LessonVocabWritingPage
@@ -1990,7 +2004,7 @@ export default function App() {
         profile={activeProfile}
         lessonId={activeLesson?.id}
         lessonTitle={activeLesson?.title}
-        word={vocabWords[vocabWordIndex] || null}
+        word={writingCharIndex >= 0 ? vocabWordsActive[writingCharIndex] : null}
         writingDifficulty={deckWritingDifficulty}
         onBack={() => {
           setStandaloneView(STANDALONE_VIEW.NONE);
@@ -2004,8 +2018,8 @@ export default function App() {
           }
         }}
         onSuccess={handleLessonVocabWritingSuccess}
-        onPrevWord={goToPrevVocabWord}
-        onNextWord={goToNextVocabWord}
+        onPrevWord={() => goToWritingChar(-1)}
+        onNextWord={() => goToWritingChar(1)}
       />,
       isDictee
         ? {
@@ -3018,12 +3032,12 @@ export default function App() {
       <ChoiceHubPage
         shellHeader
         title="Dictée"
-        subtitle="Le caractère reste caché - seuls le pinyin et la traduction sont affichés"
+        subtitle="Le caractère reste caché : tu as son pinyin, son sens et son son"
         choices={[
           {
             key: 'by-lesson',
             label: 'Par leçon',
-            description: 'Caractères et vocabulaire de la leçon',
+            description: 'Les caractères de la leçon, un par un',
             onSelect: openLessonDicteeFromLanding,
           },
           {
