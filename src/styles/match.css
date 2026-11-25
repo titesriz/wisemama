@@ -198,3 +198,28 @@
     animation: none;
   }
 }
+
+/* Dragging a pair: the items are grabbed, not scrolled; the line follows
+   the finger, the item under it lights up; a wrong pair's line is red. */
+.match-item {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.match-item.target {
+  border-color: var(--accent-orange, #ff6b6b);
+  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.3);
+}
+
+.match-link-live {
+  fill: none;
+  stroke: var(--accent-orange, #ff6b6b);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 8 6;
+}
+
+.match-link.wrong {
+  stroke: var(--wm-color-error, #e74c3c);
+}

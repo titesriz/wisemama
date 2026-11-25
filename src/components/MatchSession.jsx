@@ -50,7 +50,11 @@ export default function MatchSession({
   const sessionIdRef = useRef('');
   const timerRef = useRef(null);
   const boardRef = useRef(null);
-  const [links, setLinks] = useState([]); // { id, d }: a curve per matched pair
+  const [links, setLinks] = useState([]); // { id, d, wrong }: a curve per matched pair (and the wrong one)
+  // Dragging from an item: { side, id, from: [x, y], to: [x, y], over }
+  // in board coordinates; the line follows the finger.
+  const [drag, setDrag] = useState(null);
+  const dragRef = useRef(null);
 
   useEffect(() => () => window.clearTimeout(timerRef.current), []);
 
@@ -66,9 +70,11 @@ export default function MatchSession({
     const measure = () => {
       const box = board.getBoundingClientRect();
       const itemOf = (side, id) => [...board.querySelectorAll(`[data-side="${side}"]`)].find((el) => el.dataset.id === id);
-      setLinks([...matched].map((id) => {
-        const left = itemOf('left', id);
-        const right = itemOf('right', id);
+      const pairs = [...matched].map((id) => ({ id, leftId: id, rightId: id }));
+      if (wrong) pairs.push({ id: 'wrong', leftId: wrong.left, rightId: wrong.right, wrong: true });
+      setLinks(pairs.map(({ id, leftId, rightId, wrong: isWrong }) => {
+        const left = itemOf('left', leftId);
+        const right = itemOf('right', rightId);
         if (!left || !right) return null;
         const a = left.getBoundingClientRect();
         const b = right.getBoundingClientRect();
@@ -77,13 +83,13 @@ export default function MatchSession({
         const x2 = b.left - box.left;
         const y2 = b.top + b.height / 2 - box.top;
         const mid = (x1 + x2) / 2;
-        return { id, d: `M ${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}` };
+        return { id, d: `M ${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}`, wrong: Boolean(isWrong) };
       }).filter(Boolean));
     };
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, [matched, screenIndex, choice]);
+  }, [matched, wrong, screenIndex, choice]);
 
   const start = (nextChoice) => {
     sounds.playTap();
@@ -197,6 +203,12 @@ export default function MatchSession({
     const leftId = side === 'left' ? id : selected.id;
     const rightId = side === 'right' ? id : selected.id;
     setSelected(null);
+    judge(leftId, rightId);
+  };
+
+  // A pair proposed by a tap or a drag: right, it stays joined (green
+  // line); wrong, a red line shows and goes.
+  const judge = (leftId, rightId) => {
     if (isRightPair(screen, leftId, rightId)) {
       sounds.playSuccess();
       speakHanzi(wordById.get(leftId).hanzi);
@@ -208,6 +220,72 @@ export default function MatchSession({
     setWrong({ left: leftId, right: rightId });
     timerRef.current = window.setTimeout(() => setWrong(null), FEEDBACK_MS);
   };
+
+  // Dragging: press an item (it lights up), the line follows the finger,
+  // the item under it lights up; released on an item of the other column,
+  // the pair is judged. Barely moved, it is a tap.
+  const boardPoint = (event) => {
+    const box = boardRef.current.getBoundingClientRect();
+    return [event.clientX - box.left, event.clientY - box.top];
+  };
+  const itemUnder = (event) => {
+    const element = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-side]');
+    return element && boardRef.current?.contains(element) ? { side: element.dataset.side, id: element.dataset.id } : null;
+  };
+  const onItemPointerDown = (event, side, id) => {
+    if (busy || matched.has(id) || event.button > 0) return;
+    const box = boardRef.current.getBoundingClientRect();
+    const item = event.currentTarget.getBoundingClientRect();
+    const from = [(side === 'left' ? item.right : item.left) - box.left, item.top + item.height / 2 - box.top];
+    const start = { side, id, from, to: boardPoint(event), over: null, moved: false, x: event.clientX, y: event.clientY };
+    dragRef.current = start;
+    setDrag(start);
+    const move = (moveEvent) => {
+      const current = dragRef.current;
+      if (!current) return;
+      const moved = current.moved || Math.hypot(moveEvent.clientX - current.x, moveEvent.clientY - current.y) > 10;
+      const under = itemUnder(moveEvent);
+      const over = under && under.side !== current.side && !matched.has(under.id) ? under.id : null;
+      dragRef.current = { ...current, to: boardPoint(moveEvent), over, moved };
+      setDrag(dragRef.current);
+    };
+    const up = (upEvent) => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', cancel);
+      const current = dragRef.current;
+      dragRef.current = null;
+      setDrag(null);
+      if (!current) return;
+      if (!current.moved) {
+        tap(current.side, current.id);
+        return;
+      }
+      const under = itemUnder(upEvent);
+      if (!under || under.side === current.side || matched.has(under.id)) return;
+      setSelected(null);
+      const leftId = current.side === 'left' ? current.id : under.id;
+      const rightId = current.side === 'right' ? current.id : under.id;
+      if (sides[under.side] === 'sound') speakHanzi(wordById.get(under.id).hanzi);
+      judge(leftId, rightId);
+    };
+    const cancel = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', cancel);
+      dragRef.current = null;
+      setDrag(null);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', cancel);
+  };
+  const dragLine = drag?.moved ? (() => {
+    const [x1, y1] = drag.from;
+    const [x2, y2] = drag.to;
+    const mid = (x1 + x2) / 2;
+    return `M ${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}`;
+  })() : '';
 
   const renderContent = (sideKind, word) => {
     switch (sideKind) {
@@ -242,9 +320,11 @@ export default function MatchSession({
           ? 'matched'
           : wrong?.[side] === id
             ? 'wrong'
-            : selected?.side === side && selected.id === id
+            : (selected?.side === side && selected.id === id) || (drag?.side === side && drag.id === id)
               ? 'selected'
-              : '';
+              : drag?.over === id && drag.side !== side
+                ? 'target'
+                : '';
         return (
           <button
             key={id}
@@ -252,7 +332,11 @@ export default function MatchSession({
             className={`match-item match-item-${sides[side]} ui-pressable ${state}`}
             data-side={side}
             data-id={id}
-            onClick={() => tap(side, id)}
+            onPointerDown={(event) => onItemPointerDown(event, side, id)}
+            // Taps and drags come from the pointer; the keyboard still clicks.
+            onClick={(event) => {
+              if (event.detail === 0) tap(side, id);
+            }}
             disabled={matched.has(id)}
             aria-pressed={state === 'selected'}
             aria-label={labelOf(sides[side], word)}
@@ -279,8 +363,9 @@ export default function MatchSession({
         {renderColumn('right')}
         <svg className="match-links" aria-hidden="true">
           {links.map((link) => (
-            <path key={link.id} className="match-link" d={link.d} pathLength="1" />
+            <path key={link.id} className={`match-link${link.wrong ? ' wrong' : ''}`} d={link.d} pathLength="1" />
           ))}
+          {dragLine ? <path className="match-link-live" d={dragLine} /> : null}
         </svg>
       </div>
     </section>
