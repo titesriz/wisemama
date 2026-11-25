@@ -6,6 +6,8 @@ import { formatPinyinDisplay, extractToneAccent } from '../lib/pinyinDisplay.js'
 import { segmentLessonText } from '../lib/lessonTextSegmentation.js';
 import { getTraditionalChar } from '../lib/traditionalForm.js';
 import { sortVocabByTextAppearance } from '../lib/vocabularyOrder.js';
+import { parseWordPinyin } from '../lib/pinyinBuilder.js';
+import WordCardPopover from './WordCardPopover.jsx';
 import { filledLevels, levelOfHanzi, levelOfRef, levelTexts } from '../lib/lessonLevels.js';
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
 import { getAllSeenCharsBefore, getLessonsByOrder } from '../utils/lessons/lessonOrder.js';
@@ -73,6 +75,19 @@ function getCharacterStatus(lessonId, card, progressMap, seenCharsBeforeSet = ne
   return 'new';
 }
 
+// A sentence's characters in groups that do not break across lines: each
+// character with the punctuation right after it (no "。" alone at the
+// start of a line). [{ start, chars: [{ char, charIndex }] }]
+function groupWithPunctuation(sentence) {
+  const groups = [];
+  Array.from(sentence).forEach((char, charIndex) => {
+    const last = groups[groups.length - 1];
+    if (last && !isChineseChar(char) && char.trim()) last.chars.push({ char, charIndex });
+    else groups.push({ start: charIndex, chars: [{ char, charIndex }] });
+  });
+  return groups;
+}
+
 export default function LessonTextView({
   lesson,
   lessons = [],
@@ -117,12 +132,14 @@ export default function LessonTextView({
   // on the vocabulary sections below (not the lesson text itself): tap to
   // reveal Afficher/Masquer, hiding the translation turns the vocab list
   // into a recall quiz (hanzi + pinyin only).
-  const [vocabTranslationExpanded, setVocabTranslationExpanded] = useState(false);
   const [showVocabTranslation, setShowVocabTranslation] = useState(true);
   // Per-card override on top of the global show/hide mode, same shape as
   // manuallyToggledIds for pinyin: tapping a card flips just that card
   // against whatever the global mode currently says.
   const [manuallyToggledVocabIds, setManuallyToggledVocabIds] = useState(() => new Set());
+  // The word whose card is open over the page (the magnifier of a line).
+  const [cardHanzi, setCardHanzi] = useState('');
+  const [translationCapsuleExpanded, setTranslationCapsuleExpanded] = useState(false);
   const lessonPickerRef = useRef(null);
   const availableLessons = useMemo(() => {
     if (lessons.length) return getLessonsByOrder(lessons);
@@ -148,7 +165,10 @@ export default function LessonTextView({
     const handleScroll = () => {
       const scrolled = window.scrollY > SCROLL_THRESHOLD;
       setIsScrolled(scrolled);
-      if (!scrolled) setPinyinCapsuleExpanded(false);
+      if (!scrolled) {
+        setPinyinCapsuleExpanded(false);
+        setTranslationCapsuleExpanded(false);
+      }
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
@@ -225,6 +245,7 @@ export default function LessonTextView({
     lessonVocabWords.filter((word) => word.supplementary),
     currentLevelText,
   );
+  const hasVocabulary = coreVocabWords.length > 0 || supplementaryVocabWords.length > 0;
 
   const playSentence = async (sentence, sentenceIndex) => {
     if (!sentence || playingSentenceIndex >= 0) return;
@@ -271,6 +292,25 @@ export default function LessonTextView({
     });
   };
 
+  // The pinyin of a vocabulary line, after the pinyin mode of the text:
+  // all, only the words with a new character, only the tone marks, none.
+  const TONE_MARKS = ['¯', '´', 'ˇ', '`'];
+  const vocabPinyin = (word) => {
+    if (pinyinMode === 'none') return '';
+    if (pinyinMode === 'new') {
+      const isNew = Array.from(word.hanzi || '').some((char) => {
+        const card = cardByHanzi.get(char)?.card;
+        return card && getCharacterStatus(lesson.id, card, progressMap, seenCharsBeforeSet) === 'new';
+      });
+      return isNew ? formatPinyinDisplay(word.pinyin) : '';
+    }
+    if (pinyinMode === 'tone') {
+      const syllables = parseWordPinyin(word.pinyin, word.hanzi);
+      return syllables ? syllables.map((syllable) => (syllable.tone >= 1 && syllable.tone <= 4 ? TONE_MARKS[syllable.tone - 1] : '·')).join(' ') : '';
+    }
+    return formatPinyinDisplay(word.pinyin);
+  };
+
   const renderVocabWord = (word) => {
     const characters = Array.from(word.hanzi || '');
     const seenChars = new Set();
@@ -290,9 +330,10 @@ export default function LessonTextView({
           }))
       : [];
     const isRevealed = manuallyToggledVocabIds.has(word.id) ? !showVocabTranslation : showVocabTranslation;
+    const pinyinText = vocabPinyin(word);
     return (
+      <div key={word.id} className="vocab-row-wrap">
       <button
-        key={word.id}
         type="button"
         className="vocab-row ui-pressable"
         title={`${word.hanzi} (${formatPinyinDisplay(word.pinyin)}) - clique pour ${isRevealed ? 'cacher' : 'voir'} la traduction`}
@@ -301,7 +342,7 @@ export default function LessonTextView({
       >
         <div className="vocab-row-main">
           <span className="vocab-row-hanzi">{convert(word.hanzi)}</span>
-          <span className="vocab-row-pinyin">{formatPinyinDisplay(word.pinyin)}</span>
+          {pinyinText ? <span className={`vocab-row-pinyin${pinyinMode === 'tone' ? ' vocab-row-tones' : ''}`}>{pinyinText}</span> : null}
           {isRevealed ? (
             <span className="vocab-row-meaning">{word.french || word.english || ''}</span>
           ) : null}
@@ -317,6 +358,16 @@ export default function LessonTextView({
           </div>
         ) : null}
       </button>
+      <button
+        type="button"
+        className="vocab-row-card-btn ui-pressable"
+        onClick={() => setCardHanzi(word.hanzi)}
+        aria-label={`Ouvrir la fiche de ${word.hanzi}`}
+        title="Ouvrir la fiche"
+      >
+        🔍
+      </button>
+      </div>
     );
   };
 
@@ -426,7 +477,8 @@ export default function LessonTextView({
               </div>
             ) : null}
             {isScrolled ? (
-              <div className="lesson-text-top-row lesson-text-sticky-instructions lesson-text-pinyin-floating">
+              <div className="lesson-text-sticky-instructions lesson-text-floating-stack">
+              <div className="lesson-text-top-row lesson-text-pinyin-floating">
                 <button
                   type="button"
                   className="pinyin-float-btn ui-pressable"
@@ -457,6 +509,32 @@ export default function LessonTextView({
                   </div>
                 ) : null}
               </div>
+              {hasVocabulary ? (
+                <div className="lesson-text-top-row lesson-text-pinyin-floating">
+                  <button
+                    type="button"
+                    className="pinyin-float-btn ui-pressable"
+                    onClick={() => setTranslationCapsuleExpanded((prev) => !prev)}
+                    aria-label="Options traduction"
+                    aria-expanded={translationCapsuleExpanded}
+                  >
+                    <span aria-hidden="true">🌐</span> Traduction
+                  </button>
+                  {translationCapsuleExpanded ? (
+                  <div className="pinyin-toggle" role="radiogroup" aria-label="Mode traduction">
+                    <label className="toggle-option">
+                      <input type="radio" name="vocabTranslationMode" value="shown" checked={showVocabTranslation} onChange={() => setShowVocabTranslation(true)} />
+                      <span className="radio-label"><span className="radio-icon">🟢</span>Afficher</span>
+                    </label>
+                    <label className="toggle-option">
+                      <input type="radio" name="vocabTranslationMode" value="hidden" checked={!showVocabTranslation} onChange={() => setShowVocabTranslation(false)} />
+                      <span className="radio-label"><span className="radio-icon">⚪</span>Masquer</span>
+                    </label>
+                  </div>
+                  ) : null}
+                </div>
+              ) : null}
+              </div>
             ) : (
               <div className="lesson-text-top-row lesson-text-sticky-instructions">
                 <div className="pinyin-toggle" role="radiogroup" aria-label="Mode pinyin">
@@ -477,13 +555,27 @@ export default function LessonTextView({
                     <span className="radio-label"><span className="radio-icon">⚪</span>Aucun pinyin</span>
                   </label>
                 </div>
+                {hasVocabulary ? (
+                  <div className="pinyin-toggle" role="radiogroup" aria-label="Mode traduction">
+                    <label className="toggle-option">
+                      <input type="radio" name="vocabTranslationMode" value="shown" checked={showVocabTranslation} onChange={() => setShowVocabTranslation(true)} />
+                      <span className="radio-label"><span className="radio-icon">🟢</span>Traduction affichée</span>
+                    </label>
+                    <label className="toggle-option">
+                      <input type="radio" name="vocabTranslationMode" value="hidden" checked={!showVocabTranslation} onChange={() => setShowVocabTranslation(false)} />
+                      <span className="radio-label"><span className="radio-icon">⚪</span>Traduction masquée</span>
+                    </label>
+                  </div>
+                ) : null}
               </div>
             )}
             <div className="text-display">
               {sentences.map((sentence, sentenceIndex) => (
                 <div key={`${sentence}-${sentenceIndex}`} className="sentence-line">
                   <div className="sentence-content">
-                    {Array.from(sentence).map((char, charIndex) => {
+                    {groupWithPunctuation(sentence).map((group) => (
+                    <span key={`${sentenceIndex}-g${group.start}`} className="sentence-group">
+                    {group.chars.map(({ char, charIndex }) => {
                       const key = `${sentenceIndex}-${charIndex}`;
                       if (!isChineseChar(char)) {
                         return (
@@ -532,6 +624,8 @@ export default function LessonTextView({
                         </span>
                       );
                     })}
+                    </span>
+                    ))}
                   </div>
                 </div>
               ))}
@@ -541,42 +635,6 @@ export default function LessonTextView({
 
           {coreVocabWords.length > 0 || supplementaryVocabWords.length > 0 ? (
             <>
-              <div className="lesson-text-top-row lesson-text-vocab-toggle-row">
-                <button
-                  type="button"
-                  className="pinyin-float-btn ui-pressable"
-                  onClick={() => setVocabTranslationExpanded((prev) => !prev)}
-                  aria-label="Options traduction"
-                  aria-expanded={vocabTranslationExpanded}
-                >
-                  <span aria-hidden="true">🌐</span> Traduction
-                </button>
-                {vocabTranslationExpanded ? (
-                  <div className="pinyin-toggle" role="radiogroup" aria-label="Mode traduction">
-                    <label className="toggle-option">
-                      <input
-                        type="radio"
-                        name="vocabTranslationMode"
-                        value="shown"
-                        checked={showVocabTranslation}
-                        onChange={() => setShowVocabTranslation(true)}
-                      />
-                      <span className="radio-label"><span className="radio-icon">🟢</span>Afficher</span>
-                    </label>
-                    <label className="toggle-option">
-                      <input
-                        type="radio"
-                        name="vocabTranslationMode"
-                        value="hidden"
-                        checked={!showVocabTranslation}
-                        onChange={() => setShowVocabTranslation(false)}
-                      />
-                      <span className="radio-label"><span className="radio-icon">⚪</span>Masquer</span>
-                    </label>
-                  </div>
-                ) : null}
-              </div>
-
               {coreVocabWords.length > 0 ? (
                 <section className="vocabulary-section lesson-text-vocab">
                   <div className="vocab-section-header">
@@ -605,6 +663,14 @@ export default function LessonTextView({
           </div>
         </article>
       </div>
+      {cardHanzi ? (
+        <WordCardPopover
+          key={cardHanzi}
+          hanzi={cardHanzi}
+          lessonWords={[...coreVocabWords, ...supplementaryVocabWords, ...(lesson?.vocabulary || [])]}
+          onClose={() => setCardHanzi('')}
+        />
+      ) : null}
     </section>
   );
 }

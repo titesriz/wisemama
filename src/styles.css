@@ -6063,3 +6063,44 @@ body {
   font-weight: 700;
   color: #2d3436;
 }
+
+/* Lesson page: a character and the punctuation after it stay on one line. */
+.sentence-group {
+  display: inline-flex;
+  align-items: flex-end;
+  flex-wrap: nowrap;
+}
+
+/* The floating pinyin and translation buttons, one under the other. */
+.lesson-text-floating-stack {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+/* A vocabulary line and its magnifier, which opens the word's card. */
+.vocab-row-wrap {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.vocab-row-wrap .vocab-row {
+  flex: 1;
+  min-width: 0;
+}
+
+.vocab-row-card-btn {
+  flex: 0 0 auto;
+  width: 44px;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.vocab-row-tones {
+  letter-spacing: 0.2em;
+  font-weight: 800;
+}
