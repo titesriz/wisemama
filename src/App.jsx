@@ -39,6 +39,8 @@ import ClozeSession from './components/ClozeSession.jsx';
 import StrokeCountSession from './components/StrokeCountSession.jsx';
 import RadicalFamiliesPage from './components/RadicalFamiliesPage.jsx';
 import RadicalClueSession from './components/RadicalClueSession.jsx';
+import StructuresPage from './components/StructuresPage.jsx';
+import StructureQuizSession from './components/StructureQuizSession.jsx';
 import DictionarySession from './components/DictionarySession.jsx';
 import StrokeRadicalSession from './components/StrokeRadicalSession.jsx';
 import BasicStrokesPage from './components/BasicStrokesPage.jsx';
@@ -123,6 +125,8 @@ const STANDALONE_VIEW = {
   STROKE_COUNT: 'stroke-count',
   RADICAL_FAMILIES: 'radical-families',
   RADICAL_CLUE: 'radical-clue',
+  STRUCTURES: 'structures',
+  STRUCTURE_QUIZ: 'structure-quiz',
   DICTIONARY_HUB: 'dictionary-hub',
   DICTIONARY: 'dictionary',
   STROKE_RADICAL: 'stroke-radical',
@@ -2398,6 +2402,16 @@ export default function App() {
         setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Fiche · Dictionnaire', resume: openLessonDictionary });
         return;
       }
+      if (lessonPickerIntent === 'structure-quiz') {
+        const openLessonStructure = () => {
+          setActiveLesson(id);
+          setStandaloneView(STANDALONE_VIEW.STRUCTURE_QUIZ);
+          setEnteredApp(false);
+        };
+        openLessonStructure();
+        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Structure', resume: openLessonStructure });
+        return;
+      }
       if (lessonPickerIntent === 'radical-clue') {
         const openLessonRadicals = () => {
           setActiveLesson(id);
@@ -2546,6 +2560,13 @@ export default function App() {
         ],
         activeHub: 'test',
       },
+      'structure-quiz': {
+        crumbs: [
+          { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
+          { label: 'Structure' },
+        ],
+        activeHub: 'test',
+      },
       strokes: {
         crumbs: [
           { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
@@ -2643,6 +2664,12 @@ export default function App() {
             label: 'Par radical',
             description: 'Les familles de caractères qui partagent un radical',
             onSelect: () => setStandaloneView(STANDALONE_VIEW.RADICAL_FAMILIES),
+          },
+          {
+            key: 'structures',
+            label: 'Structures',
+            description: 'Comment un caractère est construit : côte à côte, haut-bas, englobant…',
+            onSelect: () => setStandaloneView(STANDALONE_VIEW.STRUCTURES),
           },
         ]}
         onBack={() => {
@@ -2789,6 +2816,12 @@ export default function App() {
             label: 'Radicaux',
             description: 'Trouve le radical et son sens, par leçon',
             onSelect: () => openLessonPicker('radical-clue', STANDALONE_VIEW.TEST_HUB),
+          },
+          {
+            key: 'structure-quiz',
+            label: 'Structure',
+            description: 'Dis comment le caractère est construit, par leçon',
+            onSelect: () => openLessonPicker('structure-quiz', STANDALONE_VIEW.TEST_HUB),
           },
           {
             key: 'stroke-radical',
@@ -3008,6 +3041,29 @@ export default function App() {
       ],
       scope: { type: 'global' },
       activeHub: 'test',
+    });
+  }
+
+  if (standaloneView === STANDALONE_VIEW.STRUCTURE_QUIZ) {
+    return withShell(<StructureQuizSession key={activeLesson?.id || 'none'} profile={activeProfile} lesson={activeLesson} />, {
+      crumbs: [
+        { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
+        { label: 'Structure', onClick: () => openLessonPicker('structure-quiz', STANDALONE_VIEW.TEST_HUB) },
+        { label: activeLesson?.title || 'Leçon' },
+      ],
+      scope: { type: 'global' },
+      activeHub: 'test',
+    });
+  }
+
+  if (standaloneView === STANDALONE_VIEW.STRUCTURES) {
+    return withShell(<StructuresPage lessons={lessonOptions} />, {
+      crumbs: [
+        { label: 'Fiche', onClick: () => navigateTo(SCREEN.HUB_VOCAB) },
+        { label: 'Structures' },
+      ],
+      scope: { type: 'global' },
+      activeHub: 'vocab',
     });
   }
 

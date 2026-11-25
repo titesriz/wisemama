@@ -68,6 +68,8 @@ export const QUESTION_TYPE_COMPETENCIES = {
   'stroke-order': ['ecriture'],
   'stroke-name': ['ecriture'],
   'stroke-trace': ['ecriture'],
+  // Character structure (StructureQuizSession: which structure?)
+  'structure-kind': ['caractere'],
   // 'flashcard-mark' is the child's own say ("Je connais" / "Pas sûr"), not
   // a result: it counts in no competency.
 };

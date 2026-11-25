@@ -1,0 +1,233 @@
+/* Character structure (StructuresPage, StructureQuizSession,
+   StructureDiagram, StructurePartsFigure), same look as the quizzes. */
+
+.structure-diagram {
+  flex: 0 0 auto;
+}
+
+.structure-diagram-frame {
+  fill: var(--card-bg, #fff);
+  stroke: var(--accent-indigo, #1f2a5a);
+  stroke-width: 5;
+}
+
+.structure-diagram-line {
+  stroke: var(--accent-orange, #ff6b6b);
+  stroke-width: 5;
+  stroke-dasharray: 10 6;
+}
+
+.structure-diagram-zone {
+  fill: rgba(255, 107, 107, 0.18);
+  stroke: var(--accent-orange, #ff6b6b);
+  stroke-width: 5;
+  stroke-dasharray: 10 6;
+}
+
+/* The parts of a character, one colour each. */
+.stroke-figure-part0 {
+  fill: var(--accent-indigo, #1f2a5a);
+}
+
+.stroke-figure-part1 {
+  fill: var(--accent-orange, #ff6b6b);
+}
+
+.stroke-figure-part2 {
+  fill: var(--wm-color-success, #00b894);
+}
+
+.structure-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 16px 28px;
+  text-align: center;
+}
+
+.structure-title {
+  margin: 0;
+  color: var(--accent-indigo, #1f2a5a);
+  font-size: 1.4rem;
+}
+
+.structure-intro {
+  margin: 0;
+  max-width: 460px;
+  color: var(--text-soft);
+}
+
+.structure-back {
+  align-self: flex-start;
+}
+
+.structure-kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 720px;
+}
+
+.structure-kind,
+.structure-example,
+.structure-option {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  padding: 12px 10px;
+  border-radius: var(--wm-radius-md, 16px);
+  border: 2px solid var(--soft-border, #e8ecff);
+  background: var(--card-bg, #fff);
+  color: var(--accent-indigo, #1f2a5a);
+  font: inherit;
+  cursor: pointer;
+}
+
+.structure-kind-label {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.structure-kind-text {
+  color: var(--text-soft);
+  font-size: 0.85rem;
+}
+
+.structure-kind-count {
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.structure-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 520px;
+  text-align: left;
+}
+
+.structure-head h2 {
+  margin: 0 0 4px;
+  color: var(--accent-indigo, #1f2a5a);
+}
+
+.structure-head p {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+.structure-examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 720px;
+}
+
+.structure-example-parts {
+  font-family: var(--wm-font-hanzi, serif);
+  font-size: 1.05rem;
+}
+
+.structure-example-variant {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-soft);
+  font-size: 0.75rem;
+}
+
+.structure-example-pinyin {
+  color: var(--text-soft);
+  font-size: 0.85rem;
+}
+
+.structure-progress {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 420px;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.structure-score {
+  margin: 0;
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--accent-indigo, #1f2a5a);
+}
+
+.structure-quiz-char,
+.structure-quiz-figure {
+  display: grid;
+  place-items: center;
+  width: 196px;
+  height: 196px;
+  padding: 0;
+  border-radius: var(--wm-radius-md, 16px);
+  border: 2px solid var(--soft-border, #e8ecff);
+  background: var(--card-bg, #fff);
+  color: var(--accent-indigo, #1f2a5a);
+  font-family: var(--wm-font-hanzi, serif);
+  font-size: 8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.structure-question {
+  margin: 0;
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+.structure-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.structure-option {
+  font-weight: 700;
+}
+
+.structure-option:disabled {
+  cursor: default;
+}
+
+.structure-option.correct {
+  border-color: var(--wm-color-success, #00b894);
+  box-shadow: 0 0 0 3px rgba(0, 184, 148, 0.35);
+}
+
+.structure-option.wrong {
+  border-color: var(--wm-color-error, #e74c3c);
+  box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.3);
+}
+
+.structure-explain {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.structure-ok {
+  margin: 0;
+  color: var(--wm-color-success, #00b894);
+  font-weight: 700;
+}
+
+.structure-ko {
+  margin: 0;
+  color: var(--text-main);
+  font-weight: 600;
+}
