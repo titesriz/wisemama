@@ -1,0 +1,159 @@
+/* Sentences in tiles (SentenceTilesSession.jsx): word tiles like fridge
+   magnets, same look as the other exercises. */
+
+.sentence-tiles {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 16px 28px;
+  text-align: center;
+}
+
+.sentence-tiles-title {
+  margin: 0;
+  color: var(--accent-indigo, #1f2a5a);
+  font-size: 1.4rem;
+}
+
+.sentence-tiles-score {
+  margin: 0;
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--accent-indigo, #1f2a5a);
+}
+
+.sentence-tiles-label {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+.sentence-tiles-progress {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 520px;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sentence-tiles-question {
+  margin: 0;
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+.sentence-tiles-help {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.sentence-tiles-line,
+.sentence-tiles-pool {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 8px;
+  width: 100%;
+  max-width: 600px;
+  min-height: 84px;
+  padding: 12px;
+  border-radius: var(--wm-radius-md, 16px);
+}
+
+.sentence-tiles-line {
+  border: 2px dashed var(--soft-border, #e8ecff);
+  background: var(--card-bg, #fff);
+}
+
+.sentence-tiles-line.correct {
+  border-style: solid;
+  border-color: var(--wm-color-success, #00b894);
+}
+
+.sentence-tiles-line.shown {
+  border-style: solid;
+  border-color: var(--accent-orange, #ff6b6b);
+}
+
+.sentence-tiles-pool {
+  background: rgba(31, 42, 90, 0.05);
+}
+
+.sentence-tiles-tile {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 56px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--soft-border, #e8ecff);
+  border-bottom-width: 4px;
+  background: var(--card-bg, #fff);
+  color: var(--accent-indigo, #1f2a5a);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sentence-tiles-tile:disabled {
+  cursor: default;
+}
+
+.sentence-tiles-tile.placed {
+  border-color: var(--accent-indigo, #1f2a5a);
+}
+
+.sentence-tiles-tile.wrong {
+  border-color: var(--wm-color-error, #e74c3c);
+  box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.3);
+}
+
+.sentence-tiles-hanzi {
+  font-family: var(--wm-font-hanzi, serif);
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+.sentence-tiles-pinyin {
+  color: var(--accent-orange, #ff6b6b);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.sentence-tiles-slot {
+  width: 56px;
+  height: 52px;
+  border-radius: 12px;
+  border: 2px dashed var(--accent-orange, #ff6b6b);
+  opacity: 0.6;
+}
+
+.sentence-tiles-end {
+  color: var(--accent-indigo, #1f2a5a);
+  font-family: var(--wm-font-hanzi, serif);
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+.sentence-tiles-feedback {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.sentence-tiles-ok {
+  margin: 0;
+  color: var(--wm-color-success, #00b894);
+  font-weight: 700;
+}
+
+.sentence-tiles-ko {
+  margin: 0;
+  color: var(--text-main);
+  font-weight: 600;
+}
