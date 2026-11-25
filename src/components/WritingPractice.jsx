@@ -10,6 +10,7 @@ import { getTopLevelComponents } from '../lib/characterDecomposition.js';
 import { isDevMode } from '../config.js';
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
 import { createSessionId, logQuizEvent } from '../lib/quizLog.js';
+import WordCardPopover from './WordCardPopover.jsx';
 
 const CELEBRATION_EMOJIS = ['🎉', '👏', '🤩', '🙌', '🎊', '🥳', '✨', '🌟', '⭐️', '🏆', '🎆', '💫'];
 
@@ -164,6 +165,8 @@ export default function WritingPractice({
   // the one just completed - starts at 0 (first stroke) so there's always a
   // clear "draw this one next" indicator.
   const [currentStrokeIndex, setCurrentStrokeIndex] = useState(0);
+  // The character's card, opened from the top row.
+  const [cardOpen, setCardOpen] = useState(false);
   const [mistakesByStroke, setMistakesByStroke] = useState({});
   const [isCharacterDone, setIsCharacterDone] = useState(false);
   const strokeStepRefs = useRef([]);
@@ -744,14 +747,18 @@ export default function WritingPractice({
         <div className={`writing-top-row`}>
           <div className="writing-char-block">
             <div className="writing-char-reveal-full">
+              {/* Tapping the character opens its card (the meaning is read
+                  there); in dictation it would give the answer away. */}
               <button
                 type="button"
                 className="writing-char-reveal writing-char-reveal-toggle ui-pressable"
                 onClick={() => {
                   if (isDicteeMode) return;
                   sounds.playTap();
-                  setShowCharInfo((prev) => !prev);
+                  setShowCharInfo(true);
+                  setCardOpen(true);
                 }}
+                aria-label={isDicteeMode ? undefined : `Ouvrir la fiche de ${targetChar}`}
               >
                 <span className="writing-char-reveal-pinyin">
                   {card?.pinyinEnabled === false ? '' : formatPinyinDisplay(card?.pinyin || '')}
@@ -761,7 +768,6 @@ export default function WritingPractice({
                 ) : (
                   <span className="writing-char-reveal-label">Voir le caractere</span>
                 )}
-                <span className="writing-char-reveal-french">{card?.french || ''}</span>
               </button>
               <button
                 type="button"
@@ -773,12 +779,13 @@ export default function WritingPractice({
                 🔊
               </button>
             </div>
-            {showStrokeCount ? (
-              <div className="writing-stroke-count-label" aria-label="Nombre de traits">
-                {totalStrokes ? `${totalStrokes} ${totalStrokes > 1 ? 'traits' : 'trait'}` : '…'}
-              </div>
-            ) : null}
           </div>
+          {showStrokeCount ? (
+            <div className="writing-stroke-count-box" aria-label="Nombre de traits">
+              <strong>{totalStrokes || '…'}</strong>
+              <span>{totalStrokes > 1 ? 'traits' : 'trait'}</span>
+            </div>
+          ) : null}
           {isMoyenMode ? analysisPanel : strokeBand}
           {audioSrc ? <audio ref={audioRef} src={audioSrc} preload="auto" /> : null}
         </div>
@@ -1097,6 +1104,13 @@ export default function WritingPractice({
             </div>
           </section>
         </div>
+      ) : null}
+      {cardOpen && targetChar ? (
+        <WordCardPopover
+          hanzi={targetChar}
+          lessonWords={[{ hanzi: targetChar, pinyin: card?.pinyin || '', french: card?.french || '', english: card?.english || '' }]}
+          onClose={() => setCardOpen(false)}
+        />
       ) : null}
     </section>
   );

@@ -6104,3 +6104,29 @@ body {
   letter-spacing: 0.2em;
   font-weight: 800;
 }
+
+/* Writing, top row: the number of strokes in its own box, before the
+   stroke order. */
+.writing-stroke-count-box {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 62px;
+  height: 74px;
+  border-radius: 14px;
+  border: 2px solid #ffd2d2;
+  background: #fff5f5;
+  color: #ff6b6b;
+}
+
+.writing-stroke-count-box strong {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.writing-stroke-count-box span {
+  font-size: 12px;
+  font-weight: 800;
+}
