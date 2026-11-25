@@ -1,0 +1,54 @@
+/* Quick writing practice over a card (PracticeWritingModal.jsx). */
+
+.practice-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(31, 42, 90, 0.35);
+}
+
+.practice-modal {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: min(340px, 100%);
+  padding: 18px 16px;
+  border-radius: var(--wm-radius-md, 16px);
+  background: var(--card-bg, #fff);
+  box-shadow: 0 12px 40px rgba(31, 42, 90, 0.25);
+}
+
+.practice-modal-title {
+  margin: 0;
+  color: var(--accent-indigo, #1f2a5a);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.practice-modal-step {
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+.practice-modal-writer {
+  max-width: 100%;
+  border-radius: 12px;
+  border: 2px solid var(--soft-border, #e8ecff);
+  background: var(--card-bg, #fff);
+  touch-action: none;
+}
+
+.practice-modal-error {
+  margin: 0;
+  color: var(--text-main);
+}
+
+.practice-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}

@@ -4,7 +4,8 @@ import { useUiSounds } from '../hooks/useUiSounds.js';
 import { useSwipeNav } from '../hooks/useSwipeNav.js';
 import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 import { getParentModel } from '../lib/audioStore.js';
-import { speakHanzi } from '../lib/ttsFallback.js';
+import { speakHanzi, speakText } from '../lib/ttsFallback.js';
+import PracticeWritingModal from './PracticeWritingModal.jsx';
 import { recordStudyMark } from '../lib/studyMarks.js';
 
 // Reading aloud (modules 18, 23, 27): the card first shows only the
@@ -205,6 +206,8 @@ export default function ModuleFrame({
     autoPlayRef.current = autoPlay;
   }, [autoPlay]);
 
+  const [practicing, setPracticing] = useState(false);
+
   const playCardAudio = () => {
     sounds.playTap();
     if (audioRef.current) {
@@ -386,15 +389,6 @@ export default function ModuleFrame({
             Son
             <span className="writing-sound-btn-tick" aria-hidden="true">{autoPlay ? '🔈' : '🔇'}</span>
           </button>
-          <button
-            type="button"
-            className="writing-sound-repeat-btn ui-pressable"
-            onClick={playCardAudio}
-            disabled={faceDown || (!audioSrc && !currentWord?.hanzi)}
-            aria-label="Rejouer le son"
-          >
-            🔊
-          </button>
         </div>
         {audioSrc ? <audio ref={audioRef} src={audioSrc} preload="auto" /> : null}
       </div>
@@ -469,18 +463,60 @@ export default function ModuleFrame({
           ) : (
           <div className="module-card-center wm-enter-fade">
             {resolvedBeforeHanzi}
-            <div className="module-pinyin-large">{formatPinyinDisplay(currentWord?.pinyin || '')}</div>
-            <div className="module-hanzi-large">{resolvedHanziContent || currentWord?.hanzi}</div>
+            {/* Tapping the pinyin or the character plays the sound (a word
+                of several characters keeps its per-character gloss). */}
+            <button type="button" className="module-pinyin-large module-tap-sound" onClick={playCardAudio}>
+              {formatPinyinDisplay(currentWord?.pinyin || '')}
+            </button>
+            {resolvedHanziContent ? (
+              <div className="module-hanzi-large">{resolvedHanziContent}</div>
+            ) : (
+              <button
+                type="button"
+                className="module-hanzi-large module-tap-sound"
+                onClick={playCardAudio}
+                aria-label={`${currentWord?.hanzi || ''}, écouter`}
+              >
+                {currentWord?.hanzi}
+              </button>
+            )}
             {resolvedHanziHint}
+            {currentWord?.hanzi ? (
+              <button
+                type="button"
+                className="module-practice-btn ui-pressable"
+                onClick={() => {
+                  sounds.playTap();
+                  setPracticing(true);
+                }}
+                aria-label={`S’exercer à écrire ${currentWord.hanzi}`}
+              >
+                ✏️ M’exercer
+              </button>
+            ) : null}
 
             <div className="module-translation-flags">
               <div className="module-translation-row">
                 <span className="module-translation-flag" aria-hidden="true">🇫🇷</span>
-                <span className="module-translation-box">{currentWord?.french || 'Traduction a venir'}</span>
+                <button
+                  type="button"
+                  className="module-translation-box module-tap-sound"
+                  onClick={() => speakText(currentWord?.french, 'fr')}
+                  disabled={!currentWord?.french}
+                >
+                  {currentWord?.french || 'Traduction a venir'}
+                </button>
               </div>
               <div className="module-translation-row">
                 <span className="module-translation-flag" aria-hidden="true">🇬🇧</span>
-                <span className="module-translation-box">{currentWord?.english || ''}</span>
+                <button
+                  type="button"
+                  className="module-translation-box module-tap-sound"
+                  onClick={() => speakText(currentWord?.english, 'en')}
+                  disabled={!currentWord?.english}
+                >
+                  {currentWord?.english || ''}
+                </button>
               </div>
             </div>
           </div>
@@ -514,6 +550,9 @@ export default function ModuleFrame({
           )}
         </>
       )}
+      {practicing && currentWord?.hanzi ? (
+        <PracticeWritingModal hanzi={currentWord.hanzi} onClose={() => setPracticing(false)} />
+      ) : null}
     </section>
   );
 }

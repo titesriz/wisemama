@@ -4432,6 +4432,35 @@ body {
   line-height: 1;
 }
 
+/* The pinyin, the character and the meanings of a card play their sound
+   when tapped: buttons that look like the text they hold. */
+.module-tap-sound {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.module-hanzi-large.module-tap-sound {
+  font-family: var(--wm-font-hanzi);
+}
+
+.module-tap-sound:disabled {
+  cursor: default;
+}
+
+.module-practice-btn {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 2px solid #2d3436;
+  background: #fff;
+  color: #2d3436;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .module-translation-box {
   flex: 1;
   min-width: 0;
@@ -4443,6 +4472,7 @@ body {
   color: #2d3436;
   background: #fff;
   text-align: center;
+  font-family: inherit;
 }
 
 /* Above the card: the 440px character overflows its line box upward and

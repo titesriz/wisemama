@@ -1,0 +1,104 @@
+import { useEffect, useRef, useState } from 'react';
+import HanziWriter from 'hanzi-writer';
+import { useUiSounds } from '../hooks/useUiSounds.js';
+import '../styles/practice-modal.css';
+
+const SIZE = 260;
+
+/**
+ * A quick practice from a card (the pencil of the fiche): the word's
+ * characters traced one after the other over their outline (hanzi-writer
+ * quiz, hint after 2 misses). Closes on "Revenir à la fiche", Escape or a
+ * tap outside, back to the card. Practice only: nothing is logged.
+ */
+export default function PracticeWritingModal({ hanzi, onClose }) {
+  const sounds = useUiSounds();
+  const chars = Array.from(hanzi || '').filter((char) => /\p{Script=Han}/u.test(char));
+  const [index, setIndex] = useState(0);
+  const [done, setDone] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const targetRef = useRef(null);
+  const char = chars[index];
+
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  useEffect(() => {
+    const element = targetRef.current;
+    if (!element || !char) return undefined;
+    element.innerHTML = '';
+    setDone(false);
+    setFailed(false);
+    let alive = true;
+    const writer = HanziWriter.create(element, char, {
+      width: SIZE,
+      height: SIZE,
+      padding: 14,
+      showCharacter: false,
+      showOutline: true,
+      showHintAfterMisses: 2,
+      highlightOnComplete: true,
+      onLoadCharDataError: () => {
+        if (alive) setFailed(true);
+      },
+    });
+    writer.quiz({
+      onComplete: () => {
+        if (!alive) return;
+        sounds.playSuccess();
+        setDone(true);
+      },
+    });
+    return () => {
+      alive = false;
+      element.innerHTML = '';
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [char]);
+
+  const last = index + 1 >= chars.length;
+
+  return (
+    <div className="practice-modal-backdrop" role="presentation" onClick={onClose}>
+      <div
+        className="practice-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`S’exercer à écrire ${hanzi}`}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <p className="practice-modal-title">
+          Écris {char}
+          {chars.length > 1 ? <span className="practice-modal-step"> · {index + 1}/{chars.length}</span> : null}
+        </p>
+        {failed ? (
+          <p className="practice-modal-error">Les traits de {char} n’ont pas pu être chargés (connexion ?).</p>
+        ) : (
+          <div ref={targetRef} className="practice-modal-writer" style={{ width: SIZE, height: SIZE }} />
+        )}
+        <div className="practice-modal-actions">
+          {(done || failed) && !last ? (
+            <button
+              type="button"
+              className="button ui-pressable"
+              onClick={() => {
+                sounds.playTap();
+                setIndex((prev) => prev + 1);
+              }}
+            >
+              Caractère suivant ►
+            </button>
+          ) : null}
+          <button type="button" className="button secondary ui-pressable" onClick={onClose}>
+            Revenir à la fiche
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -140,3 +140,47 @@ export async function speakHanzi(text) {
     // Silent by design - see module comment.
   }
 }
+
+// The device's voices for other languages (the meaning of a card in French
+// or English), resolved once per language like the Chinese one.
+const otherVoices = new Map();
+
+function getVoiceFor(lang) {
+  if (!otherVoices.has(lang)) {
+    otherVoices.set(lang, getZhVoice().then(() => {
+      const voices = window.speechSynthesis?.getVoices() || [];
+      const matching = voices.filter((voice) => voice.lang && voice.lang.toLowerCase().startsWith(lang));
+      const local = matching.filter((voice) => voice.localService);
+      return (local.length ? local : matching)[0] || null;
+    }));
+  }
+  return otherVoices.get(lang);
+}
+
+/**
+ * Speak French or English text ('fr' / 'en') with the device's voice for
+ * that language, at a normal pace. Silent when there is none, like
+ * speakHanzi.
+ */
+export async function speakText(text, lang = 'fr') {
+  const value = typeof text === 'string' ? text.trim() : '';
+  if (!value) return;
+  if (typeof window === 'undefined' || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') {
+    return;
+  }
+  try {
+    const voice = await getVoiceFor(lang);
+    const utterance = new SpeechSynthesisUtterance(value);
+    if (voice) {
+      utterance.voice = voice;
+      utterance.lang = voice.lang;
+    } else {
+      utterance.lang = lang === 'en' ? 'en-GB' : 'fr-FR';
+    }
+    utterance.rate = 0.9;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+  } catch {
+    // Silent by design - see module comment.
+  }
+}
