@@ -15,6 +15,11 @@ import path from 'node:path';
 // hsk1-words.json and cedict-mini.json are NOT deleted by this script -
 // they become regenerated/unused artifacts respectively, kept until the
 // new schema is verified end-to-end.
+//
+// cedict-mini.json (83 entries, origin unknown) was removed on 2026-11-25:
+// no field it brought was still in use except 8 records, whose French now
+// comes from CFDICT (sources: ['cfdict']). Rerunning this script without
+// it folds in nothing from it.
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const CHARACTER_DB_PATH = path.join(ROOT, 'src/data/character-database.json');
@@ -129,7 +134,7 @@ function mergeLowerPriority(collection, record, incoming, incomingSource) {
 async function main() {
   const [charDb, cedict, hskWords, lessons, hskSource] = await Promise.all([
     readJson(CHARACTER_DB_PATH),
-    readJson(CEDICT_PATH),
+    readJson(CEDICT_PATH).catch(() => []),
     readJson(HSK_WORDS_PATH),
     readJson(LESSONS_PATH),
     fetchJson(HSK_SOURCE_URL).catch((error) => {

@@ -3,7 +3,7 @@ import { getAllWords } from '../utils/database/vocabularyDB.js';
 
 // Used by lesson-authoring tools (DictionaryLookup.jsx, chineseImport.js,
 // flashcardGeneration.js) to search for a character/word while building a
-// lesson. Was cedict-mini.json directly; now reads the same unified
+// lesson. Was cedict-mini.json directly (removed since); now reads the same unified
 // characters + vocabulary collections everything else uses, so authoring
 // tools see the same data as the rest of the app (lesson-authored
 // corrections included) instead of a separate, potentially stale subset.

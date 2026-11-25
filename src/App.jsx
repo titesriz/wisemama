@@ -3098,8 +3098,8 @@ export default function App() {
           },
           {
             key: 'search',
-            label: 'Chercher un caractère',
-            description: 'Choisis n’importe quel caractère que tu as déjà vu',
+            label: 'Jeu : choisir un caractère',
+            description: 'Choisis n’importe quel caractère que tu as déjà vu et retrouve-le comme dans un dictionnaire papier',
             onSelect: () => {
               setDictionaryMode('search');
               setStandaloneView(STANDALONE_VIEW.DICTIONARY);

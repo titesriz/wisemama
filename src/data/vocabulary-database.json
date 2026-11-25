@@ -182,8 +182,7 @@
     "decks": [],
     "sources": [
       "lesson:lesson-1774430690827-wzys",
-      "hsk1",
-      "cedict-mini"
+      "hsk1"
     ]
   },
   {
@@ -471,8 +470,7 @@
     "decks": [],
     "sources": [
       "lesson:lesson-1774430690827-wzys",
-      "hsk1",
-      "cedict-mini"
+      "hsk1"
     ]
   },
   {
@@ -775,8 +773,7 @@
     "decks": [],
     "sources": [
       "lesson:lesson-1774430690827-wzys",
-      "hsk1",
-      "cedict-mini"
+      "hsk1"
     ]
   },
   {
@@ -1004,8 +1001,7 @@
     "decks": [],
     "sources": [
       "lesson:lesson-1771504726854-cyhe",
-      "hsk1",
-      "cedict-mini"
+      "hsk1"
     ]
   },
   {
@@ -1134,8 +1130,7 @@
     "decks": [],
     "sources": [
       "lesson:lesson-1773670967675-4jyt",
-      "hsk1",
-      "cedict-mini"
+      "hsk1"
     ]
   },
   {
@@ -1240,8 +1235,7 @@
     "hskOrder": 198,
     "decks": [],
     "sources": [
-      "hsk1",
-      "cedict-mini"
+      "hsk1"
     ]
   },
   {
@@ -1538,8 +1532,7 @@
     "hskOrder": 229,
     "decks": [],
     "sources": [
-      "hsk1",
-      "cedict-mini"
+      "hsk1"
     ]
   },
   {
@@ -2187,8 +2180,7 @@
     "hskOrder": 288,
     "decks": [],
     "sources": [
-      "hsk1",
-      "cedict-mini"
+      "hsk1"
     ]
   },
   {
@@ -2236,8 +2228,7 @@
     "decks": [],
     "sources": [
       "lesson:lesson-ask-name",
-      "hsk1",
-      "cedict-mini"
+      "hsk1"
     ]
   },
   {
@@ -2603,8 +2594,7 @@
     "hskOrder": 333,
     "decks": [],
     "sources": [
-      "hsk1",
-      "cedict-mini"
+      "hsk1"
     ]
   },
   {
@@ -2619,8 +2609,7 @@
     "hskOrder": 334,
     "decks": [],
     "sources": [
-      "hsk1",
-      "cedict-mini"
+      "hsk1"
     ]
   },
   {
@@ -2830,8 +2819,7 @@
     "hskOrder": 351,
     "decks": [],
     "sources": [
-      "hsk1",
-      "cedict-mini"
+      "hsk1"
     ]
   },
   {
@@ -3215,8 +3203,7 @@
     "hskOrder": 388,
     "decks": [],
     "sources": [
-      "hsk1",
-      "cedict-mini"
+      "hsk1"
     ]
   },
   {
@@ -3366,8 +3353,7 @@
     "hskOrder": 401,
     "decks": [],
     "sources": [
-      "hsk1",
-      "cedict-mini"
+      "hsk1"
     ]
   },
   {
@@ -3400,8 +3386,7 @@
     "decks": [],
     "sources": [
       "lesson:lesson-1771504726854-cyhe",
-      "hsk1",
-      "cedict-mini"
+      "hsk1"
     ]
   },
   {
@@ -3464,8 +3449,7 @@
     "decks": [],
     "sources": [
       "lesson:lesson-1781083583182-unif",
-      "hsk1",
-      "cedict-mini"
+      "hsk1"
     ]
   },
   {
@@ -3732,8 +3716,7 @@
     "decks": [],
     "sources": [
       "lesson:lesson-age",
-      "hsk1",
-      "cedict-mini"
+      "hsk1"
     ]
   },
   {
@@ -3886,8 +3869,7 @@
     "decks": [],
     "sources": [
       "lesson:lesson-1771504726854-cyhe",
-      "hsk1",
-      "cedict-mini"
+      "hsk1"
     ]
   },
   {
@@ -3902,8 +3884,7 @@
     "hskOrder": 448,
     "decks": [],
     "sources": [
-      "hsk1",
-      "cedict-mini"
+      "hsk1"
     ]
   },
   {
@@ -3948,8 +3929,7 @@
     "hskOrder": 452,
     "decks": [],
     "sources": [
-      "hsk1",
-      "cedict-mini"
+      "hsk1"
     ]
   },
   {
@@ -3964,8 +3944,7 @@
     "hskOrder": 453,
     "decks": [],
     "sources": [
-      "hsk1",
-      "cedict-mini"
+      "hsk1"
     ]
   },
   {
@@ -4145,8 +4124,7 @@
     "hskOrder": 472,
     "decks": [],
     "sources": [
-      "hsk1",
-      "cedict-mini"
+      "hsk1"
     ]
   },
   {
@@ -4464,8 +4442,7 @@
     "hskOrder": 499,
     "decks": [],
     "sources": [
-      "hsk1",
-      "cedict-mini"
+      "hsk1"
     ]
   },
   {
@@ -4527,8 +4504,7 @@
     "hskOrder": null,
     "decks": [],
     "sources": [
-      "lesson:lesson-1771504726854-cyhe",
-      "cedict-mini"
+      "lesson:lesson-1771504726854-cyhe"
     ]
   },
   {
@@ -4536,14 +4512,14 @@
     "hanzi": "几个",
     "pinyin": "ji3 ge5",
     "traditional": "幾個",
-    "french": "combien",
+    "french": "combien ; quelques",
     "english": "how many",
     "appearsInLessons": [],
     "hskLevel": 1,
     "hskOrder": null,
     "decks": [],
     "sources": [
-      "cedict-mini"
+      "cfdict"
     ]
   },
   {
@@ -4558,7 +4534,7 @@
     "hskOrder": null,
     "decks": [],
     "sources": [
-      "cedict-mini"
+      "cfdict"
     ]
   },
   {
@@ -4566,14 +4542,14 @@
     "hanzi": "日本",
     "pinyin": "ri4 ben3",
     "traditional": "",
-    "french": "japon",
+    "french": "Japon",
     "english": "Japan",
     "appearsInLessons": [],
     "hskLevel": 2,
     "hskOrder": null,
     "decks": [],
     "sources": [
-      "cedict-mini"
+      "cfdict"
     ]
   },
   {
@@ -4581,14 +4557,14 @@
     "hanzi": "法国",
     "pinyin": "fa3 guo2",
     "traditional": "法國",
-    "french": "france",
+    "french": "France",
     "english": "France",
     "appearsInLessons": [],
     "hskLevel": 2,
     "hskOrder": null,
     "decks": [],
     "sources": [
-      "cedict-mini"
+      "cfdict"
     ]
   },
   {
@@ -4596,14 +4572,14 @@
     "hanzi": "美国",
     "pinyin": "mei3 guo2",
     "traditional": "美國",
-    "french": "etats unis",
+    "french": "États-Unis",
     "english": "USA",
     "appearsInLessons": [],
     "hskLevel": 2,
     "hskOrder": null,
     "decks": [],
     "sources": [
-      "cedict-mini"
+      "cfdict"
     ]
   },
   {
