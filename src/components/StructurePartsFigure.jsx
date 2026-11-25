@@ -1,6 +1,7 @@
 import StrokeFigure from './StrokeFigure.jsx';
 import { strokeParts } from '../lib/structureKinds.js';
 import { findCharacterStructure } from '../lib/characterStructure.js';
+import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 
 /**
  * A character with each of its parts in its own colour (from the strokes'
@@ -14,6 +15,15 @@ export function describeParts(hanzi, structure) {
     .map((part, index) => (structure.subParts[index] ? `${part} = ${structure.subParts[index].join(' + ')}` : ''))
     .filter(Boolean);
   return nested.length ? `${main} (${nested.join(', ')})` : main;
+}
+
+// " · pinyin · sens" for the line under a character, the missing pieces left out.
+export function cardLine(card) {
+  if (!card) return '';
+  return [formatPinyinDisplay(card.pinyin || ''), card.french || card.translation?.fr || '']
+    .filter(Boolean)
+    .map((piece) => ` · ${piece}`)
+    .join('');
 }
 
 export default function StructurePartsFigure({ hanzi, data, structure, size = 96 }) {

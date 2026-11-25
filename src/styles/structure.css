@@ -291,3 +291,67 @@
   font: inherit;
   cursor: pointer;
 }
+
+/* Choosing the parts (StructurePartsSession). */
+.structure-parts-target {
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--accent-indigo, #1f2a5a);
+  font-family: var(--wm-font-hanzi, serif);
+  font-size: 4rem;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.structure-parts-box {
+  max-width: 100%;
+  height: auto;
+}
+
+.structure-parts-zone {
+  fill: none;
+  stroke: #b9c0d6;
+  stroke-width: 2;
+  stroke-dasharray: 8 6;
+}
+
+.structure-parts-zone.active {
+  fill: rgba(255, 107, 107, 0.12);
+  stroke: var(--accent-orange, #ff6b6b);
+  stroke-width: 3;
+}
+
+.structure-parts-mark {
+  fill: var(--accent-orange, #ff6b6b);
+  font-size: 2rem;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.structure-parts-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 400px;
+}
+
+.structure-parts-option {
+  padding: 10px 4px;
+  border-radius: var(--wm-radius-md, 16px);
+  border: 2px solid var(--soft-border, #e8ecff);
+  background: var(--card-bg, #fff);
+  color: var(--accent-indigo, #1f2a5a);
+  font-family: var(--wm-font-hanzi, serif);
+  font-size: 2rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.structure-parts-option.wrong {
+  border-color: var(--wm-color-error, #e74c3c);
+  opacity: 0.45;
+  cursor: default;
+}

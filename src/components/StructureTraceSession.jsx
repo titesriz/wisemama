@@ -4,12 +4,11 @@ import { useUiSounds } from '../hooks/useUiSounds.js';
 import { useCharacterStructure } from '../hooks/useCharacterStructure.js';
 import { useCharData } from '../hooks/useCharData.js';
 import { speakHanzi } from '../lib/ttsFallback.js';
-import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 import { findCharacterStructure } from '../lib/characterStructure.js';
 import { groupByKind, lessonCharacters, strokeParts } from '../lib/structureKinds.js';
 import { TRACE_KINDS, strokeGroups, separatorLines, judgeLine, toCharCoords, toBoxCoords } from '../lib/structureTrace.js';
 import { createSessionId, logQuizEvent } from '../lib/quizLog.js';
-import { describeParts } from './StructurePartsFigure.jsx';
+import { describeParts, cardLine } from './StructurePartsFigure.jsx';
 import '../styles/structure.css';
 
 const SIZE = 280;
@@ -257,7 +256,7 @@ export default function StructureTraceSession({ profile, lesson }) {
           </p>
           <button type="button" className="structure-trace-say ui-pressable" onClick={() => speakHanzi(question.hanzi)}>
             {describeParts(question.hanzi, question.structure)}
-            {card ? ` · ${formatPinyinDisplay(card.pinyin || '')} · ${card.french || card.translation?.fr || ''}` : ''}
+            {cardLine(card)}
           </button>
           <button type="button" className="button ui-pressable" onClick={next}>
             {index + 1 >= session.questions.length ? 'Voir mon score' : 'Suivant ►'}

@@ -3,12 +3,11 @@ import { useUiSounds } from '../hooks/useUiSounds.js';
 import { useCharacterStructure } from '../hooks/useCharacterStructure.js';
 import { useCharData } from '../hooks/useCharData.js';
 import { speakHanzi } from '../lib/ttsFallback.js';
-import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 import { findCharacterStructure } from '../lib/characterStructure.js';
 import { STRUCTURE_KINDS, buildStructureQuiz } from '../lib/structureKinds.js';
 import { createSessionId, logQuizEvent } from '../lib/quizLog.js';
 import StructureDiagram from './StructureDiagram.jsx';
-import StructurePartsFigure, { describeParts } from './StructurePartsFigure.jsx';
+import StructurePartsFigure, { describeParts, cardLine } from './StructurePartsFigure.jsx';
 import '../styles/structure.css';
 
 /**
@@ -139,7 +138,7 @@ export default function StructureQuizSession({ profile, lesson }) {
           </p>
           <p className="structure-intro">
             {describeParts(question.hanzi, question.structure)}
-            {card ? ` · ${formatPinyinDisplay(card.pinyin || '')} · ${card.french || card.translation?.fr || ''}` : ''}
+            {cardLine(card)}
           </p>
           <button type="button" className="button ui-pressable" onClick={next}>
             {index + 1 >= session.questions.length ? 'Voir mon score' : 'Suivant ►'}

@@ -42,6 +42,7 @@ import RadicalClueSession from './components/RadicalClueSession.jsx';
 import StructuresPage from './components/StructuresPage.jsx';
 import StructureQuizSession from './components/StructureQuizSession.jsx';
 import StructureTraceSession from './components/StructureTraceSession.jsx';
+import StructurePartsSession from './components/StructurePartsSession.jsx';
 import DictionarySession from './components/DictionarySession.jsx';
 import StrokeRadicalSession from './components/StrokeRadicalSession.jsx';
 import BasicStrokesPage from './components/BasicStrokesPage.jsx';
@@ -129,6 +130,7 @@ const STANDALONE_VIEW = {
   STRUCTURES: 'structures',
   STRUCTURE_QUIZ: 'structure-quiz',
   STRUCTURE_TRACE: 'structure-trace',
+  STRUCTURE_PARTS: 'structure-parts',
   DICTIONARY_HUB: 'dictionary-hub',
   DICTIONARY: 'dictionary',
   STROKE_RADICAL: 'stroke-radical',
@@ -2404,6 +2406,16 @@ export default function App() {
         setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Fiche · Dictionnaire', resume: openLessonDictionary });
         return;
       }
+      if (lessonPickerIntent === 'structure-parts') {
+        const openLessonParts = () => {
+          setActiveLesson(id);
+          setStandaloneView(STANDALONE_VIEW.STRUCTURE_PARTS);
+          setEnteredApp(false);
+        };
+        openLessonParts();
+        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Composants', resume: openLessonParts });
+        return;
+      }
       if (lessonPickerIntent === 'structure-trace') {
         const openLessonTrace = () => {
           setActiveLesson(id);
@@ -2578,6 +2590,13 @@ export default function App() {
           { label: 'Séparer les parties' },
         ],
         activeHub: 'writing',
+      },
+      'structure-parts': {
+        crumbs: [
+          { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
+          { label: 'Composants' },
+        ],
+        activeHub: 'test',
       },
       'structure-quiz': {
         crumbs: [
@@ -2849,6 +2868,12 @@ export default function App() {
             onSelect: () => openLessonPicker('structure-quiz', STANDALONE_VIEW.TEST_HUB),
           },
           {
+            key: 'structure-parts',
+            label: 'Composants',
+            description: 'Retrouve les parties d’un caractère et leur place, par leçon',
+            onSelect: () => openLessonPicker('structure-parts', STANDALONE_VIEW.TEST_HUB),
+          },
+          {
             key: 'stroke-radical',
             label: 'Traits et radical',
             description: 'Compte les traits, puis écris le radical, par leçon',
@@ -3062,6 +3087,18 @@ export default function App() {
       crumbs: [
         { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
         { label: 'Radicaux', onClick: () => openLessonPicker('radical-clue', STANDALONE_VIEW.TEST_HUB) },
+        { label: activeLesson?.title || 'Leçon' },
+      ],
+      scope: { type: 'global' },
+      activeHub: 'test',
+    });
+  }
+
+  if (standaloneView === STANDALONE_VIEW.STRUCTURE_PARTS) {
+    return withShell(<StructurePartsSession key={activeLesson?.id || 'none'} profile={activeProfile} lesson={activeLesson} />, {
+      crumbs: [
+        { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
+        { label: 'Composants', onClick: () => openLessonPicker('structure-parts', STANDALONE_VIEW.TEST_HUB) },
         { label: activeLesson?.title || 'Leçon' },
       ],
       scope: { type: 'global' },
