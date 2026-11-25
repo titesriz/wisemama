@@ -1181,3 +1181,39 @@
   background: var(--wm-color-accent);
   color: #fff;
 }
+
+/* Back office: words hidden from the dictionary (DictionaryHiddenEditor). */
+.dictionary-hidden-add {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.dictionary-hidden-add input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 2px solid var(--soft-border, #e8ecff);
+  font: inherit;
+}
+
+.dictionary-hidden-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dictionary-hidden-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--soft-border, #e8ecff);
+  font-family: var(--wm-font-hanzi, serif);
+  font-size: 1.2rem;
+}

@@ -10,7 +10,8 @@
  *             characters: { [hanzi]: characterRecord },
  *             words: wordRecord[],
  *             radicals: { [radical]: { french, checked } },
- *             strokes: { strokes: [...], rules: [...] } }
+ *             strokes: { strokes: [...], rules: [...] },
+ *             dictionaryHidden: [hanzi] }
  * changeset { packs?: [{ id, name, description }]        add or rename a pack
  *             lessons?: lessonRecord[]                    add or replace, by id
  *             removeLessonIds?: string[]
@@ -18,7 +19,8 @@
  *             words?: wordRecord[]                        merged, by hanzi
  *             radicals?: { [radical]: { french, checked } }  French meaning of a radical
  *             strokeTexts?: { [strokeId]: { name, description, checked } }
- *             ruleTexts?: { [ruleId]: { text, checked } } }    basic strokes / order rules
+ *             ruleTexts?: { [ruleId]: { text, checked } }    basic strokes / order rules
+ *             hideWords?: [hanzi], showWords?: [hanzi] }     words hidden from the dictionary
  */
 
 // Fields of a lesson record kept in a pack file, in file order for new ones.
@@ -125,7 +127,7 @@ export function serializeJson(value, eol = '\n') {
 export function applyChangeset(content, changeset = {}) {
   const manifest = content.manifest.map((pack) => ({ ...pack }));
   const packs = { ...content.packs };
-  const touched = { manifest: false, packIds: [], characters: false, words: false, radicals: false, strokes: false };
+  const touched = { manifest: false, packIds: [], characters: false, words: false, radicals: false, strokes: false, dictionaryHidden: false };
   const touchPack = (packId) => {
     if (!touched.packIds.includes(packId)) touched.packIds.push(packId);
   };
@@ -290,7 +292,18 @@ export function applyChangeset(content, changeset = {}) {
     touched.strokes = true;
   }
 
-  return { content: { manifest, packs, characters, words, radicals, strokes }, touched };
+  let dictionaryHidden = Array.isArray(content.dictionaryHidden) ? content.dictionaryHidden : [];
+  const hide = (changeset.hideWords || []).map((word) => String(word || '').trim());
+  const show = (changeset.showWords || []).map((word) => String(word || '').trim());
+  if (hide.length || show.length) {
+    hide.forEach((word) => {
+      if (!/^\p{Script=Han}+$/u.test(word)) throw new Error(`Mot à cacher invalide : « ${word} ».`);
+    });
+    dictionaryHidden = [...new Set([...dictionaryHidden, ...hide])].filter((word) => !show.includes(word)).sort();
+    touched.dictionaryHidden = true;
+  }
+
+  return { content: { manifest, packs, characters, words, radicals, strokes, dictionaryHidden }, touched };
 }
 
 /**

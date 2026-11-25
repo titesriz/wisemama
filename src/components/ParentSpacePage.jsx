@@ -227,6 +227,12 @@ export default function ParentSpacePage({
               et CJKlib, sous licence <a href="/licenses/LGPL-3.0.txt" target="_blank" rel="noreferrer">LGPL 3.0</a>.
               Tracés de l’écriture : Make Me a Hanzi et Arphic Technology, sous licence publique Arphic.
             </li>
+            <li>
+              Dictionnaire chinois-français : CFDICT de Chine Informations (
+              <a href="https://chine.in" target="_blank" rel="noreferrer">chine.in</a>), sous licence{' '}
+              <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.fr" target="_blank" rel="noreferrer">CC BY-SA 3.0</a>,
+              adapté pour les enfants.
+            </li>
             <li>Liste HSK 1 : complete-hsk-vocabulary de Yanis Zafirópulos, sous licence MIT.</li>
             <li>Polices : LXGW WenKai GB (SIL Open Font License) et AR PL UKai (licence publique Arphic).</li>
           </ul>

@@ -655,6 +655,9 @@ export function LessonsProvider({ children }) {
   // Back office: the texts of a basic stroke / an order rule, saved as checked.
   const saveStrokeText = (id, fields) => writeToRepo({ strokeTexts: { [id]: { ...fields, checked: true } } });
   const saveRuleText = (id, text) => writeToRepo({ ruleTexts: { [id]: { text, checked: true } } });
+  // Back office: words hidden from the dictionary (on top of the build filter).
+  const hideDictionaryWord = (hanzi) => writeToRepo({ hideWords: [hanzi] });
+  const showDictionaryWord = (hanzi) => writeToRepo({ showWords: [hanzi] });
 
   // Commits the content files on the current branch (never pushes).
   const publishContent = async (message) => {
@@ -1116,6 +1119,8 @@ export function LessonsProvider({ children }) {
       saveRadicalMeaning,
       saveStrokeText,
       saveRuleText,
+      hideDictionaryWord,
+      showDictionaryWord,
       refreshRepoStatus,
       repo,
     }),

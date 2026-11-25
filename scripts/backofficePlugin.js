@@ -32,7 +32,8 @@ const CHARACTERS_FILE = 'src/data/character-database.json';
 const WORDS_FILE = 'src/data/vocabulary-database.json';
 const RADICALS_FILE = 'src/data/radical-meanings.json';
 const STROKES_FILE = 'src/data/strokes-content.json';
-export const CONTENT_PATHS = [PACKS_DIR, CHARACTERS_FILE, WORDS_FILE, RADICALS_FILE, STROKES_FILE];
+const DICTIONARY_HIDDEN_FILE = 'src/data/dictionary-hidden.json';
+export const CONTENT_PATHS = [PACKS_DIR, CHARACTERS_FILE, WORDS_FILE, RADICALS_FILE, STROKES_FILE, DICTIONARY_HIDDEN_FILE];
 // Module that reads the pack files (through a glob, so a new pack file
 // changes it too).
 const PUBLISHED_CONTENT_MODULE = 'src/utils/database/publishedContent.js';
@@ -98,6 +99,7 @@ function readContent(root) {
     words: readJson(path.join(root, WORDS_FILE), []),
     radicals: readJson(path.join(root, RADICALS_FILE), {}),
     strokes: readJson(path.join(root, STROKES_FILE), { strokes: [], rules: [] }),
+    dictionaryHidden: readJson(path.join(root, DICTIONARY_HIDDEN_FILE), []),
   };
 }
 
@@ -109,6 +111,7 @@ function writeTargets(root, touched) {
     ...(touched.words ? [path.join(root, WORDS_FILE)] : []),
     ...(touched.radicals ? [path.join(root, RADICALS_FILE)] : []),
     ...(touched.strokes ? [path.join(root, STROKES_FILE)] : []),
+    ...(touched.dictionaryHidden ? [path.join(root, DICTIONARY_HIDDEN_FILE)] : []),
   ];
 }
 
@@ -124,6 +127,7 @@ function writeContent(root, content, touched) {
     ...(touched.words ? [content.words] : []),
     ...(touched.radicals ? [content.radicals] : []),
     ...(touched.strokes ? [content.strokes] : []),
+    ...(touched.dictionaryHidden ? [content.dictionaryHidden] : []),
   ];
   const files = writeTargets(root, touched);
   files.forEach((file, index) => {

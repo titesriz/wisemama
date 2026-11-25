@@ -45,6 +45,7 @@ import StructureTraceSession from './components/StructureTraceSession.jsx';
 import StructurePartsSession from './components/StructurePartsSession.jsx';
 import StructureWriteSession from './components/StructureWriteSession.jsx';
 import PinyinBuildSession from './components/PinyinBuildSession.jsx';
+import DictionaryLookupPage from './components/DictionaryLookupPage.jsx';
 import DictionarySession from './components/DictionarySession.jsx';
 import StrokeRadicalSession from './components/StrokeRadicalSession.jsx';
 import BasicStrokesPage from './components/BasicStrokesPage.jsx';
@@ -135,6 +136,7 @@ const STANDALONE_VIEW = {
   STRUCTURE_PARTS: 'structure-parts',
   STRUCTURE_WRITE: 'structure-write',
   PINYIN_BUILD: 'pinyin-build',
+  DICTIONARY_LOOKUP: 'dictionary-lookup',
   DICTIONARY_HUB: 'dictionary-hub',
   DICTIONARY: 'dictionary',
   STROKE_RADICAL: 'stroke-radical',
@@ -3080,8 +3082,14 @@ export default function App() {
       <ChoiceHubPage
         shellHeader
         title="Dictionnaire"
-        subtitle="Radical, traits, table des radicaux, puis la page du caractère"
+        subtitle="Le vrai dictionnaire, ou le jeu : radical, traits, table des radicaux, puis la page du caractère"
         choices={[
+          {
+            key: 'lookup',
+            label: 'Chercher dans le dictionnaire',
+            description: 'Tous les mots : par caractère, par pinyin ou par mot français',
+            onSelect: () => setStandaloneView(STANDALONE_VIEW.DICTIONARY_LOOKUP),
+          },
           {
             key: 'by-lesson',
             label: 'Par leçon',
@@ -3109,6 +3117,18 @@ export default function App() {
         activeHub: 'vocab',
       },
     );
+  }
+
+  if (standaloneView === STANDALONE_VIEW.DICTIONARY_LOOKUP) {
+    return withShell(<DictionaryLookupPage lessons={lessonOptions} />, {
+      crumbs: [
+        { label: 'Fiche', onClick: () => navigateTo(SCREEN.HUB_VOCAB) },
+        { label: 'Dictionnaire', onClick: () => setStandaloneView(STANDALONE_VIEW.DICTIONARY_HUB) },
+        { label: 'Chercher' },
+      ],
+      scope: { type: 'global' },
+      activeHub: 'vocab',
+    });
   }
 
   if (standaloneView === STANDALONE_VIEW.DICTIONARY) {

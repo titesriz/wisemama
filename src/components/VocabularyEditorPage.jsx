@@ -12,6 +12,7 @@ import { getLessonsByOrder } from '../utils/lessons/lessonOrder.js';
 import { isBackOffice } from '../config.js';
 import RadicalMeaningsEditor from './RadicalMeaningsEditor.jsx';
 import StrokesContentEditor from './StrokesContentEditor.jsx';
+import DictionaryHiddenEditor from './DictionaryHiddenEditor.jsx';
 
 const EMPTY_NEW_WORD = { hanzi: '', pinyin: '', french: '', english: '', supplementary: false };
 
@@ -188,6 +189,7 @@ export default function VocabularyEditorPage({ onBack, lessons = [], onUpdateLes
       {/* Back office only: it writes the repo file of the radical meanings. */}
       {isBackOffice ? <RadicalMeaningsEditor lessons={lessons} /> : null}
       {isBackOffice ? <StrokesContentEditor /> : null}
+      {isBackOffice ? <DictionaryHiddenEditor /> : null}
 
       <section className="parent-panel" aria-label="Recherche vocabulaire">
         <div className="lesson-editor-tabs" role="tablist" aria-label="Filtrer par type">

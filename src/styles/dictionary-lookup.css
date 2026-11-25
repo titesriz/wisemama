@@ -1,0 +1,234 @@
+/* Chercher dans le dictionnaire (DictionaryLookupPage.jsx). */
+
+.dictionary-lookup {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 20px 16px 28px;
+}
+
+.dictionary-lookup-search {
+  display: grid;
+  gap: 6px;
+  color: var(--text-soft);
+  font-weight: 700;
+}
+
+.dictionary-lookup-search input {
+  padding: 12px 14px;
+  border-radius: var(--wm-radius-md, 16px);
+  border: 2px solid var(--soft-border, #e8ecff);
+  background: var(--card-bg, #fff);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 1.2rem;
+}
+
+.dictionary-lookup-search input:focus-visible {
+  outline: 3px solid var(--accent-orange, #ff6b6b);
+  outline-offset: 2px;
+}
+
+.dictionary-lookup-examples,
+.dictionary-lookup-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-soft);
+}
+
+.dictionary-lookup-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--soft-border, #e8ecff);
+  background: var(--card-bg, #fff);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dictionary-lookup-chip-hanzi {
+  color: var(--accent-indigo, #1f2a5a);
+  font-family: var(--wm-font-hanzi, serif);
+  font-size: 1.3rem;
+}
+
+.dictionary-lookup-results {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dictionary-lookup-result {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--wm-radius-md, 16px);
+  border: 2px solid var(--soft-border, #e8ecff);
+  background: var(--card-bg, #fff);
+  color: var(--text-main);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dictionary-lookup-result-hanzi {
+  flex: 0 0 auto;
+  min-width: 2.2em;
+  color: var(--accent-indigo, #1f2a5a);
+  font-family: var(--wm-font-hanzi, serif);
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+.dictionary-lookup-result-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dictionary-lookup-pinyin {
+  color: var(--accent-orange, #ff6b6b);
+  font-weight: 700;
+}
+
+.dictionary-lookup-badge {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0, 184, 148, 0.15);
+  color: var(--wm-color-success, #00b894);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.dictionary-lookup-nav {
+  display: flex;
+  gap: 8px;
+}
+
+.dictionary-lookup-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.dictionary-lookup-hanzi {
+  padding: 8px 16px;
+  border-radius: var(--wm-radius-md, 16px);
+  border: 2px solid var(--soft-border, #e8ecff);
+  background: var(--card-bg, #fff);
+  color: var(--accent-indigo, #1f2a5a);
+  font-family: var(--wm-font-hanzi, serif);
+  font-size: 4.5rem;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.dictionary-lookup-readings {
+  display: grid;
+  flex: 1 1 240px;
+  gap: 10px;
+}
+
+.dictionary-lookup-reading .dictionary-lookup-pinyin {
+  font-size: 1.4rem;
+}
+
+.dictionary-lookup-reading ol {
+  margin: 4px 0 0;
+  padding-left: 1.3em;
+  color: var(--text-main);
+}
+
+.dictionary-lookup-lessons {
+  padding: 10px 14px;
+  border-radius: var(--wm-radius-md, 16px);
+  background: rgba(0, 184, 148, 0.1);
+  color: var(--text-main);
+}
+
+.dictionary-lookup-lessons p {
+  margin: 4px 0 0;
+}
+
+.dictionary-lookup-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+
+.dictionary-lookup-strokes {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.dictionary-lookup-writer {
+  width: 150px;
+  height: 150px;
+  border-radius: var(--wm-radius-md, 16px);
+  border: 2px solid var(--soft-border, #e8ecff);
+  background: var(--card-bg, #fff);
+}
+
+.dictionary-lookup-facts dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  margin: 0;
+}
+
+.dictionary-lookup-facts dt {
+  color: var(--text-soft);
+  font-weight: 700;
+}
+
+.dictionary-lookup-facts dd {
+  margin: 0;
+  color: var(--text-main);
+}
+
+.dictionary-lookup-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-indigo, #1f2a5a);
+  font-family: var(--wm-font-hanzi, serif);
+  font-size: 1.3rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.dictionary-lookup-related h3 {
+  margin: 0 0 8px;
+  color: var(--accent-indigo, #1f2a5a);
+  font-size: 1.05rem;
+}
+
+.dictionary-lookup-hide {
+  align-self: flex-start;
+}
+
+.dictionary-lookup-source {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 0.8rem;
+}

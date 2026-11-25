@@ -27,7 +27,7 @@ test('changeset: a lesson is replaced in place and only its pack file is touched
   assert.deepEqual(next.packs.core.map((item) => item.title), ['Nouveau titre', 'b']);
   assert.equal('cards' in next.packs.core[0], false);
   assert.equal('published' in next.packs.core[0], false);
-  assert.deepEqual(touched, { manifest: false, packIds: ['core'], characters: false, words: false, radicals: false, strokes: false });
+  assert.deepEqual(touched, { manifest: false, packIds: ['core'], characters: false, words: false, radicals: false, strokes: false, dictionaryHidden: false });
   assert.equal(content.packs.core[0].title, 'a', 'input left unchanged');
 });
 
@@ -120,6 +120,16 @@ test('changeset: basic stroke and order rule texts are edited and validated', ()
   assert.throws(() => applyChangeset(content, { strokeTexts: { nope: { name: 'x' } } }), /Trait inconnu/);
   assert.throws(() => applyChangeset(content, { strokeTexts: { heng: { description: ' ' } } }), /nom et une description/);
   assert.throws(() => applyChangeset(content, { ruleTexts: { 'top-bottom': { text: '' } } }), /texte/);
+});
+
+test('changeset: words hidden from the dictionary', () => {
+  const content = { ...base(), dictionaryHidden: ['坏'] };
+  const { content: next, touched } = applyChangeset(content, { hideWords: ['狗屎', ' 坏 '], showWords: [] });
+  assert.deepEqual(next.dictionaryHidden, ['坏', '狗屎'].sort());
+  assert.equal(touched.dictionaryHidden, true);
+  assert.deepEqual(applyChangeset(next, { showWords: ['坏'] }).content.dictionaryHidden, ['狗屎']);
+  assert.deepEqual(content.dictionaryHidden, ['坏'], 'input left unchanged');
+  assert.throws(() => applyChangeset(content, { hideWords: ['abc'] }), /invalide/);
 });
 
 test('changeset: words are merged by hanzi or appended', () => {
