@@ -41,6 +41,7 @@ import RadicalFamiliesPage from './components/RadicalFamiliesPage.jsx';
 import RadicalClueSession from './components/RadicalClueSession.jsx';
 import StructuresPage from './components/StructuresPage.jsx';
 import StructureQuizSession from './components/StructureQuizSession.jsx';
+import StructureTraceSession from './components/StructureTraceSession.jsx';
 import DictionarySession from './components/DictionarySession.jsx';
 import StrokeRadicalSession from './components/StrokeRadicalSession.jsx';
 import BasicStrokesPage from './components/BasicStrokesPage.jsx';
@@ -127,6 +128,7 @@ const STANDALONE_VIEW = {
   RADICAL_CLUE: 'radical-clue',
   STRUCTURES: 'structures',
   STRUCTURE_QUIZ: 'structure-quiz',
+  STRUCTURE_TRACE: 'structure-trace',
   DICTIONARY_HUB: 'dictionary-hub',
   DICTIONARY: 'dictionary',
   STROKE_RADICAL: 'stroke-radical',
@@ -2402,6 +2404,16 @@ export default function App() {
         setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Fiche · Dictionnaire', resume: openLessonDictionary });
         return;
       }
+      if (lessonPickerIntent === 'structure-trace') {
+        const openLessonTrace = () => {
+          setActiveLesson(id);
+          setStandaloneView(STANDALONE_VIEW.STRUCTURE_TRACE);
+          setEnteredApp(false);
+        };
+        openLessonTrace();
+        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Écriture · Séparer les parties', resume: openLessonTrace });
+        return;
+      }
       if (lessonPickerIntent === 'structure-quiz') {
         const openLessonStructure = () => {
           setActiveLesson(id);
@@ -2559,6 +2571,13 @@ export default function App() {
           { label: 'Radicaux' },
         ],
         activeHub: 'test',
+      },
+      'structure-trace': {
+        crumbs: [
+          { label: 'Écriture', onClick: () => navigateTo(SCREEN.HUB_WRITING) },
+          { label: 'Séparer les parties' },
+        ],
+        activeHub: 'writing',
       },
       'structure-quiz': {
         crumbs: [
@@ -2740,6 +2759,12 @@ export default function App() {
             label: 'Ordre des traits',
             description: 'Les règles, puis s’entraîner par leçon',
             onSelect: () => setStandaloneView(STANDALONE_VIEW.STROKE_ORDER_HUB),
+          },
+          {
+            key: 'structure-trace',
+            label: 'Séparer les parties',
+            description: 'Trace les traits qui séparent les parties d’un caractère, par leçon',
+            onSelect: () => openLessonPicker('structure-trace', STANDALONE_VIEW.WRITING_HUB),
           },
         ]}
         onBack={() => {
@@ -3041,6 +3066,18 @@ export default function App() {
       ],
       scope: { type: 'global' },
       activeHub: 'test',
+    });
+  }
+
+  if (standaloneView === STANDALONE_VIEW.STRUCTURE_TRACE) {
+    return withShell(<StructureTraceSession key={activeLesson?.id || 'none'} profile={activeProfile} lesson={activeLesson} />, {
+      crumbs: [
+        { label: 'Écriture', onClick: () => navigateTo(SCREEN.HUB_WRITING) },
+        { label: 'Séparer les parties', onClick: () => openLessonPicker('structure-trace', STANDALONE_VIEW.WRITING_HUB) },
+        { label: activeLesson?.title || 'Leçon' },
+      ],
+      scope: { type: 'global' },
+      activeHub: 'writing',
     });
   }
 

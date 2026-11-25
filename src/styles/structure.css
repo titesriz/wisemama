@@ -231,3 +231,63 @@
   color: var(--text-main);
   font-weight: 600;
 }
+
+/* Tracing the separators (StructureTraceSession). */
+.structure-trace-box {
+  max-width: 100%;
+  height: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: crosshair;
+}
+
+.structure-trace-box.done {
+  cursor: default;
+}
+
+.structure-trace-frame {
+  fill: var(--card-bg, #fff);
+  stroke: var(--soft-border, #e8ecff);
+  stroke-width: 2;
+}
+
+.structure-trace-char {
+  fill: #b9c0d6;
+}
+
+.structure-trace-line,
+.structure-trace-pen,
+.structure-trace-wrong {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.structure-trace-line {
+  stroke: var(--wm-color-success, #00b894);
+}
+
+.structure-trace-line.revealed {
+  stroke: var(--accent-orange, #ff6b6b);
+  stroke-dasharray: 12 8;
+}
+
+.structure-trace-pen {
+  stroke: var(--accent-orange, #ff6b6b);
+}
+
+.structure-trace-wrong {
+  stroke: var(--wm-color-error, #e74c3c);
+  opacity: 0.6;
+}
+
+.structure-trace-say {
+  padding: 4px 10px;
+  border: 0;
+  background: none;
+  color: var(--text-soft);
+  font: inherit;
+  cursor: pointer;
+}
