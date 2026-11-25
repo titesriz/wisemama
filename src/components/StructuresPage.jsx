@@ -8,11 +8,13 @@ import { findCharacterStructure } from '../lib/characterStructure.js';
 import { STRUCTURE_KINDS, groupByKind, lessonCharacters } from '../lib/structureKinds.js';
 import StructureDiagram from './StructureDiagram.jsx';
 import StructurePartsFigure, { describeParts } from './StructurePartsFigure.jsx';
+import WordCardPopover from './WordCardPopover.jsx';
+import { lessonTitlesByHanzi, lessonWordList } from '../lib/lessonIndex.js';
 import '../styles/structure.css';
 
 const FIRST_EXAMPLES = 12;
 
-function KindExamples({ kind, members }) {
+function KindExamples({ kind, members, titles, onOpen }) {
   const sounds = useUiSounds();
   const [all, setAll] = useState(false);
   const shown = all ? members : members.slice(0, FIRST_EXAMPLES);
@@ -28,6 +30,7 @@ function KindExamples({ kind, members }) {
             onClick={() => {
               sounds.playTap();
               speakHanzi(member.hanzi);
+              onOpen(member.hanzi);
             }}
             aria-label={`${member.hanzi}, ${member.french}, écouter`}
           >
@@ -40,6 +43,9 @@ function KindExamples({ kind, members }) {
               </span>
             ) : null}
             <span className="structure-example-pinyin">{formatPinyinDisplay(member.pinyin)}</span>
+            {titles.get(member.hanzi)?.length ? (
+              <span className="structure-example-lessons">{titles.get(member.hanzi).join(' · ')}</span>
+            ) : null}
           </button>
         ))}
       </div>
@@ -61,6 +67,9 @@ export default function StructuresPage({ lessons = [] }) {
   const sounds = useUiSounds();
   const structureReady = useCharacterStructure('口');
   const [selected, setSelected] = useState('');
+  const [cardHanzi, setCardHanzi] = useState('');
+  const titles = useMemo(() => lessonTitlesByHanzi(lessons), [lessons]);
+  const words = useMemo(() => lessonWordList(lessons), [lessons]);
 
   const groups = useMemo(
     () => groupByKind(lessonCharacters(lessons), findCharacterStructure),
@@ -86,10 +95,13 @@ export default function StructuresPage({ lessons = [] }) {
           </div>
         </div>
         {members.length ? (
-          <KindExamples key={kind.id} kind={kind} members={members} />
+          <KindExamples key={kind.id} kind={kind} members={members} titles={titles} onOpen={setCardHanzi} />
         ) : (
           <p className="empty">Pas encore de caractère des leçons avec cette structure.</p>
         )}
+        {cardHanzi ? (
+          <WordCardPopover key={cardHanzi} hanzi={cardHanzi} lessonWords={words} lessonTitles={titles} onClose={() => setCardHanzi('')} />
+        ) : null}
       </section>
     );
   }

@@ -140,3 +140,9 @@
   color: var(--text-soft);
   font-size: 0.85rem;
 }
+
+.radical-families-lessons {
+  color: #22665f;
+  font-size: 0.72rem;
+  font-weight: 700;
+}

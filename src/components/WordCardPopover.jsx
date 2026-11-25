@@ -16,8 +16,9 @@ import '../styles/word-card-popover.css';
  * 你, 好), or the lesson words using a character - to open in turn, with a
  * way back. Closes on ×, Escape or a tap outside.
  *   lessonWords: the lesson's words and characters [{ hanzi, pinyin, french, english }]
+ *   lessonTitles: optional Map { hanzi: [lesson titles] }, to say where it is learnt
  */
-export default function WordCardPopover({ hanzi, lessonWords = [], onClose }) {
+export default function WordCardPopover({ hanzi, lessonWords = [], lessonTitles = null, onClose }) {
   const sounds = useUiSounds();
   const { convert } = useScriptMode();
   const [trail, setTrail] = useState([hanzi]);
@@ -102,6 +103,9 @@ export default function WordCardPopover({ hanzi, lessonWords = [], onClose }) {
             </button>
           ) : null}
         </div>
+        {lessonTitles?.get(current)?.length ? (
+          <p className="word-card-lessons">Dans {lessonTitles.get(current).length > 1 ? 'les leçons' : 'la leçon'} : {lessonTitles.get(current).join(' · ')}</p>
+        ) : null}
         <button
           type="button"
           className="word-card-practice ui-pressable"

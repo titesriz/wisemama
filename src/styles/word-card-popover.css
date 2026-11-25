@@ -140,3 +140,14 @@
   color: #ff6b6b;
   font-weight: 800;
 }
+
+.word-card-lessons {
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgba(0, 184, 148, 0.1);
+  color: #22665f;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+}

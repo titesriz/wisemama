@@ -4,7 +4,9 @@ import { useCharacterStructure } from '../hooks/useCharacterStructure.js';
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
 import { speakHanzi } from '../lib/ttsFallback.js';
 import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
-import { findCharacterStructure } from '../lib/characterStructure.js';
+import { displayRadical, findCharacterStructure } from '../lib/characterStructure.js';
+import { lessonTitlesByHanzi, lessonWordList } from '../lib/lessonIndex.js';
+import WordCardPopover from './WordCardPopover.jsx';
 import { getTopLevelComponents } from '../lib/characterDecomposition.js';
 import { buildRadicalFamilies } from '../lib/radicalFamilies.js';
 import { getRadicalMeaning } from '../utils/database/publishedContent.js';
@@ -21,6 +23,9 @@ export default function RadicalFamiliesPage({ lessons = [] }) {
   const { convert } = useScriptMode();
   const structureReady = useCharacterStructure('口');
   const [selected, setSelected] = useState('');
+  const [cardHanzi, setCardHanzi] = useState('');
+  const titles = useMemo(() => lessonTitlesByHanzi(lessons), [lessons]);
+  const words = useMemo(() => lessonWordList(lessons), [lessons]);
 
   const families = useMemo(
     () => buildRadicalFamilies(lessons, (hanzi) => findCharacterStructure(hanzi)?.radical || ''),
@@ -41,7 +46,7 @@ export default function RadicalFamiliesPage({ lessons = [] }) {
           ← Toutes les familles
         </button>
         <div className="radical-families-head">
-          <span className="radical-families-radical">{family.radical}</span>
+          <span className="radical-families-radical">{displayRadical(family.radical)}</span>
           <div>
             <h2>{meaning || 'Radical'}</h2>
             <p>
@@ -63,19 +68,24 @@ export default function RadicalFamiliesPage({ lessons = [] }) {
                 onClick={() => {
                   sounds.playTap();
                   speakHanzi(member.hanzi);
+                  setCardHanzi(member.hanzi);
                 }}
-                aria-label={`${member.hanzi}, ${member.french}, écouter`}
+                aria-label={`${member.hanzi}, ${member.french}, ouvrir la fiche`}
               >
                 <span className="radical-families-hanzi">{convert(member.hanzi)}</span>
                 <span className="radical-families-pinyin">{formatPinyinDisplay(member.pinyin)}</span>
                 <span className="radical-families-french">{member.french}</span>
                 <span className="radical-families-parts">
-                  {isRadicalItself ? 'le radical lui-même' : parts.length > 1 ? parts.join(' + ') : ''}
+                  {isRadicalItself ? 'le radical lui-même' : parts.length > 1 ? parts.map(displayRadical).join(' + ') : ''}
                 </span>
+                {member.lessons?.length ? <span className="radical-families-lessons">{member.lessons.join(' · ')}</span> : null}
               </button>
             );
           })}
         </div>
+        {cardHanzi ? (
+          <WordCardPopover key={cardHanzi} hanzi={cardHanzi} lessonWords={words} lessonTitles={titles} onClose={() => setCardHanzi('')} />
+        ) : null}
       </section>
     );
   }
@@ -98,7 +108,7 @@ export default function RadicalFamiliesPage({ lessons = [] }) {
               setSelected(item.radical);
             }}
           >
-            <span className="radical-families-radical">{item.radical}</span>
+            <span className="radical-families-radical">{displayRadical(item.radical)}</span>
             <span className="radical-families-meaning">{getRadicalMeaning(item.radical) || '—'}</span>
             <span className="radical-families-count">{item.characters.length}</span>
           </button>
