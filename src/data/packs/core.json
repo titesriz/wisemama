@@ -161,11 +161,27 @@
       "们": "card-lesson-1770786071099-zy4z-2"
     },
     "createdDate": "2026-03-16T15:38:51.263Z",
-    "lastUpdated": "2026-12-02T12:27:23.640Z",
+    "lastUpdated": "2026-12-02T12:55:57.284Z",
     "vocabularyRefs": [
       {
+        "hanzi": "们",
+        "supplementary": true
+      },
+      {
+        "hanzi": "我们",
+        "supplementary": true
+      },
+      {
+        "hanzi": "你们",
+        "supplementary": true
+      },
+      {
+        "hanzi": "他们",
+        "supplementary": true
+      },
+      {
         "hanzi": "我爱你",
-        "supplementary": false
+        "supplementary": true
       }
     ],
     "packId": "core",
@@ -176,6 +192,19 @@
       {
         "sourceText": "我们，你们，他们\n我们，妳们，她们"
       }
+    ],
+    "vocabularyOrder": [
+      "我",
+      "你",
+      "他",
+      "妳",
+      "她",
+      "爱",
+      "们",
+      "我们",
+      "你们",
+      "他们",
+      "我爱你"
     ]
   },
   {
