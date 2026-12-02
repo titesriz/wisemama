@@ -13172,5 +13172,110 @@
     "hskOrder": null,
     "decks": [],
     "traditional": "連"
+  },
+  "物": {
+    "hanzi": "物",
+    "pinyin": "wù",
+    "pinyinNumbered": "wu4",
+    "french": "chose, objet",
+    "english": "thing, object",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "firstSeenLesson": "lesson-1796205798682-bebb",
+    "firstSeenDate": "2026-12-02T10:03:18.681Z",
+    "lastUpdated": "2026-12-02T10:03:18.681Z"
+  },
+  "马": {
+    "hanzi": "马",
+    "pinyin": "mǎ",
+    "pinyinNumbered": "ma3",
+    "french": "cheval",
+    "english": "horse",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "firstSeenLesson": "lesson-1796205798682-bebb",
+    "firstSeenDate": "2026-12-02T10:03:18.681Z",
+    "lastUpdated": "2026-12-02T10:03:18.681Z"
+  },
+  "养": {
+    "hanzi": "养",
+    "pinyin": "yǎng",
+    "pinyinNumbered": "yang3",
+    "french": "élever (un animal), nourrir",
+    "english": "to raise, to keep (an animal)",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "firstSeenLesson": "lesson-1796205798682-bebb",
+    "firstSeenDate": "2026-12-02T10:03:18.681Z",
+    "lastUpdated": "2026-12-02T10:03:18.681Z"
+  },
+  "宠": {
+    "hanzi": "宠",
+    "pinyin": "chǒng",
+    "pinyinNumbered": "chong3",
+    "french": "choyer, chérir",
+    "english": "to pamper, to dote on",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "firstSeenLesson": "lesson-1796205798682-bebb",
+    "firstSeenDate": "2026-12-02T10:03:18.681Z",
+    "lastUpdated": "2026-12-02T10:03:18.681Z"
+  },
+  "条": {
+    "hanzi": "条",
+    "pinyin": "tiáo",
+    "pinyinNumbered": "tiao2",
+    "french": "(classificateur des choses longues : poissons, rues…)",
+    "english": "measure word for long thin things",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "firstSeenLesson": "lesson-1796205798682-bebb",
+    "firstSeenDate": "2026-12-02T10:03:18.681Z",
+    "lastUpdated": "2026-12-02T10:03:18.681Z"
   }
 }

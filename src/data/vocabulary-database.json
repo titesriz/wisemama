@@ -5183,5 +5183,35 @@
     "sources": [
       "lesson:lesson-1781103536064-9bis"
     ]
+  },
+  {
+    "id": "动物",
+    "hanzi": "动物",
+    "pinyin": "dòng wù",
+    "traditional": "",
+    "french": "animal",
+    "english": "animal",
+    "appearsInLessons": [],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "back-office"
+    ]
+  },
+  {
+    "id": "宠物",
+    "hanzi": "宠物",
+    "pinyin": "chǒng wù",
+    "traditional": "",
+    "french": "animal de compagnie",
+    "english": "pet",
+    "appearsInLessons": [],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "back-office"
+    ]
   }
 ]
