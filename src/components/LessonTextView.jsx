@@ -140,6 +140,12 @@ export default function LessonTextView({
   // The word whose card is open over the page (the magnifier of a line).
   const [cardHanzi, setCardHanzi] = useState('');
   const [translationCapsuleExpanded, setTranslationCapsuleExpanded] = useState(false);
+  // The translation row sits between the text and the vocabulary lists and
+  // only folds into its pill once it is stuck under the header: a marker
+  // just above it tells (the marker scrolls on, the stuck row does not).
+  const [translationStuck, setTranslationStuck] = useState(false);
+  const translationMarkerRef = useRef(null);
+  const translationRowRef = useRef(null);
   const lessonPickerRef = useRef(null);
   const availableLessons = useMemo(() => {
     if (lessons.length) return getLessonsByOrder(lessons);
@@ -165,11 +171,14 @@ export default function LessonTextView({
     const handleScroll = () => {
       const scrolled = window.scrollY > SCROLL_THRESHOLD;
       setIsScrolled(scrolled);
-      if (!scrolled) {
-        setPinyinCapsuleExpanded(false);
-        setTranslationCapsuleExpanded(false);
-      }
+      if (!scrolled) setPinyinCapsuleExpanded(false);
+      const marker = translationMarkerRef.current;
+      const row = translationRowRef.current;
+      const stuck = Boolean(marker && row && marker.getBoundingClientRect().top < row.getBoundingClientRect().top - 1);
+      setTranslationStuck(stuck);
+      if (!stuck) setTranslationCapsuleExpanded(false);
     };
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -615,11 +624,12 @@ export default function LessonTextView({
 
           {coreVocabWords.length > 0 || supplementaryVocabWords.length > 0 ? (
             <>
-              {/* Same behaviour as the pinyin row: the options are shown at
-                  the top of the page; once scrolled, the row folds into a
+              {/* Like the pinyin row: the options are shown in place, after
+                  the text; once the row reaches the top it folds into a
                   "Traduction" pill that stays stuck under the header. */}
-              <div className={`lesson-text-top-row lesson-text-sticky-instructions lesson-text-vocab-toggle-row${isScrolled ? ' lesson-text-pinyin-floating' : ''}`}>
-                {isScrolled ? (
+              <div ref={translationMarkerRef} aria-hidden="true" />
+              <div ref={translationRowRef} className={`lesson-text-top-row lesson-text-sticky-instructions lesson-text-vocab-toggle-row${translationStuck ? ' lesson-text-pinyin-floating' : ''}`}>
+                {translationStuck ? (
                   <button
                     type="button"
                     className="pinyin-float-btn ui-pressable"
@@ -630,15 +640,15 @@ export default function LessonTextView({
                     <span aria-hidden="true">🌐</span> Traduction
                   </button>
                 ) : null}
-                {!isScrolled || translationCapsuleExpanded ? (
+                {!translationStuck || translationCapsuleExpanded ? (
                   <div className="pinyin-toggle" role="radiogroup" aria-label="Mode traduction">
                     <label className="toggle-option">
                       <input type="radio" name="vocabTranslationMode" value="shown" checked={showVocabTranslation} onChange={() => setShowVocabTranslation(true)} />
-                      <span className="radio-label"><span className="radio-icon">🟢</span>{isScrolled ? 'Afficher' : 'Afficher la traduction'}</span>
+                      <span className="radio-label"><span className="radio-icon">🟢</span>{translationStuck ? 'Afficher' : 'Afficher la traduction'}</span>
                     </label>
                     <label className="toggle-option">
                       <input type="radio" name="vocabTranslationMode" value="hidden" checked={!showVocabTranslation} onChange={() => setShowVocabTranslation(false)} />
-                      <span className="radio-label"><span className="radio-icon">⚪</span>{isScrolled ? 'Masquer' : 'Masquer la traduction'}</span>
+                      <span className="radio-label"><span className="radio-icon">⚪</span>{translationStuck ? 'Masquer' : 'Masquer la traduction'}</span>
                     </label>
                   </div>
                 ) : null}
