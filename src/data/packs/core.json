@@ -3874,5 +3874,90 @@
     "createdDate": "2026-10-14T08:16:32.699Z",
     "lastUpdated": "2026-10-14T08:48:39.770Z",
     "packId": "core"
+  },
+  {
+    "id": "lesson-1796205798682-bebb",
+    "globalLessonId": "35a09a4e-c91e-49b1-9344-e34093e64948",
+    "order": 15,
+    "title": "Leçon 15 - Les animaux",
+    "description": "Les animaux",
+    "sourceText": "关文文：你喜欢动物吗？\n王天一：很喜欢。我喜欢狗、猫和马。\n关文文：你家里养宠物吗？\n王天一：养。我养了五条鱼。",
+    "characterRefs": [
+      "关",
+      "文",
+      "你",
+      "喜",
+      "欢",
+      "动",
+      "物",
+      "吗",
+      "王",
+      "天",
+      "一",
+      "很",
+      "我",
+      "狗",
+      "猫",
+      "和",
+      "马",
+      "家",
+      "里",
+      "养",
+      "宠",
+      "了",
+      "五",
+      "条",
+      "鱼"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "喜欢",
+        "supplementary": false
+      },
+      {
+        "hanzi": "动物",
+        "supplementary": false
+      },
+      {
+        "hanzi": "家里",
+        "supplementary": false
+      },
+      {
+        "hanzi": "宠物",
+        "supplementary": false
+      }
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "关": "card-lesson-1796205798682-bebb-0",
+      "文": "card-lesson-1796205798682-bebb-1",
+      "你": "card-lesson-1796205798682-bebb-2",
+      "喜": "card-lesson-1796205798682-bebb-3",
+      "欢": "card-lesson-1796205798682-bebb-4",
+      "动": "card-lesson-1796205798682-bebb-5",
+      "物": "card-lesson-1796205798682-bebb-6",
+      "吗": "card-lesson-1796205798682-bebb-7",
+      "王": "card-lesson-1796205798682-bebb-8",
+      "天": "card-lesson-1796205798682-bebb-9",
+      "一": "card-lesson-1796205798682-bebb-10",
+      "很": "card-lesson-1796205798682-bebb-11",
+      "我": "card-lesson-1796205798682-bebb-12",
+      "狗": "card-lesson-1796205798682-bebb-13",
+      "猫": "card-lesson-1796205798682-bebb-14",
+      "和": "card-lesson-1796205798682-bebb-15",
+      "马": "card-lesson-1796205798682-bebb-16",
+      "家": "card-lesson-1796205798682-bebb-17",
+      "里": "card-lesson-1796205798682-bebb-18",
+      "养": "card-lesson-1796205798682-bebb-19",
+      "宠": "card-lesson-1796205798682-bebb-20",
+      "了": "card-lesson-1796205798682-bebb-21",
+      "五": "card-lesson-1796205798682-bebb-22",
+      "条": "card-lesson-1796205798682-bebb-23",
+      "鱼": "card-lesson-1796205798682-bebb-24"
+    },
+    "packId": "core",
+    "createdDate": "2026-12-02T10:03:18.681Z",
+    "lastUpdated": "2026-12-02T10:03:18.681Z"
   }
 ]
