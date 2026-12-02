@@ -8,7 +8,7 @@ import { getTraditionalChar } from '../lib/traditionalForm.js';
 import { sortVocabByTextAppearance } from '../lib/vocabularyOrder.js';
 import { contextReadings, wordPinyinInContext } from '../lib/contextPinyin.js';
 import WordCardPopover from './WordCardPopover.jsx';
-import { filledLevels, levelOfHanzi, levelOfRef, levelTexts } from '../lib/lessonLevels.js';
+import { filledLevels, levelTexts } from '../lib/lessonLevels.js';
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
 import { getAllSeenCharsBefore, getLessonsByOrder } from '../utils/lessons/lessonOrder.js';
 
@@ -217,18 +217,17 @@ export default function LessonTextView({
   // lesson - distinct from the per-character writing selection, which now
   // lives on its own screen (LessonWritingSetupPage). Empty for every
   // lesson that hasn't been given word data yet.
-  // Each level lists its own words: the characters that first show up in
-  // its text, and the words given that level (base vocabulary in level 1,
-  // what comes on top in levels 2 and 3).
-  const allLevelTexts = levelTexts(lesson);
-  const lessonVocabWords = (lesson?.vocabulary || []).filter((word) => levelOfRef(word) === currentLevel);
+  // The same lists under the three texts (Anna, 02/12/2026): every
+  // character and word of the lesson, split into its vocabulary and its
+  // supplementary vocabulary, whatever level is shown.
+  const allLevelsSource = levelTexts(lesson).join('\n');
+  const lessonVocabWords = lesson?.vocabulary || [];
   // Every character the lesson teaches is itself a single-hanzi "word" -
   // same principle as the Vocabulaire editor, which lists characters and
   // vocabulary words together. Without this, "Vocabulaire de la leçon"
   // only ever showed the authored multi-character words, never the
   // characters the child just read in the text above.
   const coreCharacterEntries = (lesson?.cards || [])
-    .filter((card) => levelOfHanzi(card.hanzi, allLevelTexts) === currentLevel)
     .map((card) => ({
     id: card.id,
     hanzi: card.hanzi,
@@ -242,11 +241,11 @@ export default function LessonTextView({
   // reads them in, and stays correct automatically as the text is edited.
   const coreVocabWords = sortVocabByTextAppearance(
     [...coreCharacterEntries, ...lessonVocabWords.filter((word) => !word.supplementary)],
-    currentLevelText,
+    allLevelsSource,
   );
   const supplementaryVocabWords = sortVocabByTextAppearance(
     lessonVocabWords.filter((word) => word.supplementary),
-    currentLevelText,
+    allLevelsSource,
   );
 
   const playSentence = async (sentence, sentenceIndex) => {
