@@ -5,7 +5,7 @@ import '../styles/radical-discovery.css';
 import { formatPinyinDisplay, extractToneAccent } from '../lib/pinyinDisplay.js';
 import { segmentLessonText } from '../lib/lessonTextSegmentation.js';
 import { getTraditionalChar } from '../lib/traditionalForm.js';
-import { sortVocabByTextAppearance } from '../lib/vocabularyOrder.js';
+import { sortVocabByLessonOrder } from '../lib/vocabularyOrder.js';
 import { contextReadings, wordPinyinInContext } from '../lib/contextPinyin.js';
 import WordCardPopover from './WordCardPopover.jsx';
 import { filledLevels, levelTexts } from '../lib/lessonLevels.js';
@@ -244,12 +244,15 @@ export default function LessonTextView({
   // Sorted by where each one first appears in the text instead of
   // insertion/authoring order - matches the order the child actually
   // reads them in, and stays correct automatically as the text is edited.
-  const coreVocabWords = sortVocabByTextAppearance(
+  // Anna's order when the lesson has one (curated lessons), else the text order.
+  const coreVocabWords = sortVocabByLessonOrder(
     [...characterEntries, ...lessonVocabWords].filter((word) => !word.supplementary),
+    lesson?.vocabularyOrder,
     allLevelsSource,
   );
-  const supplementaryVocabWords = sortVocabByTextAppearance(
+  const supplementaryVocabWords = sortVocabByLessonOrder(
     [...characterEntries, ...lessonVocabWords].filter((word) => word.supplementary),
+    lesson?.vocabularyOrder,
     allLevelsSource,
   );
 
