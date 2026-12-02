@@ -25,6 +25,8 @@ test('context pinyin: otherwise the data pinyin stays', () => {
   assert.deepEqual(contextReadings('天一', ['tiān', 'yī']), ['tiān', 'yī']);
   assert.deepEqual(contextReadings('你好', []), ['nǐ', 'hǎo'], 'no data: pinyin-pro');
   assert.equal(wordPinyinInContext('女儿', 'nǚér'), 'nǚ ér');
+  assert.equal(wordPinyinInContext('了', 'le5'), 'le', 'a character alone keeps its data pinyin, not the rare liǎo');
+  assert.equal(wordPinyinInContext('长', 'cháng'), 'cháng');
 });
 
 test('context pinyin: the readings met in the words, not the rare ones', () => {

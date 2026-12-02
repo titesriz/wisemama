@@ -47,6 +47,10 @@ export function contextReadings(text, dataReadings = []) {
  * with spaces.
  */
 export function wordPinyinInContext(hanzi, dataPinyin = '') {
+  // A character alone has no context: its data pinyin (了 le, not the rare liǎo).
+  if (Array.from(String(hanzi || '')).length === 1 && dataPinyin) {
+    return formatPinyinDisplay(String(dataPinyin).replace(/u:/gi, 'ü'));
+  }
   const syllables = parseWordPinyin(dataPinyin, hanzi);
   const data = syllables ? syllables.map((syllable) => (syllable.erhua ? 'r' : writtenForm(syllable))) : [];
   return contextReadings(hanzi, data).filter(Boolean).join(' ');
