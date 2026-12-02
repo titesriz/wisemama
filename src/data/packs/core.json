@@ -251,35 +251,35 @@
       "们": "card-lesson-1771504726854-cyhe-14"
     },
     "createdDate": "2026-03-16T15:38:51.269Z",
-    "lastUpdated": "2026-12-02T13:04:10.468Z",
+    "lastUpdated": "2026-12-02T13:05:47.731Z",
     "vocabularyRefs": [
       {
         "hanzi": "老师",
-        "supplementary": false
+        "supplementary": true
       },
       {
         "hanzi": "您早",
-        "supplementary": false
+        "supplementary": true
       },
       {
         "hanzi": "你好",
-        "supplementary": false
+        "supplementary": true
       },
       {
         "hanzi": "再见",
-        "supplementary": false
+        "supplementary": true
       },
       {
         "hanzi": "学生",
-        "supplementary": false
+        "supplementary": true
       },
       {
         "hanzi": "小朋友",
-        "supplementary": false
+        "supplementary": true
       },
       {
         "hanzi": "同学们",
-        "supplementary": false
+        "supplementary": true
       }
     ],
     "packId": "core",
@@ -290,6 +290,28 @@
       {
         "sourceText": "老师早!\n学生早！\n小朋友们早！\n同学们早！"
       }
+    ],
+    "vocabularyOrder": [
+      "老",
+      "师",
+      "您",
+      "早",
+      "好",
+      "再",
+      "见",
+      "同",
+      "学",
+      "生",
+      "小",
+      "朋",
+      "友",
+      "老师",
+      "您早",
+      "你好",
+      "再见",
+      "学生",
+      "小朋友",
+      "同学们"
     ]
   },
   {
