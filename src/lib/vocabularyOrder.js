@@ -10,6 +10,36 @@
  * Anna set it; the entries it does not list come after, by where they
  * appear in the text (sortVocabByTextAppearance). No order: the text order.
  */
+/**
+ * Characters Anna hid from a lesson's vocabulary (lesson.hiddenVocabulary:
+ * [hanzi], 02/12/2026): out of its lists, its fiches, its writing and its
+ * dictation; still in its texts, its cards and its other exercises.
+ */
+export function withoutHiddenVocab(entries, hidden = []) {
+  const set = new Set(Array.isArray(hidden) ? hidden : []);
+  return set.size ? entries.filter((entry) => !set.has(entry.hanzi)) : entries;
+}
+
+/**
+ * For each character of a lesson, the first earlier lesson (by the given
+ * order) that has it - the hint "déjà vu en Leçon 2" of the editor.
+ * Lessons: [{ id, title, cards: [{ hanzi }] }], already ordered.
+ */
+export function charactersSeenBefore(lesson, orderedLessons = []) {
+  const seen = new Map();
+  for (const other of orderedLessons) {
+    if (other.id === lesson?.id) break;
+    (other.cards || []).forEach((card) => {
+      if (card?.hanzi && !seen.has(card.hanzi)) seen.set(card.hanzi, other.title || '');
+    });
+  }
+  const result = new Map();
+  (lesson?.cards || []).forEach((card) => {
+    if (seen.has(card.hanzi)) result.set(card.hanzi, seen.get(card.hanzi));
+  });
+  return result;
+}
+
 export function sortVocabByLessonOrder(entries, order = [], sourceText = '') {
   const position = new Map((Array.isArray(order) ? order : []).map((hanzi, index) => [hanzi, index]));
   if (!position.size) return sortVocabByTextAppearance(entries, sourceText);

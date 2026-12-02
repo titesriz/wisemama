@@ -5,7 +5,7 @@ import '../styles/radical-discovery.css';
 import { formatPinyinDisplay, extractToneAccent } from '../lib/pinyinDisplay.js';
 import { segmentLessonText } from '../lib/lessonTextSegmentation.js';
 import { getTraditionalChar } from '../lib/traditionalForm.js';
-import { sortVocabByLessonOrder } from '../lib/vocabularyOrder.js';
+import { sortVocabByLessonOrder, withoutHiddenVocab } from '../lib/vocabularyOrder.js';
 import { contextReadings, wordPinyinInContext } from '../lib/contextPinyin.js';
 import WordCardPopover from './WordCardPopover.jsx';
 import { filledLevels, levelTexts } from '../lib/lessonLevels.js';
@@ -232,7 +232,8 @@ export default function LessonTextView({
   const supplementaryChars = new Set((lesson?.vocabularyRefs || [])
     .filter((ref) => ref?.supplementary && Array.from(ref.hanzi || '').length === 1)
     .map((ref) => ref.hanzi));
-  const characterEntries = (lesson?.cards || [])
+  // Characters Anna hid from this lesson's lists stay out of them.
+  const characterEntries = withoutHiddenVocab(lesson?.cards || [], lesson?.hiddenVocabulary)
     .map((card) => ({
     id: card.id,
     hanzi: card.hanzi,

@@ -35,6 +35,7 @@ export const LESSON_FIELDS = [
   'characterRefs',
   'vocabularyRefs',
   'vocabularyOrder',
+  'hiddenVocabulary',
   'notes',
   'sentenceAudios',
   'cardMap',

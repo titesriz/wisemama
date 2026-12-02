@@ -14,3 +14,20 @@ test('vocabulary order: the curated order wins, the others after by the text', (
   assert.deepEqual(sortVocabByLessonOrder(entries, ['大', '家', '大家'], text).map((e) => e.hanzi), ['大', '家', '大家', '一', '数']);
   assert.deepEqual(sortVocabByLessonOrder(entries, ['数', '无'], text).map((e) => e.hanzi), ['数', '一', '大家', '大', '家'], 'an unknown hanzi in the order is ignored');
 });
+
+import { withoutHiddenVocab, charactersSeenBefore } from './vocabularyOrder.js';
+
+test('hidden vocabulary: the hidden characters leave the list', () => {
+  assert.deepEqual(withoutHiddenVocab(entries, ['大', '一']).map((e) => e.hanzi), ['数', '大家', '家']);
+  assert.equal(withoutHiddenVocab(entries, []), entries);
+  assert.equal(withoutHiddenVocab(entries, undefined), entries);
+});
+
+test('hidden vocabulary: the earlier lesson where a character was seen', () => {
+  const l1 = { id: 'a', title: 'Leçon 1', cards: [{ hanzi: '一' }] };
+  const l2 = { id: 'b', title: 'Leçon 2', cards: [{ hanzi: '你' }, { hanzi: '们' }] };
+  const l3 = { id: 'c', title: 'Leçon 3', cards: [{ hanzi: '你' }, { hanzi: '们' }, { hanzi: '老' }] };
+  const l4 = { id: 'd', title: 'Leçon 4', cards: [{ hanzi: '老' }] };
+  assert.deepEqual([...charactersSeenBefore(l3, [l1, l2, l3, l4])], [['你', 'Leçon 2'], ['们', 'Leçon 2']]);
+  assert.deepEqual([...charactersSeenBefore(l1, [l1, l2, l3, l4])], []);
+});

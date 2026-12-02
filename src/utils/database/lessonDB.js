@@ -81,6 +81,9 @@ export function createLesson(data = {}) {
     ...(Array.isArray(data.extraLevels) && data.extraLevels.length ? { extraLevels: data.extraLevels } : {}),
     characterRefs: data.characterRefs || [],
     vocabularyRefs: data.vocabularyRefs || [],
+    // Anna's curated order and hidden characters follow a duplicated lesson.
+    ...(Array.isArray(data.vocabularyOrder) && data.vocabularyOrder.length ? { vocabularyOrder: data.vocabularyOrder } : {}),
+    ...(Array.isArray(data.hiddenVocabulary) && data.hiddenVocabulary.length ? { hiddenVocabulary: data.hiddenVocabulary } : {}),
     sentenceAudios: data.sentenceAudios || [],
     notes: data.notes || '',
     cardMap: data.cardMap || {},

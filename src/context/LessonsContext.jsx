@@ -229,6 +229,8 @@ function normalizeLesson(lesson, index = 0) {
     vocabularyRefs,
     // Anna's order of the vocabulary lists ([hanzi]); empty: the text order.
     vocabularyOrder: Array.isArray(lesson?.vocabularyOrder) ? lesson.vocabularyOrder.filter((hanzi) => typeof hanzi === 'string') : [],
+    // Characters Anna hid from the lists and fiches of this lesson ([hanzi]).
+    hiddenVocabulary: Array.isArray(lesson?.hiddenVocabulary) ? lesson.hiddenVocabulary.filter((hanzi) => typeof hanzi === 'string') : [],
     packId: safeString(lesson?.packId, ''),
     published: Boolean(lesson?.published),
   };

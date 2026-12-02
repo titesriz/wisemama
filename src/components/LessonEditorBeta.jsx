@@ -10,7 +10,7 @@ import { buildLessonsSyncEnvelope, extractLessonsFromPayload, isSyncEnvelope } f
 import { useUiSounds } from '../hooks/useUiSounds.js';
 import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 import { normalizeLessonText, segmentLessonText } from '../lib/lessonTextSegmentation.js';
-import { sortVocabByTextAppearance } from '../lib/vocabularyOrder.js';
+import { sortVocabByTextAppearance, charactersSeenBefore } from '../lib/vocabularyOrder.js';
 import { speakHanzi } from '../lib/ttsFallback.js';
 import { getLessonsByOrder, normalizeLessonOrder } from '../utils/lessons/lessonOrder.js';
 import { getAllWords as getAllVocabWords, upsertWord as upsertVocabWord } from '../utils/database/vocabularyDB.js';
@@ -381,6 +381,26 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
     syncCardsDraftFrom(updated);
     setVocabQuery('');
     applyStatus(`Mot de vocabulaire ajoute au niveau ${activeLevelIndex + 1}.`);
+  };
+
+  // Characters hidden from the lesson's lists and fiches (they stay in its
+  // texts and cards). Hint: the earlier lesson where each one was seen.
+  const hiddenVocabulary = selectedLesson?.hiddenVocabulary || [];
+  const seenBefore = useMemo(
+    () => (selectedLesson ? charactersSeenBefore(selectedLesson, orderedLessons) : new Map()),
+    [selectedLesson, orderedLessons],
+  );
+  const toggleHiddenCharacter = (hanzi) => {
+    if (!selectedLessonId) return;
+    if (readOnly) {
+      applyStatus('Lecon publiee : duplique-la pour la modifier.', 'error');
+      return;
+    }
+    const hide = !hiddenVocabulary.includes(hanzi);
+    const next = hide ? [...hiddenVocabulary, hanzi] : hiddenVocabulary.filter((char) => char !== hanzi);
+    const updated = updateLesson(selectedLessonId, { hiddenVocabulary: next });
+    if (updated) syncCardsDraftFrom(updated);
+    applyStatus(hide ? `${hanzi} masqué des listes et des fiches.` : `${hanzi} de nouveau dans les listes.`);
   };
 
   const removeVocabWord = (hanzi) => {
@@ -1235,6 +1255,36 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
                 <span className="parent-empty">Aucun mot de vocabulaire pour ce niveau.</span>
               ) : null}
             </div>
+            {selectedLesson?.cards?.length ? (
+              <div className="lesson-hidden-vocab" id="lesson-edit-hidden-vocabulary">
+                <h4>Caractères dans les listes et les fiches</h4>
+                <p className="lesson-hidden-vocab-help">
+                  Toucher un caractère pour le masquer des listes de vocabulaire, des fiches, de l'écriture et de la dictée
+                  de cette leçon. Il reste dans les textes et les autres exercices.
+                </p>
+                <div className="lesson-preview-vocab-list">
+                  {selectedLesson.cards.map((card) => {
+                    const hidden = hiddenVocabulary.includes(card.hanzi);
+                    const seenIn = seenBefore.get(card.hanzi);
+                    return (
+                      <button
+                        key={card.id || card.hanzi}
+                        type="button"
+                        className={`lesson-text-vocab-chip ui-pressable lesson-hidden-vocab-chip ${hidden ? 'is-hidden' : ''}`}
+                        aria-pressed={hidden}
+                        title={`${hidden ? 'Masqué - toucher pour le remettre' : 'Toucher pour le masquer'}${seenIn ? ` · déjà vu : ${seenIn}` : ''}`}
+                        onClick={() => toggleHiddenCharacter(card.hanzi)}
+                        disabled={readOnly}
+                      >
+                        <span className="lesson-hidden-vocab-hanzi">{card.hanzi}</span>
+                        {seenIn ? <small className="lesson-hidden-vocab-seen">déjà vu : {seenIn.split(' - ')[0]}</small> : null}
+                        {hidden ? <small className="lesson-hidden-vocab-state">masqué</small> : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
             {selectedLessonId ? (
               <div className="lesson-vocab-add">
                 <label className="lesson-vocab-supplementary-toggle">

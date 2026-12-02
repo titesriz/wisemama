@@ -5388,6 +5388,44 @@ body {
   background: #eefcfb;
 }
 
+/* Lesson editor: characters hidden from the lists and fiches. */
+.lesson-hidden-vocab {
+  margin-top: 14px;
+}
+
+.lesson-hidden-vocab-help {
+  margin: 4px 0 8px;
+  font-size: 0.85rem;
+  color: #6b6b7b;
+}
+
+.lesson-hidden-vocab-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.lesson-hidden-vocab-hanzi {
+  font-size: 1.2rem;
+}
+
+.lesson-hidden-vocab-seen,
+.lesson-hidden-vocab-state {
+  font-size: 0.7rem;
+  color: #6b6b7b;
+}
+
+.lesson-hidden-vocab-chip.is-hidden {
+  border-style: dashed;
+  background: #f3f3f6;
+}
+
+.lesson-hidden-vocab-chip.is-hidden .lesson-hidden-vocab-hanzi {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
 .lesson-vocab-add {
   margin-top: 10px;
   display: grid;

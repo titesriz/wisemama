@@ -1,3 +1,4 @@
+import { withoutHiddenVocab } from './lib/vocabularyOrder.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import AudioStandaloneUI from './components/AudioStandaloneUI.jsx';
 import CoachMark from './components/CoachMark.jsx';
@@ -178,7 +179,9 @@ function getCardKey(lessonId, cardId) {
 // otherwise a lesson with many characters buries its vocabulary at the very
 // end of the deck, several clicks past where a reader would stop looking.
 function buildLessonWordSet(lesson) {
-  const cards = lesson?.cards || [];
+  // Characters Anna hid from the lesson's vocabulary: no fiche, no writing,
+  // no dictation for them here.
+  const cards = withoutHiddenVocab(lesson?.cards || [], lesson?.hiddenVocabulary);
   const vocabulary = lesson?.vocabulary || [];
   const cardOrderIndex = new Map(cards.map((card, index) => [card.hanzi, index]));
   const vocabByLastCharIndex = new Map();
