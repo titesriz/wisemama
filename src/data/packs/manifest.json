@@ -8,5 +8,10 @@
     "id": "hsk1",
     "name": "HSK 1 (vocabulaire)",
     "description": "Les 150 mots du HSK niveau 1, classes par categorie grammaticale."
+  },
+  {
+    "id": "hsk1-lessons",
+    "name": "HSK 1 – leçons",
+    "description": "Le nouveau HSK (2025), niveau 1 : ses caractères en 25 leçons, du plus simple au plus difficile."
   }
 ]
