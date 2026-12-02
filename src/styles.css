@@ -3609,6 +3609,16 @@ body {
   line-height: 1;
 }
 
+/* Over the vocabulary lists: Pinyin and Traduction pills side by side,
+   the open one's options on a full line below. */
+.lesson-text-vocab-toggle-row.is-stuck {
+  gap: 8px;
+}
+
+.lesson-text-vocab-options {
+  flex: 1 1 100%;
+}
+
 .lesson-text-pinyin-floating {
   flex-wrap: nowrap;
 }
