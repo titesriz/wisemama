@@ -165,7 +165,10 @@ export default function LessonTextView({
     const handleScroll = () => {
       const scrolled = window.scrollY > SCROLL_THRESHOLD;
       setIsScrolled(scrolled);
-      if (!scrolled) setPinyinCapsuleExpanded(false);
+      if (!scrolled) {
+        setPinyinCapsuleExpanded(false);
+        setTranslationCapsuleExpanded(false);
+      }
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
@@ -612,25 +615,30 @@ export default function LessonTextView({
 
           {coreVocabWords.length > 0 || supplementaryVocabWords.length > 0 ? (
             <>
-              <div className="lesson-text-top-row lesson-text-vocab-toggle-row">
-                <button
-                  type="button"
-                  className="pinyin-float-btn ui-pressable"
-                  onClick={() => setTranslationCapsuleExpanded((prev) => !prev)}
-                  aria-label="Options traduction"
-                  aria-expanded={translationCapsuleExpanded}
-                >
-                  <span aria-hidden="true">🌐</span> Traduction
-                </button>
-                {translationCapsuleExpanded ? (
+              {/* Same behaviour as the pinyin row: the options are shown at
+                  the top of the page; once scrolled, the row folds into a
+                  "Traduction" pill that stays stuck under the header. */}
+              <div className={`lesson-text-top-row lesson-text-sticky-instructions lesson-text-vocab-toggle-row${isScrolled ? ' lesson-text-pinyin-floating' : ''}`}>
+                {isScrolled ? (
+                  <button
+                    type="button"
+                    className="pinyin-float-btn ui-pressable"
+                    onClick={() => setTranslationCapsuleExpanded((prev) => !prev)}
+                    aria-label="Options traduction"
+                    aria-expanded={translationCapsuleExpanded}
+                  >
+                    <span aria-hidden="true">🌐</span> Traduction
+                  </button>
+                ) : null}
+                {!isScrolled || translationCapsuleExpanded ? (
                   <div className="pinyin-toggle" role="radiogroup" aria-label="Mode traduction">
                     <label className="toggle-option">
                       <input type="radio" name="vocabTranslationMode" value="shown" checked={showVocabTranslation} onChange={() => setShowVocabTranslation(true)} />
-                      <span className="radio-label"><span className="radio-icon">🟢</span>Afficher</span>
+                      <span className="radio-label"><span className="radio-icon">🟢</span>{isScrolled ? 'Afficher' : 'Afficher la traduction'}</span>
                     </label>
                     <label className="toggle-option">
                       <input type="radio" name="vocabTranslationMode" value="hidden" checked={!showVocabTranslation} onChange={() => setShowVocabTranslation(false)} />
-                      <span className="radio-label"><span className="radio-icon">⚪</span>Masquer</span>
+                      <span className="radio-label"><span className="radio-icon">⚪</span>{isScrolled ? 'Masquer' : 'Masquer la traduction'}</span>
                     </label>
                   </div>
                 ) : null}
