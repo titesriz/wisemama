@@ -251,7 +251,7 @@
       "们": "card-lesson-1771504726854-cyhe-14"
     },
     "createdDate": "2026-03-16T15:38:51.269Z",
-    "lastUpdated": "2026-12-02T13:05:47.731Z",
+    "lastUpdated": "2026-12-02T20:30:27.422Z",
     "vocabularyRefs": [
       {
         "hanzi": "老师",
@@ -312,6 +312,10 @@
       "学生",
       "小朋友",
       "同学们"
+    ],
+    "hiddenVocabulary": [
+      "你",
+      "们"
     ]
   },
   {
