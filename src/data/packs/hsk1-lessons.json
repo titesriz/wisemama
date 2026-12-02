@@ -56,5 +56,3352 @@
     "packId": "hsk1-lessons",
     "createdDate": "2026-12-02T21:25:00.492Z",
     "lastUpdated": "2026-12-02T21:25:00.492Z"
+  },
+  {
+    "id": "lesson-1796247522743-2-lg57",
+    "globalLessonId": "02ac8d0a-6db4-4c42-96c6-ba0288292632",
+    "order": 202,
+    "title": "HSK 1 · Leçon 2 - Les gens",
+    "description": "Les personnes",
+    "sourceText": "一个大人。\n一个女人。\n一个女儿。",
+    "extraLevels": [
+      {
+        "sourceText": "一个人，三个人。\n大口，小口。"
+      },
+      {
+        "sourceText": "十个人：\n五个大人，五个小人儿。\n女人生了一个儿子。"
+      }
+    ],
+    "characterRefs": [
+      "一",
+      "个",
+      "大",
+      "人",
+      "女",
+      "儿",
+      "三",
+      "口",
+      "小",
+      "十",
+      "五",
+      "生",
+      "了",
+      "子"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "儿子",
+        "supplementary": true
+      },
+      {
+        "hanzi": "女儿",
+        "supplementary": true
+      }
+    ],
+    "vocabularyOrder": [
+      "人",
+      "大",
+      "小",
+      "女",
+      "子",
+      "口",
+      "儿",
+      "个",
+      "了",
+      "生",
+      "儿子",
+      "女儿"
+    ],
+    "hiddenVocabulary": [
+      "一",
+      "三",
+      "十",
+      "五"
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "一": "card-lesson-1796247522743-2-lg57-0",
+      "个": "card-lesson-1796247522743-2-lg57-1",
+      "大": "card-lesson-1796247522743-2-lg57-2",
+      "人": "card-lesson-1796247522743-2-lg57-3",
+      "女": "card-lesson-1796247522743-2-lg57-4",
+      "儿": "card-lesson-1796247522743-2-lg57-5",
+      "三": "card-lesson-1796247522743-2-lg57-6",
+      "口": "card-lesson-1796247522743-2-lg57-7",
+      "小": "card-lesson-1796247522743-2-lg57-8",
+      "十": "card-lesson-1796247522743-2-lg57-9",
+      "五": "card-lesson-1796247522743-2-lg57-10",
+      "生": "card-lesson-1796247522743-2-lg57-11",
+      "了": "card-lesson-1796247522743-2-lg57-12",
+      "子": "card-lesson-1796247522743-2-lg57-13"
+    },
+    "packId": "hsk1-lessons",
+    "createdDate": "2026-12-02T21:38:42.741Z",
+    "lastUpdated": "2026-12-02T21:41:07.193Z"
+  },
+  {
+    "id": "lesson-1796247522744-3-40pu",
+    "globalLessonId": "b0f5cdc6-31dc-455c-a663-6fadcb8f7deb",
+    "order": 203,
+    "title": "HSK 1 · Leçon 3 - Bonjour !",
+    "description": "Se saluer",
+    "sourceText": "我，你，他，她。\n我们，你们，他们，她们。",
+    "extraLevels": [
+      {
+        "sourceText": "你好！\n你好吗？\n我很好。你也好吗？\n我也很好。"
+      },
+      {
+        "sourceText": "你和他好吗？\n我很好，他不好。\n她好吗？\n她也不好。\n我们好，他们也好。"
+      }
+    ],
+    "characterRefs": [
+      "我",
+      "你",
+      "他",
+      "她",
+      "们",
+      "好",
+      "吗",
+      "很",
+      "也",
+      "和",
+      "不"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "你好",
+        "supplementary": true
+      },
+      {
+        "hanzi": "你们",
+        "supplementary": true
+      },
+      {
+        "hanzi": "他们",
+        "supplementary": true
+      },
+      {
+        "hanzi": "她们",
+        "supplementary": true
+      },
+      {
+        "hanzi": "我们",
+        "supplementary": true
+      }
+    ],
+    "vocabularyOrder": [
+      "我",
+      "你",
+      "他",
+      "她",
+      "们",
+      "好",
+      "不",
+      "也",
+      "吗",
+      "很",
+      "和",
+      "你好",
+      "你们",
+      "他们",
+      "她们",
+      "我们"
+    ],
+    "hiddenVocabulary": [],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "我": "card-lesson-1796247522744-3-40pu-0",
+      "你": "card-lesson-1796247522744-3-40pu-1",
+      "他": "card-lesson-1796247522744-3-40pu-2",
+      "她": "card-lesson-1796247522744-3-40pu-3",
+      "们": "card-lesson-1796247522744-3-40pu-4",
+      "好": "card-lesson-1796247522744-3-40pu-5",
+      "吗": "card-lesson-1796247522744-3-40pu-6",
+      "很": "card-lesson-1796247522744-3-40pu-7",
+      "也": "card-lesson-1796247522744-3-40pu-8",
+      "和": "card-lesson-1796247522744-3-40pu-9",
+      "不": "card-lesson-1796247522744-3-40pu-10"
+    },
+    "packId": "hsk1-lessons",
+    "createdDate": "2026-12-02T21:38:42.741Z",
+    "lastUpdated": "2026-12-02T21:41:07.193Z"
+  },
+  {
+    "id": "lesson-1796247522744-4-yte5",
+    "globalLessonId": "ddec1252-dbe0-4394-b92f-3985699406c9",
+    "order": 204,
+    "title": "HSK 1 · Leçon 4 - Les jours",
+    "description": "Aujourd’hui, demain, hier",
+    "sourceText": "今天，明天，昨天。\n今年，明年。",
+    "extraLevels": [
+      {
+        "sourceText": "今天一月一号。\n明天一月二号。\n昨天十二月三十一号。"
+      },
+      {
+        "sourceText": "星期一，星期二，星期三，星期四，星期五，星期六，星期天。\n今天星期六，明天星期日。\n白天，我很好。"
+      }
+    ],
+    "characterRefs": [
+      "今",
+      "天",
+      "明",
+      "昨",
+      "年",
+      "一",
+      "月",
+      "号",
+      "二",
+      "十",
+      "三",
+      "星",
+      "期",
+      "四",
+      "五",
+      "六",
+      "日",
+      "白",
+      "我",
+      "很",
+      "好"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "白天",
+        "supplementary": true
+      },
+      {
+        "hanzi": "今年",
+        "supplementary": true
+      },
+      {
+        "hanzi": "今天",
+        "supplementary": true
+      },
+      {
+        "hanzi": "明年",
+        "supplementary": true
+      },
+      {
+        "hanzi": "明天",
+        "supplementary": true
+      },
+      {
+        "hanzi": "星期",
+        "supplementary": true
+      },
+      {
+        "hanzi": "星期日",
+        "supplementary": true
+      },
+      {
+        "hanzi": "星期天",
+        "supplementary": true
+      },
+      {
+        "hanzi": "昨天",
+        "supplementary": true
+      }
+    ],
+    "vocabularyOrder": [
+      "日",
+      "月",
+      "年",
+      "天",
+      "今",
+      "明",
+      "昨",
+      "星",
+      "期",
+      "白",
+      "号",
+      "白天",
+      "今年",
+      "今天",
+      "明年",
+      "明天",
+      "星期",
+      "星期日",
+      "星期天",
+      "昨天"
+    ],
+    "hiddenVocabulary": [
+      "一",
+      "二",
+      "十",
+      "三",
+      "四",
+      "五",
+      "六",
+      "我",
+      "很",
+      "好"
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "今": "card-lesson-1796247522744-4-yte5-0",
+      "天": "card-lesson-1796247522744-4-yte5-1",
+      "明": "card-lesson-1796247522744-4-yte5-2",
+      "昨": "card-lesson-1796247522744-4-yte5-3",
+      "年": "card-lesson-1796247522744-4-yte5-4",
+      "一": "card-lesson-1796247522744-4-yte5-5",
+      "月": "card-lesson-1796247522744-4-yte5-6",
+      "号": "card-lesson-1796247522744-4-yte5-7",
+      "二": "card-lesson-1796247522744-4-yte5-8",
+      "十": "card-lesson-1796247522744-4-yte5-9",
+      "三": "card-lesson-1796247522744-4-yte5-10",
+      "星": "card-lesson-1796247522744-4-yte5-11",
+      "期": "card-lesson-1796247522744-4-yte5-12",
+      "四": "card-lesson-1796247522744-4-yte5-13",
+      "五": "card-lesson-1796247522744-4-yte5-14",
+      "六": "card-lesson-1796247522744-4-yte5-15",
+      "日": "card-lesson-1796247522744-4-yte5-16",
+      "白": "card-lesson-1796247522744-4-yte5-17",
+      "我": "card-lesson-1796247522744-4-yte5-18",
+      "很": "card-lesson-1796247522744-4-yte5-19",
+      "好": "card-lesson-1796247522744-4-yte5-20"
+    },
+    "packId": "hsk1-lessons",
+    "createdDate": "2026-12-02T21:38:42.741Z",
+    "lastUpdated": "2026-12-02T21:41:07.193Z"
+  },
+  {
+    "id": "lesson-1796247522744-5-q94a",
+    "globalLessonId": "160a8ad9-2c10-4f60-b823-ef922a81c1f5",
+    "order": 205,
+    "title": "HSK 1 · Leçon 5 - Comment tu t’appelles ?",
+    "description": "Se présenter",
+    "sourceText": "你叫什么名字？\n我叫小明。你呢？\n我叫天天。",
+    "extraLevels": [
+      {
+        "sourceText": "他是谁？\n他是我的儿子。\n她是谁？\n她是我的女儿。"
+      },
+      {
+        "sourceText": "他是男的，她是女的。\n我的儿子叫小明，我的女儿叫天天。"
+      }
+    ],
+    "characterRefs": [
+      "你",
+      "叫",
+      "什",
+      "么",
+      "名",
+      "字",
+      "我",
+      "小",
+      "明",
+      "呢",
+      "天",
+      "他",
+      "是",
+      "谁",
+      "的",
+      "儿",
+      "子",
+      "她",
+      "女",
+      "男"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "名字",
+        "supplementary": true
+      },
+      {
+        "hanzi": "什么",
+        "supplementary": true
+      }
+    ],
+    "vocabularyOrder": [
+      "是",
+      "叫",
+      "什",
+      "么",
+      "名",
+      "字",
+      "谁",
+      "呢",
+      "的",
+      "男",
+      "名字",
+      "什么"
+    ],
+    "hiddenVocabulary": [
+      "你",
+      "我",
+      "小",
+      "明",
+      "天",
+      "他",
+      "儿",
+      "子",
+      "她",
+      "女"
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "你": "card-lesson-1796247522744-5-q94a-0",
+      "叫": "card-lesson-1796247522744-5-q94a-1",
+      "什": "card-lesson-1796247522744-5-q94a-2",
+      "么": "card-lesson-1796247522744-5-q94a-3",
+      "名": "card-lesson-1796247522744-5-q94a-4",
+      "字": "card-lesson-1796247522744-5-q94a-5",
+      "我": "card-lesson-1796247522744-5-q94a-6",
+      "小": "card-lesson-1796247522744-5-q94a-7",
+      "明": "card-lesson-1796247522744-5-q94a-8",
+      "呢": "card-lesson-1796247522744-5-q94a-9",
+      "天": "card-lesson-1796247522744-5-q94a-10",
+      "他": "card-lesson-1796247522744-5-q94a-11",
+      "是": "card-lesson-1796247522744-5-q94a-12",
+      "谁": "card-lesson-1796247522744-5-q94a-13",
+      "的": "card-lesson-1796247522744-5-q94a-14",
+      "儿": "card-lesson-1796247522744-5-q94a-15",
+      "子": "card-lesson-1796247522744-5-q94a-16",
+      "她": "card-lesson-1796247522744-5-q94a-17",
+      "女": "card-lesson-1796247522744-5-q94a-18",
+      "男": "card-lesson-1796247522744-5-q94a-19"
+    },
+    "packId": "hsk1-lessons",
+    "createdDate": "2026-12-02T21:38:42.741Z",
+    "lastUpdated": "2026-12-02T21:41:07.193Z"
+  },
+  {
+    "id": "lesson-1796247522744-6-6fuz",
+    "globalLessonId": "528e9637-c698-45a4-ad5e-b011231e5c08",
+    "order": 206,
+    "title": "HSK 1 · Leçon 6 - Le chinois",
+    "description": "La langue chinoise",
+    "sourceText": "中国，中文。\n汉语，汉字。",
+    "extraLevels": [
+      {
+        "sourceText": "你会说汉语吗？\n我会说汉语。\n你会写汉字吗？\n我会写“中”字。"
+      },
+      {
+        "sourceText": "我是小学生，我学习汉语。\n我会说中文，也会写汉字。"
+      }
+    ],
+    "characterRefs": [
+      "中",
+      "国",
+      "文",
+      "汉",
+      "语",
+      "字",
+      "你",
+      "会",
+      "说",
+      "吗",
+      "我",
+      "写",
+      "是",
+      "小",
+      "学",
+      "生",
+      "习",
+      "也"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "大学",
+        "supplementary": true
+      },
+      {
+        "hanzi": "大学生",
+        "supplementary": true
+      },
+      {
+        "hanzi": "汉语",
+        "supplementary": true
+      },
+      {
+        "hanzi": "汉字",
+        "supplementary": true
+      },
+      {
+        "hanzi": "小学",
+        "supplementary": true
+      },
+      {
+        "hanzi": "小学生",
+        "supplementary": true
+      },
+      {
+        "hanzi": "学生",
+        "supplementary": true
+      },
+      {
+        "hanzi": "学习",
+        "supplementary": true
+      },
+      {
+        "hanzi": "中国",
+        "supplementary": true
+      },
+      {
+        "hanzi": "中文",
+        "supplementary": true
+      },
+      {
+        "hanzi": "中学",
+        "supplementary": true
+      },
+      {
+        "hanzi": "中学生",
+        "supplementary": true
+      }
+    ],
+    "vocabularyOrder": [
+      "中",
+      "国",
+      "文",
+      "汉",
+      "语",
+      "说",
+      "写",
+      "学",
+      "会",
+      "习",
+      "大学",
+      "大学生",
+      "汉语",
+      "汉字",
+      "小学",
+      "小学生",
+      "学生",
+      "学习",
+      "中国",
+      "中文",
+      "中学",
+      "中学生"
+    ],
+    "hiddenVocabulary": [
+      "字",
+      "你",
+      "吗",
+      "我",
+      "是",
+      "小",
+      "生",
+      "也",
+      "大"
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "中": "card-lesson-1796247522744-6-6fuz-0",
+      "国": "card-lesson-1796247522744-6-6fuz-1",
+      "文": "card-lesson-1796247522744-6-6fuz-2",
+      "汉": "card-lesson-1796247522744-6-6fuz-3",
+      "语": "card-lesson-1796247522744-6-6fuz-4",
+      "字": "card-lesson-1796247522744-6-6fuz-5",
+      "你": "card-lesson-1796247522744-6-6fuz-6",
+      "会": "card-lesson-1796247522744-6-6fuz-7",
+      "说": "card-lesson-1796247522744-6-6fuz-8",
+      "吗": "card-lesson-1796247522744-6-6fuz-9",
+      "我": "card-lesson-1796247522744-6-6fuz-10",
+      "写": "card-lesson-1796247522744-6-6fuz-11",
+      "是": "card-lesson-1796247522744-6-6fuz-12",
+      "小": "card-lesson-1796247522744-6-6fuz-13",
+      "学": "card-lesson-1796247522744-6-6fuz-14",
+      "生": "card-lesson-1796247522744-6-6fuz-15",
+      "习": "card-lesson-1796247522744-6-6fuz-16",
+      "也": "card-lesson-1796247522744-6-6fuz-17"
+    },
+    "packId": "hsk1-lessons",
+    "createdDate": "2026-12-02T21:38:42.741Z",
+    "lastUpdated": "2026-12-02T21:41:07.193Z"
+  },
+  {
+    "id": "lesson-1796247522744-7-k7w6",
+    "globalLessonId": "143b52b9-08c9-400a-9415-105dc037fc31",
+    "order": 207,
+    "title": "HSK 1 · Leçon 7 - Ma famille",
+    "description": "La famille",
+    "sourceText": "爸爸，妈妈。\n哥哥，姐姐，弟弟，妹妹。",
+    "extraLevels": [
+      {
+        "sourceText": "你有哥哥吗？\n我有哥哥，没有姐姐。\n你有妹妹吗？\n我没有妹妹，我有弟弟。"
+      },
+      {
+        "sourceText": "我家有五个人：爸爸、妈妈、哥哥、妹妹和我。\n我可以学习中文吗？\n可以！"
+      }
+    ],
+    "characterRefs": [
+      "爸",
+      "妈",
+      "哥",
+      "姐",
+      "弟",
+      "妹",
+      "你",
+      "有",
+      "吗",
+      "我",
+      "没",
+      "家",
+      "五",
+      "个",
+      "人",
+      "和",
+      "可",
+      "以",
+      "学",
+      "习",
+      "中",
+      "文"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "爸爸",
+        "supplementary": true
+      },
+      {
+        "hanzi": "大家",
+        "supplementary": true
+      },
+      {
+        "hanzi": "弟弟",
+        "supplementary": true
+      },
+      {
+        "hanzi": "哥哥",
+        "supplementary": true
+      },
+      {
+        "hanzi": "家人",
+        "supplementary": true
+      },
+      {
+        "hanzi": "姐姐",
+        "supplementary": true
+      },
+      {
+        "hanzi": "可以",
+        "supplementary": true
+      },
+      {
+        "hanzi": "妈妈",
+        "supplementary": true
+      },
+      {
+        "hanzi": "妹妹",
+        "supplementary": true
+      },
+      {
+        "hanzi": "有的",
+        "supplementary": true
+      }
+    ],
+    "vocabularyOrder": [
+      "可",
+      "哥",
+      "姐",
+      "弟",
+      "妹",
+      "爸",
+      "妈",
+      "家",
+      "有",
+      "没",
+      "以",
+      "爸爸",
+      "大家",
+      "弟弟",
+      "哥哥",
+      "家人",
+      "姐姐",
+      "可以",
+      "妈妈",
+      "妹妹",
+      "有的"
+    ],
+    "hiddenVocabulary": [
+      "你",
+      "吗",
+      "我",
+      "五",
+      "个",
+      "人",
+      "和",
+      "学",
+      "习",
+      "中",
+      "文",
+      "大",
+      "的"
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "爸": "card-lesson-1796247522744-7-k7w6-0",
+      "妈": "card-lesson-1796247522744-7-k7w6-1",
+      "哥": "card-lesson-1796247522744-7-k7w6-2",
+      "姐": "card-lesson-1796247522744-7-k7w6-3",
+      "弟": "card-lesson-1796247522744-7-k7w6-4",
+      "妹": "card-lesson-1796247522744-7-k7w6-5",
+      "你": "card-lesson-1796247522744-7-k7w6-6",
+      "有": "card-lesson-1796247522744-7-k7w6-7",
+      "吗": "card-lesson-1796247522744-7-k7w6-8",
+      "我": "card-lesson-1796247522744-7-k7w6-9",
+      "没": "card-lesson-1796247522744-7-k7w6-10",
+      "家": "card-lesson-1796247522744-7-k7w6-11",
+      "五": "card-lesson-1796247522744-7-k7w6-12",
+      "个": "card-lesson-1796247522744-7-k7w6-13",
+      "人": "card-lesson-1796247522744-7-k7w6-14",
+      "和": "card-lesson-1796247522744-7-k7w6-15",
+      "可": "card-lesson-1796247522744-7-k7w6-16",
+      "以": "card-lesson-1796247522744-7-k7w6-17",
+      "学": "card-lesson-1796247522744-7-k7w6-18",
+      "习": "card-lesson-1796247522744-7-k7w6-19",
+      "中": "card-lesson-1796247522744-7-k7w6-20",
+      "文": "card-lesson-1796247522744-7-k7w6-21"
+    },
+    "packId": "hsk1-lessons",
+    "createdDate": "2026-12-02T21:38:42.741Z",
+    "lastUpdated": "2026-12-02T21:41:07.193Z"
+  },
+  {
+    "id": "lesson-1796247522745-8-i1yc",
+    "globalLessonId": "7b2cee50-0cc3-4756-a0ee-3fdb3d0b7d74",
+    "order": 208,
+    "title": "HSK 1 · Leçon 8 - Merci, pardon",
+    "description": "La politesse",
+    "sourceText": "谢谢！\n不客气！",
+    "extraLevels": [
+      {
+        "sourceText": "对不起！\n没关系！"
+      },
+      {
+        "sourceText": "您好！\n谢谢您！\n不客气。\n今天天气很好。\n再见！明天见！"
+      }
+    ],
+    "characterRefs": [
+      "谢",
+      "不",
+      "客",
+      "气",
+      "对",
+      "起",
+      "没",
+      "关",
+      "系",
+      "您",
+      "好",
+      "今",
+      "天",
+      "很",
+      "再",
+      "见",
+      "明"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "不客气",
+        "supplementary": true
+      },
+      {
+        "hanzi": "对不起",
+        "supplementary": true
+      },
+      {
+        "hanzi": "没关系",
+        "supplementary": true
+      },
+      {
+        "hanzi": "天气",
+        "supplementary": true
+      },
+      {
+        "hanzi": "谢谢",
+        "supplementary": true
+      },
+      {
+        "hanzi": "再见",
+        "supplementary": true
+      }
+    ],
+    "vocabularyOrder": [
+      "对",
+      "起",
+      "谢",
+      "客",
+      "气",
+      "关",
+      "系",
+      "再",
+      "见",
+      "您",
+      "不客气",
+      "对不起",
+      "没关系",
+      "天气",
+      "谢谢",
+      "再见"
+    ],
+    "hiddenVocabulary": [
+      "不",
+      "没",
+      "好",
+      "今",
+      "天",
+      "很",
+      "明"
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "谢": "card-lesson-1796247522745-8-i1yc-0",
+      "不": "card-lesson-1796247522745-8-i1yc-1",
+      "客": "card-lesson-1796247522745-8-i1yc-2",
+      "气": "card-lesson-1796247522745-8-i1yc-3",
+      "对": "card-lesson-1796247522745-8-i1yc-4",
+      "起": "card-lesson-1796247522745-8-i1yc-5",
+      "没": "card-lesson-1796247522745-8-i1yc-6",
+      "关": "card-lesson-1796247522745-8-i1yc-7",
+      "系": "card-lesson-1796247522745-8-i1yc-8",
+      "您": "card-lesson-1796247522745-8-i1yc-9",
+      "好": "card-lesson-1796247522745-8-i1yc-10",
+      "今": "card-lesson-1796247522745-8-i1yc-11",
+      "天": "card-lesson-1796247522745-8-i1yc-12",
+      "很": "card-lesson-1796247522745-8-i1yc-13",
+      "再": "card-lesson-1796247522745-8-i1yc-14",
+      "见": "card-lesson-1796247522745-8-i1yc-15",
+      "明": "card-lesson-1796247522745-8-i1yc-16"
+    },
+    "packId": "hsk1-lessons",
+    "createdDate": "2026-12-02T21:38:42.741Z",
+    "lastUpdated": "2026-12-02T21:41:07.193Z"
+  },
+  {
+    "id": "lesson-1796247522745-9-5mjs",
+    "globalLessonId": "277496c7-97b1-41a0-8738-931935c37e77",
+    "order": 209,
+    "title": "HSK 1 · Leçon 9 - Combien ?",
+    "description": "Compter les choses",
+    "sourceText": "你几岁？\n我八岁。你呢？\n我十岁。",
+    "extraLevels": [
+      {
+        "sourceText": "你家有几口人？\n我家有四口人。\n你有几个姐姐？\n我有两个姐姐。"
+      },
+      {
+        "sourceText": "多少人？一百个人。\n多少元？一千元。\n一本，两条，三只。"
+      }
+    ],
+    "characterRefs": [
+      "你",
+      "几",
+      "岁",
+      "我",
+      "八",
+      "呢",
+      "十",
+      "家",
+      "有",
+      "口",
+      "人",
+      "四",
+      "个",
+      "姐",
+      "两",
+      "多",
+      "少",
+      "一",
+      "百",
+      "元",
+      "千",
+      "本",
+      "条",
+      "三",
+      "只"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "多少",
+        "supplementary": true
+      }
+    ],
+    "vocabularyOrder": [
+      "几",
+      "岁",
+      "多",
+      "少",
+      "两",
+      "百",
+      "千",
+      "元",
+      "本",
+      "条",
+      "只",
+      "多少"
+    ],
+    "hiddenVocabulary": [
+      "你",
+      "我",
+      "八",
+      "呢",
+      "十",
+      "家",
+      "有",
+      "口",
+      "人",
+      "四",
+      "个",
+      "姐",
+      "一",
+      "三"
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "你": "card-lesson-1796247522745-9-5mjs-0",
+      "几": "card-lesson-1796247522745-9-5mjs-1",
+      "岁": "card-lesson-1796247522745-9-5mjs-2",
+      "我": "card-lesson-1796247522745-9-5mjs-3",
+      "八": "card-lesson-1796247522745-9-5mjs-4",
+      "呢": "card-lesson-1796247522745-9-5mjs-5",
+      "十": "card-lesson-1796247522745-9-5mjs-6",
+      "家": "card-lesson-1796247522745-9-5mjs-7",
+      "有": "card-lesson-1796247522745-9-5mjs-8",
+      "口": "card-lesson-1796247522745-9-5mjs-9",
+      "人": "card-lesson-1796247522745-9-5mjs-10",
+      "四": "card-lesson-1796247522745-9-5mjs-11",
+      "个": "card-lesson-1796247522745-9-5mjs-12",
+      "姐": "card-lesson-1796247522745-9-5mjs-13",
+      "两": "card-lesson-1796247522745-9-5mjs-14",
+      "多": "card-lesson-1796247522745-9-5mjs-15",
+      "少": "card-lesson-1796247522745-9-5mjs-16",
+      "一": "card-lesson-1796247522745-9-5mjs-17",
+      "百": "card-lesson-1796247522745-9-5mjs-18",
+      "元": "card-lesson-1796247522745-9-5mjs-19",
+      "千": "card-lesson-1796247522745-9-5mjs-20",
+      "本": "card-lesson-1796247522745-9-5mjs-21",
+      "条": "card-lesson-1796247522745-9-5mjs-22",
+      "三": "card-lesson-1796247522745-9-5mjs-23",
+      "只": "card-lesson-1796247522745-9-5mjs-24"
+    },
+    "packId": "hsk1-lessons",
+    "createdDate": "2026-12-02T21:38:42.741Z",
+    "lastUpdated": "2026-12-02T21:41:07.193Z"
+  },
+  {
+    "id": "lesson-1796247522745-10-sjya",
+    "globalLessonId": "9e44bd95-455d-42ed-90d8-6f0522e93725",
+    "order": 210,
+    "title": "HSK 1 · Leçon 10 - Boire",
+    "description": "Les boissons",
+    "sourceText": "水，茶，牛奶。\n苹果，水果。",
+    "extraLevels": [
+      {
+        "sourceText": "你要喝什么？\n我要喝水。你呢？\n我要一杯牛奶。"
+      },
+      {
+        "sourceText": "你还要什么？\n我还要一个苹果。\n你要喝茶吗？\n我不要茶，我要水。"
+      }
+    ],
+    "characterRefs": [
+      "水",
+      "茶",
+      "牛",
+      "奶",
+      "苹",
+      "果",
+      "你",
+      "要",
+      "喝",
+      "什",
+      "么",
+      "我",
+      "呢",
+      "一",
+      "杯",
+      "还",
+      "个",
+      "吗",
+      "不"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "杯子",
+        "supplementary": true
+      },
+      {
+        "hanzi": "不要",
+        "supplementary": true
+      },
+      {
+        "hanzi": "牛奶",
+        "supplementary": true
+      },
+      {
+        "hanzi": "苹果",
+        "supplementary": true
+      },
+      {
+        "hanzi": "水果",
+        "supplementary": true
+      }
+    ],
+    "vocabularyOrder": [
+      "喝",
+      "茶",
+      "水",
+      "牛",
+      "奶",
+      "果",
+      "苹",
+      "杯",
+      "要",
+      "还",
+      "杯子",
+      "不要",
+      "牛奶",
+      "苹果",
+      "水果"
+    ],
+    "hiddenVocabulary": [
+      "你",
+      "什",
+      "么",
+      "我",
+      "呢",
+      "一",
+      "个",
+      "吗",
+      "不",
+      "子"
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "水": "card-lesson-1796247522745-10-sjya-0",
+      "茶": "card-lesson-1796247522745-10-sjya-1",
+      "牛": "card-lesson-1796247522745-10-sjya-2",
+      "奶": "card-lesson-1796247522745-10-sjya-3",
+      "苹": "card-lesson-1796247522745-10-sjya-4",
+      "果": "card-lesson-1796247522745-10-sjya-5",
+      "你": "card-lesson-1796247522745-10-sjya-6",
+      "要": "card-lesson-1796247522745-10-sjya-7",
+      "喝": "card-lesson-1796247522745-10-sjya-8",
+      "什": "card-lesson-1796247522745-10-sjya-9",
+      "么": "card-lesson-1796247522745-10-sjya-10",
+      "我": "card-lesson-1796247522745-10-sjya-11",
+      "呢": "card-lesson-1796247522745-10-sjya-12",
+      "一": "card-lesson-1796247522745-10-sjya-13",
+      "杯": "card-lesson-1796247522745-10-sjya-14",
+      "还": "card-lesson-1796247522745-10-sjya-15",
+      "个": "card-lesson-1796247522745-10-sjya-16",
+      "吗": "card-lesson-1796247522745-10-sjya-17",
+      "不": "card-lesson-1796247522745-10-sjya-18"
+    },
+    "packId": "hsk1-lessons",
+    "createdDate": "2026-12-02T21:38:42.741Z",
+    "lastUpdated": "2026-12-02T21:41:07.193Z"
+  },
+  {
+    "id": "lesson-1796247522745-11-4561",
+    "globalLessonId": "13010e32-125e-445f-a49b-5fcba1265a04",
+    "order": 211,
+    "title": "HSK 1 · Leçon 11 - Où ? Ici, là-bas",
+    "description": "Les lieux",
+    "sourceText": "这里，那里，哪里？\n这边，那边。",
+    "extraLevels": [
+      {
+        "sourceText": "你在哪里？\n我在家里。\n他在哪儿？\n他在那边。"
+      },
+      {
+        "sourceText": "这个是什么？那个是什么？\n你去哪儿？\n我去姐姐家。\n你来我家吗？\n我明天来。\n上来！下去！"
+      }
+    ],
+    "characterRefs": [
+      "这",
+      "里",
+      "那",
+      "哪",
+      "边",
+      "你",
+      "在",
+      "我",
+      "家",
+      "他",
+      "儿",
+      "个",
+      "是",
+      "什",
+      "么",
+      "去",
+      "姐",
+      "来",
+      "吗",
+      "明",
+      "天",
+      "上",
+      "下"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "那边",
+        "supplementary": true
+      },
+      {
+        "hanzi": "那个",
+        "supplementary": true
+      },
+      {
+        "hanzi": "哪个",
+        "supplementary": true
+      },
+      {
+        "hanzi": "那里",
+        "supplementary": true
+      },
+      {
+        "hanzi": "哪里",
+        "supplementary": true
+      },
+      {
+        "hanzi": "那儿",
+        "supplementary": true
+      },
+      {
+        "hanzi": "哪儿",
+        "supplementary": true
+      },
+      {
+        "hanzi": "去年",
+        "supplementary": true
+      },
+      {
+        "hanzi": "上学",
+        "supplementary": true
+      },
+      {
+        "hanzi": "一下",
+        "supplementary": true
+      },
+      {
+        "hanzi": "这边",
+        "supplementary": true
+      },
+      {
+        "hanzi": "这个",
+        "supplementary": true
+      },
+      {
+        "hanzi": "这里",
+        "supplementary": true
+      },
+      {
+        "hanzi": "这儿",
+        "supplementary": true
+      }
+    ],
+    "vocabularyOrder": [
+      "这",
+      "那",
+      "哪",
+      "里",
+      "边",
+      "在",
+      "来",
+      "去",
+      "上",
+      "下",
+      "那边",
+      "那个",
+      "哪个",
+      "那里",
+      "哪里",
+      "那儿",
+      "哪儿",
+      "去年",
+      "上学",
+      "一下",
+      "这边",
+      "这个",
+      "这里",
+      "这儿"
+    ],
+    "hiddenVocabulary": [
+      "你",
+      "我",
+      "家",
+      "他",
+      "儿",
+      "个",
+      "是",
+      "什",
+      "么",
+      "姐",
+      "吗",
+      "明",
+      "天",
+      "年",
+      "学",
+      "一"
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "这": "card-lesson-1796247522745-11-4561-0",
+      "里": "card-lesson-1796247522745-11-4561-1",
+      "那": "card-lesson-1796247522745-11-4561-2",
+      "哪": "card-lesson-1796247522745-11-4561-3",
+      "边": "card-lesson-1796247522745-11-4561-4",
+      "你": "card-lesson-1796247522745-11-4561-5",
+      "在": "card-lesson-1796247522745-11-4561-6",
+      "我": "card-lesson-1796247522745-11-4561-7",
+      "家": "card-lesson-1796247522745-11-4561-8",
+      "他": "card-lesson-1796247522745-11-4561-9",
+      "儿": "card-lesson-1796247522745-11-4561-10",
+      "个": "card-lesson-1796247522745-11-4561-11",
+      "是": "card-lesson-1796247522745-11-4561-12",
+      "什": "card-lesson-1796247522745-11-4561-13",
+      "么": "card-lesson-1796247522745-11-4561-14",
+      "去": "card-lesson-1796247522745-11-4561-15",
+      "姐": "card-lesson-1796247522745-11-4561-16",
+      "来": "card-lesson-1796247522745-11-4561-17",
+      "吗": "card-lesson-1796247522745-11-4561-18",
+      "明": "card-lesson-1796247522745-11-4561-19",
+      "天": "card-lesson-1796247522745-11-4561-20",
+      "上": "card-lesson-1796247522745-11-4561-21",
+      "下": "card-lesson-1796247522745-11-4561-22"
+    },
+    "packId": "hsk1-lessons",
+    "createdDate": "2026-12-02T21:38:42.741Z",
+    "lastUpdated": "2026-12-02T21:41:07.193Z"
+  },
+  {
+    "id": "lesson-1796247522745-12-qn35",
+    "globalLessonId": "290cab70-44a4-4c02-9202-64a85a27a2b7",
+    "order": 212,
+    "title": "HSK 1 · Leçon 12 - Quelle heure est-il ?",
+    "description": "L’heure",
+    "sourceText": "现在几点？\n现在三点。\n现在两点半。",
+    "extraLevels": [
+      {
+        "sourceText": "早上，上午，中午，下午，晚上。"
+      },
+      {
+        "sourceText": "你什么时候来？\n我下午四点来。\n现在没有时间，晚上见！\n十分钟，半个小时。"
+      }
+    ],
+    "characterRefs": [
+      "现",
+      "在",
+      "几",
+      "点",
+      "三",
+      "两",
+      "半",
+      "早",
+      "上",
+      "午",
+      "中",
+      "下",
+      "晚",
+      "你",
+      "什",
+      "么",
+      "时",
+      "候",
+      "来",
+      "我",
+      "四",
+      "没",
+      "有",
+      "间",
+      "见",
+      "十",
+      "分",
+      "钟",
+      "个",
+      "小"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "分钟",
+        "supplementary": true
+      },
+      {
+        "hanzi": "上午",
+        "supplementary": true
+      },
+      {
+        "hanzi": "时候",
+        "supplementary": true
+      },
+      {
+        "hanzi": "时间",
+        "supplementary": true
+      },
+      {
+        "hanzi": "晚上",
+        "supplementary": true
+      },
+      {
+        "hanzi": "现在",
+        "supplementary": true
+      },
+      {
+        "hanzi": "小时",
+        "supplementary": true
+      },
+      {
+        "hanzi": "下午",
+        "supplementary": true
+      },
+      {
+        "hanzi": "一半",
+        "supplementary": true
+      },
+      {
+        "hanzi": "一点儿",
+        "supplementary": true
+      },
+      {
+        "hanzi": "早上",
+        "supplementary": true
+      },
+      {
+        "hanzi": "中午",
+        "supplementary": true
+      }
+    ],
+    "vocabularyOrder": [
+      "时",
+      "间",
+      "点",
+      "分",
+      "午",
+      "现",
+      "早",
+      "晚",
+      "钟",
+      "候",
+      "半",
+      "分钟",
+      "上午",
+      "时候",
+      "时间",
+      "晚上",
+      "现在",
+      "小时",
+      "下午",
+      "一半",
+      "一点儿",
+      "早上",
+      "中午"
+    ],
+    "hiddenVocabulary": [
+      "在",
+      "几",
+      "三",
+      "两",
+      "上",
+      "中",
+      "下",
+      "你",
+      "什",
+      "么",
+      "来",
+      "我",
+      "四",
+      "没",
+      "有",
+      "见",
+      "十",
+      "个",
+      "小",
+      "一",
+      "儿"
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "现": "card-lesson-1796247522745-12-qn35-0",
+      "在": "card-lesson-1796247522745-12-qn35-1",
+      "几": "card-lesson-1796247522745-12-qn35-2",
+      "点": "card-lesson-1796247522745-12-qn35-3",
+      "三": "card-lesson-1796247522745-12-qn35-4",
+      "两": "card-lesson-1796247522745-12-qn35-5",
+      "半": "card-lesson-1796247522745-12-qn35-6",
+      "早": "card-lesson-1796247522745-12-qn35-7",
+      "上": "card-lesson-1796247522745-12-qn35-8",
+      "午": "card-lesson-1796247522745-12-qn35-9",
+      "中": "card-lesson-1796247522745-12-qn35-10",
+      "下": "card-lesson-1796247522745-12-qn35-11",
+      "晚": "card-lesson-1796247522745-12-qn35-12",
+      "你": "card-lesson-1796247522745-12-qn35-13",
+      "什": "card-lesson-1796247522745-12-qn35-14",
+      "么": "card-lesson-1796247522745-12-qn35-15",
+      "时": "card-lesson-1796247522745-12-qn35-16",
+      "候": "card-lesson-1796247522745-12-qn35-17",
+      "来": "card-lesson-1796247522745-12-qn35-18",
+      "我": "card-lesson-1796247522745-12-qn35-19",
+      "四": "card-lesson-1796247522745-12-qn35-20",
+      "没": "card-lesson-1796247522745-12-qn35-21",
+      "有": "card-lesson-1796247522745-12-qn35-22",
+      "间": "card-lesson-1796247522745-12-qn35-23",
+      "见": "card-lesson-1796247522745-12-qn35-24",
+      "十": "card-lesson-1796247522745-12-qn35-25",
+      "分": "card-lesson-1796247522745-12-qn35-26",
+      "钟": "card-lesson-1796247522745-12-qn35-27",
+      "个": "card-lesson-1796247522745-12-qn35-28",
+      "小": "card-lesson-1796247522745-12-qn35-29"
+    },
+    "packId": "hsk1-lessons",
+    "createdDate": "2026-12-02T21:38:42.741Z",
+    "lastUpdated": "2026-12-02T21:41:07.193Z"
+  },
+  {
+    "id": "lesson-1796247522745-13-pmtg",
+    "globalLessonId": "80fa9eae-c7ea-4a8e-932a-82bc007acabf",
+    "order": 213,
+    "title": "HSK 1 · Leçon 13 - L’école et le travail",
+    "description": "L’école",
+    "sourceText": "老师好！\n同学们好！",
+    "extraLevels": [
+      {
+        "sourceText": "这是我的书。\n我在学校读书。\n第一课，第二课，第三课。"
+      },
+      {
+        "sourceText": "我爸爸是老师，他在学校工作。\n我上学，爸爸上班。\n下课了！"
+      }
+    ],
+    "characterRefs": [
+      "老",
+      "师",
+      "好",
+      "同",
+      "学",
+      "们",
+      "这",
+      "是",
+      "我",
+      "的",
+      "书",
+      "在",
+      "校",
+      "读",
+      "第",
+      "一",
+      "课",
+      "二",
+      "三",
+      "爸",
+      "他",
+      "工",
+      "作",
+      "上",
+      "班",
+      "下",
+      "了"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "读书",
+        "supplementary": true
+      },
+      {
+        "hanzi": "工作",
+        "supplementary": true
+      },
+      {
+        "hanzi": "老师",
+        "supplementary": true
+      },
+      {
+        "hanzi": "上班",
+        "supplementary": true
+      },
+      {
+        "hanzi": "上课",
+        "supplementary": true
+      },
+      {
+        "hanzi": "同学",
+        "supplementary": true
+      },
+      {
+        "hanzi": "下班",
+        "supplementary": true
+      },
+      {
+        "hanzi": "下课",
+        "supplementary": true
+      },
+      {
+        "hanzi": "学校",
+        "supplementary": true
+      }
+    ],
+    "vocabularyOrder": [
+      "同",
+      "书",
+      "工",
+      "作",
+      "老",
+      "师",
+      "校",
+      "课",
+      "读",
+      "班",
+      "第",
+      "读书",
+      "工作",
+      "老师",
+      "上班",
+      "上课",
+      "同学",
+      "下班",
+      "下课",
+      "学校"
+    ],
+    "hiddenVocabulary": [
+      "好",
+      "学",
+      "们",
+      "这",
+      "是",
+      "我",
+      "的",
+      "在",
+      "一",
+      "二",
+      "三",
+      "爸",
+      "他",
+      "上",
+      "下",
+      "了"
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "老": "card-lesson-1796247522745-13-pmtg-0",
+      "师": "card-lesson-1796247522745-13-pmtg-1",
+      "好": "card-lesson-1796247522745-13-pmtg-2",
+      "同": "card-lesson-1796247522745-13-pmtg-3",
+      "学": "card-lesson-1796247522745-13-pmtg-4",
+      "们": "card-lesson-1796247522745-13-pmtg-5",
+      "这": "card-lesson-1796247522745-13-pmtg-6",
+      "是": "card-lesson-1796247522745-13-pmtg-7",
+      "我": "card-lesson-1796247522745-13-pmtg-8",
+      "的": "card-lesson-1796247522745-13-pmtg-9",
+      "书": "card-lesson-1796247522745-13-pmtg-10",
+      "在": "card-lesson-1796247522745-13-pmtg-11",
+      "校": "card-lesson-1796247522745-13-pmtg-12",
+      "读": "card-lesson-1796247522745-13-pmtg-13",
+      "第": "card-lesson-1796247522745-13-pmtg-14",
+      "一": "card-lesson-1796247522745-13-pmtg-15",
+      "课": "card-lesson-1796247522745-13-pmtg-16",
+      "二": "card-lesson-1796247522745-13-pmtg-17",
+      "三": "card-lesson-1796247522745-13-pmtg-18",
+      "爸": "card-lesson-1796247522745-13-pmtg-19",
+      "他": "card-lesson-1796247522745-13-pmtg-20",
+      "工": "card-lesson-1796247522745-13-pmtg-21",
+      "作": "card-lesson-1796247522745-13-pmtg-22",
+      "上": "card-lesson-1796247522745-13-pmtg-23",
+      "班": "card-lesson-1796247522745-13-pmtg-24",
+      "下": "card-lesson-1796247522745-13-pmtg-25",
+      "了": "card-lesson-1796247522745-13-pmtg-26"
+    },
+    "packId": "hsk1-lessons",
+    "createdDate": "2026-12-02T21:38:42.741Z",
+    "lastUpdated": "2026-12-02T21:41:07.193Z"
+  },
+  {
+    "id": "lesson-1796247522746-14-ojoa",
+    "globalLessonId": "3ee35fde-3d89-40d4-83f3-6d652ed58348",
+    "order": 214,
+    "title": "HSK 1 · Leçon 14 - Manger",
+    "description": "Les repas",
+    "sourceText": "米饭，面包，饺子，鸡蛋。",
+    "extraLevels": [
+      {
+        "sourceText": "你吃什么？\n我吃米饭和菜。\n他吃面包和鸡蛋。"
+      },
+      {
+        "sourceText": "早饭吃面包，午饭吃米饭，晚饭吃饺子。\n饺子很好吃！包子也很好吃。"
+      }
+    ],
+    "characterRefs": [
+      "米",
+      "饭",
+      "面",
+      "包",
+      "饺",
+      "子",
+      "鸡",
+      "蛋",
+      "你",
+      "吃",
+      "什",
+      "么",
+      "我",
+      "和",
+      "菜",
+      "他",
+      "早",
+      "午",
+      "晚",
+      "很",
+      "好",
+      "也"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "包子",
+        "supplementary": true
+      },
+      {
+        "hanzi": "好吃",
+        "supplementary": true
+      },
+      {
+        "hanzi": "饺子",
+        "supplementary": true
+      },
+      {
+        "hanzi": "鸡蛋",
+        "supplementary": true
+      },
+      {
+        "hanzi": "面包",
+        "supplementary": true
+      },
+      {
+        "hanzi": "面条儿",
+        "supplementary": true
+      },
+      {
+        "hanzi": "米饭",
+        "supplementary": true
+      },
+      {
+        "hanzi": "晚饭",
+        "supplementary": true
+      },
+      {
+        "hanzi": "午饭",
+        "supplementary": true
+      },
+      {
+        "hanzi": "早饭",
+        "supplementary": true
+      }
+    ],
+    "vocabularyOrder": [
+      "吃",
+      "饭",
+      "米",
+      "菜",
+      "面",
+      "包",
+      "饺",
+      "鸡",
+      "蛋",
+      "包子",
+      "好吃",
+      "饺子",
+      "鸡蛋",
+      "面包",
+      "面条儿",
+      "米饭",
+      "晚饭",
+      "午饭",
+      "早饭"
+    ],
+    "hiddenVocabulary": [
+      "子",
+      "你",
+      "什",
+      "么",
+      "我",
+      "和",
+      "他",
+      "早",
+      "午",
+      "晚",
+      "很",
+      "好",
+      "也",
+      "条",
+      "儿"
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "米": "card-lesson-1796247522746-14-ojoa-0",
+      "饭": "card-lesson-1796247522746-14-ojoa-1",
+      "面": "card-lesson-1796247522746-14-ojoa-2",
+      "包": "card-lesson-1796247522746-14-ojoa-3",
+      "饺": "card-lesson-1796247522746-14-ojoa-4",
+      "子": "card-lesson-1796247522746-14-ojoa-5",
+      "鸡": "card-lesson-1796247522746-14-ojoa-6",
+      "蛋": "card-lesson-1796247522746-14-ojoa-7",
+      "你": "card-lesson-1796247522746-14-ojoa-8",
+      "吃": "card-lesson-1796247522746-14-ojoa-9",
+      "什": "card-lesson-1796247522746-14-ojoa-10",
+      "么": "card-lesson-1796247522746-14-ojoa-11",
+      "我": "card-lesson-1796247522746-14-ojoa-12",
+      "和": "card-lesson-1796247522746-14-ojoa-13",
+      "菜": "card-lesson-1796247522746-14-ojoa-14",
+      "他": "card-lesson-1796247522746-14-ojoa-15",
+      "早": "card-lesson-1796247522746-14-ojoa-16",
+      "午": "card-lesson-1796247522746-14-ojoa-17",
+      "晚": "card-lesson-1796247522746-14-ojoa-18",
+      "很": "card-lesson-1796247522746-14-ojoa-19",
+      "好": "card-lesson-1796247522746-14-ojoa-20",
+      "也": "card-lesson-1796247522746-14-ojoa-21"
+    },
+    "packId": "hsk1-lessons",
+    "createdDate": "2026-12-02T21:38:42.741Z",
+    "lastUpdated": "2026-12-02T21:41:07.193Z"
+  },
+  {
+    "id": "lesson-1796247522746-15-y55r",
+    "globalLessonId": "2902f6fd-b681-477c-b13a-fbccdaea8d41",
+    "order": 215,
+    "title": "HSK 1 · Leçon 15 - Ce que j’aime faire",
+    "description": "Les loisirs",
+    "sourceText": "我喜欢唱歌。\n你喜欢什么？",
+    "extraLevels": [
+      {
+        "sourceText": "我想看书。\n他想听歌。\n妹妹想玩。"
+      },
+      {
+        "sourceText": "我很高兴！\n这个歌很好听。\n那本书很好看。\n我们一起玩，很好玩儿！\n看我的手！"
+      }
+    ],
+    "characterRefs": [
+      "我",
+      "喜",
+      "欢",
+      "唱",
+      "歌",
+      "你",
+      "什",
+      "么",
+      "想",
+      "看",
+      "书",
+      "他",
+      "听",
+      "妹",
+      "玩",
+      "很",
+      "高",
+      "兴",
+      "这",
+      "个",
+      "好",
+      "那",
+      "本",
+      "们",
+      "一",
+      "起",
+      "儿",
+      "的",
+      "手"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "高兴",
+        "supplementary": true
+      },
+      {
+        "hanzi": "好看",
+        "supplementary": true
+      },
+      {
+        "hanzi": "好听",
+        "supplementary": true
+      },
+      {
+        "hanzi": "好玩儿",
+        "supplementary": true
+      },
+      {
+        "hanzi": "看见",
+        "supplementary": true
+      },
+      {
+        "hanzi": "听见",
+        "supplementary": true
+      },
+      {
+        "hanzi": "喜欢",
+        "supplementary": true
+      }
+    ],
+    "vocabularyOrder": [
+      "喜",
+      "欢",
+      "想",
+      "看",
+      "听",
+      "玩",
+      "手",
+      "高",
+      "兴",
+      "唱",
+      "歌",
+      "高兴",
+      "好看",
+      "好听",
+      "好玩儿",
+      "看见",
+      "听见",
+      "喜欢"
+    ],
+    "hiddenVocabulary": [
+      "我",
+      "你",
+      "什",
+      "么",
+      "书",
+      "他",
+      "妹",
+      "很",
+      "这",
+      "个",
+      "好",
+      "那",
+      "本",
+      "们",
+      "一",
+      "起",
+      "儿",
+      "的",
+      "见"
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "我": "card-lesson-1796247522746-15-y55r-0",
+      "喜": "card-lesson-1796247522746-15-y55r-1",
+      "欢": "card-lesson-1796247522746-15-y55r-2",
+      "唱": "card-lesson-1796247522746-15-y55r-3",
+      "歌": "card-lesson-1796247522746-15-y55r-4",
+      "你": "card-lesson-1796247522746-15-y55r-5",
+      "什": "card-lesson-1796247522746-15-y55r-6",
+      "么": "card-lesson-1796247522746-15-y55r-7",
+      "想": "card-lesson-1796247522746-15-y55r-8",
+      "看": "card-lesson-1796247522746-15-y55r-9",
+      "书": "card-lesson-1796247522746-15-y55r-10",
+      "他": "card-lesson-1796247522746-15-y55r-11",
+      "听": "card-lesson-1796247522746-15-y55r-12",
+      "妹": "card-lesson-1796247522746-15-y55r-13",
+      "玩": "card-lesson-1796247522746-15-y55r-14",
+      "很": "card-lesson-1796247522746-15-y55r-15",
+      "高": "card-lesson-1796247522746-15-y55r-16",
+      "兴": "card-lesson-1796247522746-15-y55r-17",
+      "这": "card-lesson-1796247522746-15-y55r-18",
+      "个": "card-lesson-1796247522746-15-y55r-19",
+      "好": "card-lesson-1796247522746-15-y55r-20",
+      "那": "card-lesson-1796247522746-15-y55r-21",
+      "本": "card-lesson-1796247522746-15-y55r-22",
+      "们": "card-lesson-1796247522746-15-y55r-23",
+      "一": "card-lesson-1796247522746-15-y55r-24",
+      "起": "card-lesson-1796247522746-15-y55r-25",
+      "儿": "card-lesson-1796247522746-15-y55r-26",
+      "的": "card-lesson-1796247522746-15-y55r-27",
+      "手": "card-lesson-1796247522746-15-y55r-28"
+    },
+    "packId": "hsk1-lessons",
+    "createdDate": "2026-12-02T21:38:42.741Z",
+    "lastUpdated": "2026-12-02T21:41:07.193Z"
+  },
+  {
+    "id": "lesson-1796247522747-16-vg1k",
+    "globalLessonId": "cdd6fdca-ba55-4fd9-8c2d-dd25066d0836",
+    "order": 216,
+    "title": "HSK 1 · Leçon 16 - Mes amis",
+    "description": "L’amitié",
+    "sourceText": "这是我的朋友。\n他叫天天。",
+    "extraLevels": [
+      {
+        "sourceText": "我认识你，你认识我吗？\n认识！我们是好朋友吧？\n是，我们都是好朋友。"
+      },
+      {
+        "sourceText": "小孩子都喜欢玩。\n我爱我的爸爸妈妈。\n我也爱我的朋友。"
+      }
+    ],
+    "characterRefs": [
+      "这",
+      "是",
+      "我",
+      "的",
+      "朋",
+      "友",
+      "他",
+      "叫",
+      "天",
+      "认",
+      "识",
+      "你",
+      "吗",
+      "们",
+      "好",
+      "吧",
+      "都",
+      "小",
+      "孩",
+      "子",
+      "喜",
+      "欢",
+      "玩",
+      "爱",
+      "爸",
+      "妈",
+      "也"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "孩子",
+        "supplementary": true
+      },
+      {
+        "hanzi": "男朋友",
+        "supplementary": true
+      },
+      {
+        "hanzi": "女朋友",
+        "supplementary": true
+      },
+      {
+        "hanzi": "朋友",
+        "supplementary": true
+      },
+      {
+        "hanzi": "认识",
+        "supplementary": true
+      },
+      {
+        "hanzi": "小朋友",
+        "supplementary": true
+      }
+    ],
+    "vocabularyOrder": [
+      "爱",
+      "朋",
+      "友",
+      "认",
+      "识",
+      "吧",
+      "孩",
+      "都",
+      "孩子",
+      "男朋友",
+      "女朋友",
+      "朋友",
+      "认识",
+      "小朋友"
+    ],
+    "hiddenVocabulary": [
+      "这",
+      "是",
+      "我",
+      "的",
+      "他",
+      "叫",
+      "天",
+      "你",
+      "吗",
+      "们",
+      "好",
+      "小",
+      "子",
+      "喜",
+      "欢",
+      "玩",
+      "爸",
+      "妈",
+      "也",
+      "男",
+      "女"
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "这": "card-lesson-1796247522747-16-vg1k-0",
+      "是": "card-lesson-1796247522747-16-vg1k-1",
+      "我": "card-lesson-1796247522747-16-vg1k-2",
+      "的": "card-lesson-1796247522747-16-vg1k-3",
+      "朋": "card-lesson-1796247522747-16-vg1k-4",
+      "友": "card-lesson-1796247522747-16-vg1k-5",
+      "他": "card-lesson-1796247522747-16-vg1k-6",
+      "叫": "card-lesson-1796247522747-16-vg1k-7",
+      "天": "card-lesson-1796247522747-16-vg1k-8",
+      "认": "card-lesson-1796247522747-16-vg1k-9",
+      "识": "card-lesson-1796247522747-16-vg1k-10",
+      "你": "card-lesson-1796247522747-16-vg1k-11",
+      "吗": "card-lesson-1796247522747-16-vg1k-12",
+      "们": "card-lesson-1796247522747-16-vg1k-13",
+      "好": "card-lesson-1796247522747-16-vg1k-14",
+      "吧": "card-lesson-1796247522747-16-vg1k-15",
+      "都": "card-lesson-1796247522747-16-vg1k-16",
+      "小": "card-lesson-1796247522747-16-vg1k-17",
+      "孩": "card-lesson-1796247522747-16-vg1k-18",
+      "子": "card-lesson-1796247522747-16-vg1k-19",
+      "喜": "card-lesson-1796247522747-16-vg1k-20",
+      "欢": "card-lesson-1796247522747-16-vg1k-21",
+      "玩": "card-lesson-1796247522747-16-vg1k-22",
+      "爱": "card-lesson-1796247522747-16-vg1k-23",
+      "爸": "card-lesson-1796247522747-16-vg1k-24",
+      "妈": "card-lesson-1796247522747-16-vg1k-25",
+      "也": "card-lesson-1796247522747-16-vg1k-26"
+    },
+    "packId": "hsk1-lessons",
+    "createdDate": "2026-12-02T21:38:42.741Z",
+    "lastUpdated": "2026-12-02T21:41:07.193Z"
+  },
+  {
+    "id": "lesson-1796247522747-17-45ad",
+    "globalLessonId": "81cf7b00-870b-4c67-865b-d921896157a2",
+    "order": 217,
+    "title": "HSK 1 · Leçon 17 - Les animaux et les habits",
+    "description": "Animaux et vêtements",
+    "sourceText": "一只狗，一只猫。\n它们都很小。",
+    "extraLevels": [
+      {
+        "sourceText": "你家有狗吗？\n有，它叫白白。\n我家有两只猫。"
+      },
+      {
+        "sourceText": "这件衣服是谁的？\n是我的。\n今天我穿白衣服。\n这是什么东西？"
+      }
+    ],
+    "characterRefs": [
+      "一",
+      "只",
+      "狗",
+      "猫",
+      "它",
+      "们",
+      "都",
+      "很",
+      "小",
+      "你",
+      "家",
+      "有",
+      "吗",
+      "叫",
+      "白",
+      "我",
+      "两",
+      "这",
+      "件",
+      "衣",
+      "服",
+      "是",
+      "谁",
+      "的",
+      "今",
+      "天",
+      "穿",
+      "什",
+      "么",
+      "东",
+      "西"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "东西",
+        "supplementary": true
+      },
+      {
+        "hanzi": "它们",
+        "supplementary": true
+      },
+      {
+        "hanzi": "衣服",
+        "supplementary": true
+      }
+    ],
+    "vocabularyOrder": [
+      "狗",
+      "猫",
+      "它",
+      "东",
+      "西",
+      "件",
+      "衣",
+      "服",
+      "穿",
+      "东西",
+      "它们",
+      "衣服"
+    ],
+    "hiddenVocabulary": [
+      "一",
+      "只",
+      "们",
+      "都",
+      "很",
+      "小",
+      "你",
+      "家",
+      "有",
+      "吗",
+      "叫",
+      "白",
+      "我",
+      "两",
+      "这",
+      "是",
+      "谁",
+      "的",
+      "今",
+      "天",
+      "什",
+      "么"
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "一": "card-lesson-1796247522747-17-45ad-0",
+      "只": "card-lesson-1796247522747-17-45ad-1",
+      "狗": "card-lesson-1796247522747-17-45ad-2",
+      "猫": "card-lesson-1796247522747-17-45ad-3",
+      "它": "card-lesson-1796247522747-17-45ad-4",
+      "们": "card-lesson-1796247522747-17-45ad-5",
+      "都": "card-lesson-1796247522747-17-45ad-6",
+      "很": "card-lesson-1796247522747-17-45ad-7",
+      "小": "card-lesson-1796247522747-17-45ad-8",
+      "你": "card-lesson-1796247522747-17-45ad-9",
+      "家": "card-lesson-1796247522747-17-45ad-10",
+      "有": "card-lesson-1796247522747-17-45ad-11",
+      "吗": "card-lesson-1796247522747-17-45ad-12",
+      "叫": "card-lesson-1796247522747-17-45ad-13",
+      "白": "card-lesson-1796247522747-17-45ad-14",
+      "我": "card-lesson-1796247522747-17-45ad-15",
+      "两": "card-lesson-1796247522747-17-45ad-16",
+      "这": "card-lesson-1796247522747-17-45ad-17",
+      "件": "card-lesson-1796247522747-17-45ad-18",
+      "衣": "card-lesson-1796247522747-17-45ad-19",
+      "服": "card-lesson-1796247522747-17-45ad-20",
+      "是": "card-lesson-1796247522747-17-45ad-21",
+      "谁": "card-lesson-1796247522747-17-45ad-22",
+      "的": "card-lesson-1796247522747-17-45ad-23",
+      "今": "card-lesson-1796247522747-17-45ad-24",
+      "天": "card-lesson-1796247522747-17-45ad-25",
+      "穿": "card-lesson-1796247522747-17-45ad-26",
+      "什": "card-lesson-1796247522747-17-45ad-27",
+      "么": "card-lesson-1796247522747-17-45ad-28",
+      "东": "card-lesson-1796247522747-17-45ad-29",
+      "西": "card-lesson-1796247522747-17-45ad-30"
+    },
+    "packId": "hsk1-lessons",
+    "createdDate": "2026-12-02T21:38:42.741Z",
+    "lastUpdated": "2026-12-02T21:41:07.193Z"
+  },
+  {
+    "id": "lesson-1796247522747-18-643y",
+    "globalLessonId": "26778dc4-6432-4380-9fe2-8c9b95aadcdb",
+    "order": 218,
+    "title": "HSK 1 · Leçon 18 - Le temps qu’il fait",
+    "description": "La météo",
+    "sourceText": "下雨了。\n下雪了。",
+    "extraLevels": [
+      {
+        "sourceText": "今天热吗？\n今天不热，很冷。\n外边下雪了。"
+      },
+      {
+        "sourceText": "今天是二零二六年一月一号。\n今天太冷了！外边真冷。\n明天非常热。\n我常常在外边玩。"
+      }
+    ],
+    "characterRefs": [
+      "下",
+      "雨",
+      "了",
+      "雪",
+      "今",
+      "天",
+      "热",
+      "吗",
+      "不",
+      "很",
+      "冷",
+      "外",
+      "边",
+      "是",
+      "二",
+      "零",
+      "六",
+      "年",
+      "一",
+      "月",
+      "号",
+      "太",
+      "真",
+      "明",
+      "非",
+      "常",
+      "我",
+      "在",
+      "玩"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "非常",
+        "supplementary": true
+      },
+      {
+        "hanzi": "外边",
+        "supplementary": true
+      },
+      {
+        "hanzi": "下雨",
+        "supplementary": true
+      }
+    ],
+    "vocabularyOrder": [
+      "雨",
+      "雪",
+      "零",
+      "热",
+      "冷",
+      "太",
+      "真",
+      "非",
+      "常",
+      "外",
+      "非常",
+      "外边",
+      "下雨"
+    ],
+    "hiddenVocabulary": [
+      "下",
+      "了",
+      "今",
+      "天",
+      "吗",
+      "不",
+      "很",
+      "边",
+      "是",
+      "二",
+      "六",
+      "年",
+      "一",
+      "月",
+      "号",
+      "明",
+      "我",
+      "在",
+      "玩"
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "下": "card-lesson-1796247522747-18-643y-0",
+      "雨": "card-lesson-1796247522747-18-643y-1",
+      "了": "card-lesson-1796247522747-18-643y-2",
+      "雪": "card-lesson-1796247522747-18-643y-3",
+      "今": "card-lesson-1796247522747-18-643y-4",
+      "天": "card-lesson-1796247522747-18-643y-5",
+      "热": "card-lesson-1796247522747-18-643y-6",
+      "吗": "card-lesson-1796247522747-18-643y-7",
+      "不": "card-lesson-1796247522747-18-643y-8",
+      "很": "card-lesson-1796247522747-18-643y-9",
+      "冷": "card-lesson-1796247522747-18-643y-10",
+      "外": "card-lesson-1796247522747-18-643y-11",
+      "边": "card-lesson-1796247522747-18-643y-12",
+      "是": "card-lesson-1796247522747-18-643y-13",
+      "二": "card-lesson-1796247522747-18-643y-14",
+      "零": "card-lesson-1796247522747-18-643y-15",
+      "六": "card-lesson-1796247522747-18-643y-16",
+      "年": "card-lesson-1796247522747-18-643y-17",
+      "一": "card-lesson-1796247522747-18-643y-18",
+      "月": "card-lesson-1796247522747-18-643y-19",
+      "号": "card-lesson-1796247522747-18-643y-20",
+      "太": "card-lesson-1796247522747-18-643y-21",
+      "真": "card-lesson-1796247522747-18-643y-22",
+      "明": "card-lesson-1796247522747-18-643y-23",
+      "非": "card-lesson-1796247522747-18-643y-24",
+      "常": "card-lesson-1796247522747-18-643y-25",
+      "我": "card-lesson-1796247522747-18-643y-26",
+      "在": "card-lesson-1796247522747-18-643y-27",
+      "玩": "card-lesson-1796247522747-18-643y-28"
+    },
+    "packId": "hsk1-lessons",
+    "createdDate": "2026-12-02T21:38:42.741Z",
+    "lastUpdated": "2026-12-02T21:41:07.193Z"
+  },
+  {
+    "id": "lesson-1796247522747-19-dwhm",
+    "globalLessonId": "1c581485-edf2-4154-9d91-2b9b8702a555",
+    "order": 219,
+    "title": "HSK 1 · Leçon 19 - Acheter",
+    "description": "Faire les courses",
+    "sourceText": "这个多少钱？\n十块钱。",
+    "extraLevels": [
+      {
+        "sourceText": "太贵了！\n便宜一点儿吧！\n好，八块。"
+      },
+      {
+        "sourceText": "我想买一个苹果。\n妈妈给我五块钱。\n他卖水果。\n找你两块。"
+      }
+    ],
+    "characterRefs": [
+      "这",
+      "个",
+      "多",
+      "少",
+      "钱",
+      "十",
+      "块",
+      "太",
+      "贵",
+      "了",
+      "便",
+      "宜",
+      "一",
+      "点",
+      "儿",
+      "吧",
+      "好",
+      "八",
+      "我",
+      "想",
+      "买",
+      "苹",
+      "果",
+      "妈",
+      "给",
+      "五",
+      "他",
+      "卖",
+      "水",
+      "找",
+      "你",
+      "两"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "便宜",
+        "supplementary": true
+      }
+    ],
+    "vocabularyOrder": [
+      "买",
+      "卖",
+      "钱",
+      "块",
+      "贵",
+      "便",
+      "宜",
+      "给",
+      "找",
+      "便宜"
+    ],
+    "hiddenVocabulary": [
+      "这",
+      "个",
+      "多",
+      "少",
+      "十",
+      "太",
+      "了",
+      "一",
+      "点",
+      "儿",
+      "吧",
+      "好",
+      "八",
+      "我",
+      "想",
+      "苹",
+      "果",
+      "妈",
+      "五",
+      "他",
+      "水",
+      "你",
+      "两"
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "这": "card-lesson-1796247522747-19-dwhm-0",
+      "个": "card-lesson-1796247522747-19-dwhm-1",
+      "多": "card-lesson-1796247522747-19-dwhm-2",
+      "少": "card-lesson-1796247522747-19-dwhm-3",
+      "钱": "card-lesson-1796247522747-19-dwhm-4",
+      "十": "card-lesson-1796247522747-19-dwhm-5",
+      "块": "card-lesson-1796247522747-19-dwhm-6",
+      "太": "card-lesson-1796247522747-19-dwhm-7",
+      "贵": "card-lesson-1796247522747-19-dwhm-8",
+      "了": "card-lesson-1796247522747-19-dwhm-9",
+      "便": "card-lesson-1796247522747-19-dwhm-10",
+      "宜": "card-lesson-1796247522747-19-dwhm-11",
+      "一": "card-lesson-1796247522747-19-dwhm-12",
+      "点": "card-lesson-1796247522747-19-dwhm-13",
+      "儿": "card-lesson-1796247522747-19-dwhm-14",
+      "吧": "card-lesson-1796247522747-19-dwhm-15",
+      "好": "card-lesson-1796247522747-19-dwhm-16",
+      "八": "card-lesson-1796247522747-19-dwhm-17",
+      "我": "card-lesson-1796247522747-19-dwhm-18",
+      "想": "card-lesson-1796247522747-19-dwhm-19",
+      "买": "card-lesson-1796247522747-19-dwhm-20",
+      "苹": "card-lesson-1796247522747-19-dwhm-21",
+      "果": "card-lesson-1796247522747-19-dwhm-22",
+      "妈": "card-lesson-1796247522747-19-dwhm-23",
+      "给": "card-lesson-1796247522747-19-dwhm-24",
+      "五": "card-lesson-1796247522747-19-dwhm-25",
+      "他": "card-lesson-1796247522747-19-dwhm-26",
+      "卖": "card-lesson-1796247522747-19-dwhm-27",
+      "水": "card-lesson-1796247522747-19-dwhm-28",
+      "找": "card-lesson-1796247522747-19-dwhm-29",
+      "你": "card-lesson-1796247522747-19-dwhm-30",
+      "两": "card-lesson-1796247522747-19-dwhm-31"
+    },
+    "packId": "hsk1-lessons",
+    "createdDate": "2026-12-02T21:38:42.741Z",
+    "lastUpdated": "2026-12-02T21:41:07.193Z"
+  },
+  {
+    "id": "lesson-1796247522747-20-heyd",
+    "globalLessonId": "c7de8fe6-f0c8-441a-9b39-eb2d92d0b4ef",
+    "order": 220,
+    "title": "HSK 1 · Leçon 20 - En ville",
+    "description": "La ville",
+    "sourceText": "商店，超市，医院，公司。",
+    "extraLevels": [
+      {
+        "sourceText": "妈妈去超市买东西。\n爸爸在公司工作。"
+      },
+      {
+        "sourceText": "我病了。\n我们去医院看病吧。\n医生是我妈妈的朋友。"
+      }
+    ],
+    "characterRefs": [
+      "商",
+      "店",
+      "超",
+      "市",
+      "医",
+      "院",
+      "公",
+      "司",
+      "妈",
+      "去",
+      "买",
+      "东",
+      "西",
+      "爸",
+      "在",
+      "工",
+      "作",
+      "我",
+      "病",
+      "了",
+      "们",
+      "看",
+      "吧",
+      "生",
+      "是",
+      "的",
+      "朋",
+      "友"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "超市",
+        "supplementary": true
+      },
+      {
+        "hanzi": "饭店",
+        "supplementary": true
+      },
+      {
+        "hanzi": "公司",
+        "supplementary": true
+      },
+      {
+        "hanzi": "看病",
+        "supplementary": true
+      },
+      {
+        "hanzi": "商店",
+        "supplementary": true
+      },
+      {
+        "hanzi": "生病",
+        "supplementary": true
+      },
+      {
+        "hanzi": "书店",
+        "supplementary": true
+      },
+      {
+        "hanzi": "医生",
+        "supplementary": true
+      },
+      {
+        "hanzi": "医院",
+        "supplementary": true
+      }
+    ],
+    "vocabularyOrder": [
+      "商",
+      "店",
+      "超",
+      "市",
+      "医",
+      "院",
+      "公",
+      "司",
+      "病",
+      "超市",
+      "饭店",
+      "公司",
+      "看病",
+      "商店",
+      "生病",
+      "书店",
+      "医生",
+      "医院"
+    ],
+    "hiddenVocabulary": [
+      "妈",
+      "去",
+      "买",
+      "东",
+      "西",
+      "爸",
+      "在",
+      "工",
+      "作",
+      "我",
+      "了",
+      "们",
+      "看",
+      "吧",
+      "生",
+      "是",
+      "的",
+      "朋",
+      "友",
+      "饭",
+      "书"
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "商": "card-lesson-1796247522747-20-heyd-0",
+      "店": "card-lesson-1796247522747-20-heyd-1",
+      "超": "card-lesson-1796247522747-20-heyd-2",
+      "市": "card-lesson-1796247522747-20-heyd-3",
+      "医": "card-lesson-1796247522747-20-heyd-4",
+      "院": "card-lesson-1796247522747-20-heyd-5",
+      "公": "card-lesson-1796247522747-20-heyd-6",
+      "司": "card-lesson-1796247522747-20-heyd-7",
+      "妈": "card-lesson-1796247522747-20-heyd-8",
+      "去": "card-lesson-1796247522747-20-heyd-9",
+      "买": "card-lesson-1796247522747-20-heyd-10",
+      "东": "card-lesson-1796247522747-20-heyd-11",
+      "西": "card-lesson-1796247522747-20-heyd-12",
+      "爸": "card-lesson-1796247522747-20-heyd-13",
+      "在": "card-lesson-1796247522747-20-heyd-14",
+      "工": "card-lesson-1796247522747-20-heyd-15",
+      "作": "card-lesson-1796247522747-20-heyd-16",
+      "我": "card-lesson-1796247522747-20-heyd-17",
+      "病": "card-lesson-1796247522747-20-heyd-18",
+      "了": "card-lesson-1796247522747-20-heyd-19",
+      "们": "card-lesson-1796247522747-20-heyd-20",
+      "看": "card-lesson-1796247522747-20-heyd-21",
+      "吧": "card-lesson-1796247522747-20-heyd-22",
+      "生": "card-lesson-1796247522747-20-heyd-23",
+      "是": "card-lesson-1796247522747-20-heyd-24",
+      "的": "card-lesson-1796247522747-20-heyd-25",
+      "朋": "card-lesson-1796247522747-20-heyd-26",
+      "友": "card-lesson-1796247522747-20-heyd-27"
+    },
+    "packId": "hsk1-lessons",
+    "createdDate": "2026-12-02T21:38:42.741Z",
+    "lastUpdated": "2026-12-02T21:41:07.193Z"
+  },
+  {
+    "id": "lesson-1796247522748-21-tv8m",
+    "globalLessonId": "5a952eab-2d02-4ed4-a884-b6e00202c046",
+    "order": 221,
+    "title": "HSK 1 · Leçon 21 - En voiture, en avion",
+    "description": "Les transports",
+    "sourceText": "火车，飞机，出租车。",
+    "extraLevels": [
+      {
+        "sourceText": "你坐什么回家？\n我坐出租车回家。\n爸爸开车。"
+      },
+      {
+        "sourceText": "前边是火车，后边是飞机。\n我们坐飞机去中国。\n明天回来。\n我的手机在哪儿？"
+      }
+    ],
+    "characterRefs": [
+      "火",
+      "车",
+      "飞",
+      "机",
+      "出",
+      "租",
+      "你",
+      "坐",
+      "什",
+      "么",
+      "回",
+      "家",
+      "我",
+      "爸",
+      "开",
+      "前",
+      "边",
+      "是",
+      "后",
+      "们",
+      "去",
+      "中",
+      "国",
+      "明",
+      "天",
+      "来",
+      "的",
+      "手",
+      "在",
+      "哪",
+      "儿"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "出租车",
+        "supplementary": true
+      },
+      {
+        "hanzi": "飞机",
+        "supplementary": true
+      },
+      {
+        "hanzi": "火车",
+        "supplementary": true
+      },
+      {
+        "hanzi": "开车",
+        "supplementary": true
+      },
+      {
+        "hanzi": "手机",
+        "supplementary": true
+      }
+    ],
+    "vocabularyOrder": [
+      "车",
+      "开",
+      "出",
+      "租",
+      "飞",
+      "机",
+      "火",
+      "坐",
+      "前",
+      "后",
+      "回",
+      "出租车",
+      "飞机",
+      "火车",
+      "开车",
+      "手机"
+    ],
+    "hiddenVocabulary": [
+      "你",
+      "什",
+      "么",
+      "家",
+      "我",
+      "爸",
+      "边",
+      "是",
+      "们",
+      "去",
+      "中",
+      "国",
+      "明",
+      "天",
+      "来",
+      "的",
+      "手",
+      "在",
+      "哪",
+      "儿"
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "火": "card-lesson-1796247522748-21-tv8m-0",
+      "车": "card-lesson-1796247522748-21-tv8m-1",
+      "飞": "card-lesson-1796247522748-21-tv8m-2",
+      "机": "card-lesson-1796247522748-21-tv8m-3",
+      "出": "card-lesson-1796247522748-21-tv8m-4",
+      "租": "card-lesson-1796247522748-21-tv8m-5",
+      "你": "card-lesson-1796247522748-21-tv8m-6",
+      "坐": "card-lesson-1796247522748-21-tv8m-7",
+      "什": "card-lesson-1796247522748-21-tv8m-8",
+      "么": "card-lesson-1796247522748-21-tv8m-9",
+      "回": "card-lesson-1796247522748-21-tv8m-10",
+      "家": "card-lesson-1796247522748-21-tv8m-11",
+      "我": "card-lesson-1796247522748-21-tv8m-12",
+      "爸": "card-lesson-1796247522748-21-tv8m-13",
+      "开": "card-lesson-1796247522748-21-tv8m-14",
+      "前": "card-lesson-1796247522748-21-tv8m-15",
+      "边": "card-lesson-1796247522748-21-tv8m-16",
+      "是": "card-lesson-1796247522748-21-tv8m-17",
+      "后": "card-lesson-1796247522748-21-tv8m-18",
+      "们": "card-lesson-1796247522748-21-tv8m-19",
+      "去": "card-lesson-1796247522748-21-tv8m-20",
+      "中": "card-lesson-1796247522748-21-tv8m-21",
+      "国": "card-lesson-1796247522748-21-tv8m-22",
+      "明": "card-lesson-1796247522748-21-tv8m-23",
+      "天": "card-lesson-1796247522748-21-tv8m-24",
+      "来": "card-lesson-1796247522748-21-tv8m-25",
+      "的": "card-lesson-1796247522748-21-tv8m-26",
+      "手": "card-lesson-1796247522748-21-tv8m-27",
+      "在": "card-lesson-1796247522748-21-tv8m-28",
+      "哪": "card-lesson-1796247522748-21-tv8m-29",
+      "儿": "card-lesson-1796247522748-21-tv8m-30"
+    },
+    "packId": "hsk1-lessons",
+    "createdDate": "2026-12-02T21:38:42.741Z",
+    "lastUpdated": "2026-12-02T21:41:07.193Z"
+  },
+  {
+    "id": "lesson-1796247522748-22-108b",
+    "globalLessonId": "f0d73216-de24-435a-9a69-871ba11c293b",
+    "order": 222,
+    "title": "HSK 1 · Leçon 22 - Les écrans",
+    "description": "Téléphone, télévision",
+    "sourceText": "电话，电脑，电视，电影。",
+    "extraLevels": [
+      {
+        "sourceText": "喂，你好！请问小明在家吗？\n他不在。\n好，谢谢。"
+      },
+      {
+        "sourceText": "我喜欢看电影。\n他在打电话。\n妹妹在看电视。\n你有问题吗？\n没有问题！"
+      }
+    ],
+    "characterRefs": [
+      "电",
+      "话",
+      "脑",
+      "视",
+      "影",
+      "喂",
+      "你",
+      "好",
+      "请",
+      "问",
+      "小",
+      "明",
+      "在",
+      "家",
+      "吗",
+      "他",
+      "不",
+      "谢",
+      "我",
+      "喜",
+      "欢",
+      "看",
+      "打",
+      "妹",
+      "有",
+      "题",
+      "没"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "打电话",
+        "supplementary": true
+      },
+      {
+        "hanzi": "电话",
+        "supplementary": true
+      },
+      {
+        "hanzi": "电脑",
+        "supplementary": true
+      },
+      {
+        "hanzi": "电视",
+        "supplementary": true
+      },
+      {
+        "hanzi": "电影",
+        "supplementary": true
+      },
+      {
+        "hanzi": "电影院",
+        "supplementary": true
+      },
+      {
+        "hanzi": "请问",
+        "supplementary": true
+      },
+      {
+        "hanzi": "说话",
+        "supplementary": true
+      },
+      {
+        "hanzi": "问题",
+        "supplementary": true
+      }
+    ],
+    "vocabularyOrder": [
+      "电",
+      "影",
+      "话",
+      "脑",
+      "视",
+      "喂",
+      "问",
+      "题",
+      "请",
+      "打",
+      "打电话",
+      "电话",
+      "电脑",
+      "电视",
+      "电影",
+      "电影院",
+      "请问",
+      "说话",
+      "问题"
+    ],
+    "hiddenVocabulary": [
+      "你",
+      "好",
+      "小",
+      "明",
+      "在",
+      "家",
+      "吗",
+      "他",
+      "不",
+      "谢",
+      "我",
+      "喜",
+      "欢",
+      "看",
+      "妹",
+      "有",
+      "没",
+      "院",
+      "说"
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "电": "card-lesson-1796247522748-22-108b-0",
+      "话": "card-lesson-1796247522748-22-108b-1",
+      "脑": "card-lesson-1796247522748-22-108b-2",
+      "视": "card-lesson-1796247522748-22-108b-3",
+      "影": "card-lesson-1796247522748-22-108b-4",
+      "喂": "card-lesson-1796247522748-22-108b-5",
+      "你": "card-lesson-1796247522748-22-108b-6",
+      "好": "card-lesson-1796247522748-22-108b-7",
+      "请": "card-lesson-1796247522748-22-108b-8",
+      "问": "card-lesson-1796247522748-22-108b-9",
+      "小": "card-lesson-1796247522748-22-108b-10",
+      "明": "card-lesson-1796247522748-22-108b-11",
+      "在": "card-lesson-1796247522748-22-108b-12",
+      "家": "card-lesson-1796247522748-22-108b-13",
+      "吗": "card-lesson-1796247522748-22-108b-14",
+      "他": "card-lesson-1796247522748-22-108b-15",
+      "不": "card-lesson-1796247522748-22-108b-16",
+      "谢": "card-lesson-1796247522748-22-108b-17",
+      "我": "card-lesson-1796247522748-22-108b-18",
+      "喜": "card-lesson-1796247522748-22-108b-19",
+      "欢": "card-lesson-1796247522748-22-108b-20",
+      "看": "card-lesson-1796247522748-22-108b-21",
+      "打": "card-lesson-1796247522748-22-108b-22",
+      "妹": "card-lesson-1796247522748-22-108b-23",
+      "有": "card-lesson-1796247522748-22-108b-24",
+      "题": "card-lesson-1796247522748-22-108b-25",
+      "没": "card-lesson-1796247522748-22-108b-26"
+    },
+    "packId": "hsk1-lessons",
+    "createdDate": "2026-12-02T21:38:42.741Z",
+    "lastUpdated": "2026-12-02T21:41:07.193Z"
+  },
+  {
+    "id": "lesson-1796247522748-23-d3un",
+    "globalLessonId": "d6f278ce-4a7e-4285-82a7-7e1af894aec8",
+    "order": 223,
+    "title": "HSK 1 · Leçon 23 - À la maison",
+    "description": "La maison",
+    "sourceText": "房间，床，桌子，椅子。",
+    "extraLevels": [
+      {
+        "sourceText": "你住在哪儿？\n我住在这里。\n这是我的房间。"
+      },
+      {
+        "sourceText": "晚上十点，我睡觉。\n早上七点，我起床。\n我想休息一下。\n书在桌子上，猫在椅子上。"
+      }
+    ],
+    "characterRefs": [
+      "房",
+      "间",
+      "床",
+      "桌",
+      "子",
+      "椅",
+      "你",
+      "住",
+      "在",
+      "哪",
+      "儿",
+      "我",
+      "这",
+      "里",
+      "是",
+      "的",
+      "晚",
+      "上",
+      "十",
+      "点",
+      "睡",
+      "觉",
+      "早",
+      "七",
+      "起",
+      "想",
+      "休",
+      "息",
+      "一",
+      "下",
+      "书",
+      "猫"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "房间",
+        "supplementary": true
+      },
+      {
+        "hanzi": "起床",
+        "supplementary": true
+      },
+      {
+        "hanzi": "睡觉",
+        "supplementary": true
+      },
+      {
+        "hanzi": "休息",
+        "supplementary": true
+      },
+      {
+        "hanzi": "椅子",
+        "supplementary": true
+      },
+      {
+        "hanzi": "桌子",
+        "supplementary": true
+      }
+    ],
+    "vocabularyOrder": [
+      "房",
+      "床",
+      "睡",
+      "觉",
+      "桌",
+      "椅",
+      "住",
+      "休",
+      "息",
+      "房间",
+      "起床",
+      "睡觉",
+      "休息",
+      "椅子",
+      "桌子"
+    ],
+    "hiddenVocabulary": [
+      "间",
+      "子",
+      "你",
+      "在",
+      "哪",
+      "儿",
+      "我",
+      "这",
+      "里",
+      "是",
+      "的",
+      "晚",
+      "上",
+      "十",
+      "点",
+      "早",
+      "七",
+      "起",
+      "想",
+      "一",
+      "下",
+      "书",
+      "猫"
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "房": "card-lesson-1796247522748-23-d3un-0",
+      "间": "card-lesson-1796247522748-23-d3un-1",
+      "床": "card-lesson-1796247522748-23-d3un-2",
+      "桌": "card-lesson-1796247522748-23-d3un-3",
+      "子": "card-lesson-1796247522748-23-d3un-4",
+      "椅": "card-lesson-1796247522748-23-d3un-5",
+      "你": "card-lesson-1796247522748-23-d3un-6",
+      "住": "card-lesson-1796247522748-23-d3un-7",
+      "在": "card-lesson-1796247522748-23-d3un-8",
+      "哪": "card-lesson-1796247522748-23-d3un-9",
+      "儿": "card-lesson-1796247522748-23-d3un-10",
+      "我": "card-lesson-1796247522748-23-d3un-11",
+      "这": "card-lesson-1796247522748-23-d3un-12",
+      "里": "card-lesson-1796247522748-23-d3un-13",
+      "是": "card-lesson-1796247522748-23-d3un-14",
+      "的": "card-lesson-1796247522748-23-d3un-15",
+      "晚": "card-lesson-1796247522748-23-d3un-16",
+      "上": "card-lesson-1796247522748-23-d3un-17",
+      "十": "card-lesson-1796247522748-23-d3un-18",
+      "点": "card-lesson-1796247522748-23-d3un-19",
+      "睡": "card-lesson-1796247522748-23-d3un-20",
+      "觉": "card-lesson-1796247522748-23-d3un-21",
+      "早": "card-lesson-1796247522748-23-d3un-22",
+      "七": "card-lesson-1796247522748-23-d3un-23",
+      "起": "card-lesson-1796247522748-23-d3un-24",
+      "想": "card-lesson-1796247522748-23-d3un-25",
+      "休": "card-lesson-1796247522748-23-d3un-26",
+      "息": "card-lesson-1796247522748-23-d3un-27",
+      "一": "card-lesson-1796247522748-23-d3un-28",
+      "下": "card-lesson-1796247522748-23-d3un-29",
+      "书": "card-lesson-1796247522748-23-d3un-30",
+      "猫": "card-lesson-1796247522748-23-d3un-31"
+    },
+    "packId": "hsk1-lessons",
+    "createdDate": "2026-12-02T21:38:42.741Z",
+    "lastUpdated": "2026-12-02T21:41:07.193Z"
+  },
+  {
+    "id": "lesson-1796247522748-24-iade",
+    "globalLessonId": "e664bd52-2a6b-4cc9-bc93-542bcae81a66",
+    "order": 224,
+    "title": "HSK 1 · Leçon 24 - Beau et nouveau",
+    "description": "Décrire",
+    "sourceText": "这个怎么样？\n很漂亮！",
+    "extraLevels": [
+      {
+        "sourceText": "先生，女士，你们好！\n这些是新书。\n那些是新衣服。"
+      },
+      {
+        "sourceText": "你的新衣服真漂亮！\n这个字怎么写？\n先写这个，再写那个。\n一样吗？不一样。"
+      }
+    ],
+    "characterRefs": [
+      "这",
+      "个",
+      "怎",
+      "么",
+      "样",
+      "很",
+      "漂",
+      "亮",
+      "先",
+      "生",
+      "女",
+      "士",
+      "你",
+      "们",
+      "好",
+      "些",
+      "是",
+      "新",
+      "书",
+      "那",
+      "衣",
+      "服",
+      "的",
+      "真",
+      "字",
+      "写",
+      "再",
+      "一",
+      "吗",
+      "不"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "那些",
+        "supplementary": true
+      },
+      {
+        "hanzi": "哪些",
+        "supplementary": true
+      },
+      {
+        "hanzi": "女士",
+        "supplementary": true
+      },
+      {
+        "hanzi": "漂亮",
+        "supplementary": true
+      },
+      {
+        "hanzi": "先生",
+        "supplementary": true
+      },
+      {
+        "hanzi": "一些",
+        "supplementary": true
+      },
+      {
+        "hanzi": "有些",
+        "supplementary": true
+      },
+      {
+        "hanzi": "怎么",
+        "supplementary": true
+      },
+      {
+        "hanzi": "怎么样",
+        "supplementary": true
+      },
+      {
+        "hanzi": "这些",
+        "supplementary": true
+      }
+    ],
+    "vocabularyOrder": [
+      "先",
+      "士",
+      "漂",
+      "亮",
+      "些",
+      "样",
+      "怎",
+      "新",
+      "那些",
+      "哪些",
+      "女士",
+      "漂亮",
+      "先生",
+      "一些",
+      "有些",
+      "怎么",
+      "怎么样",
+      "这些"
+    ],
+    "hiddenVocabulary": [
+      "这",
+      "个",
+      "么",
+      "很",
+      "生",
+      "女",
+      "你",
+      "们",
+      "好",
+      "是",
+      "书",
+      "那",
+      "衣",
+      "服",
+      "的",
+      "真",
+      "字",
+      "写",
+      "再",
+      "一",
+      "吗",
+      "不",
+      "哪",
+      "有"
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "这": "card-lesson-1796247522748-24-iade-0",
+      "个": "card-lesson-1796247522748-24-iade-1",
+      "怎": "card-lesson-1796247522748-24-iade-2",
+      "么": "card-lesson-1796247522748-24-iade-3",
+      "样": "card-lesson-1796247522748-24-iade-4",
+      "很": "card-lesson-1796247522748-24-iade-5",
+      "漂": "card-lesson-1796247522748-24-iade-6",
+      "亮": "card-lesson-1796247522748-24-iade-7",
+      "先": "card-lesson-1796247522748-24-iade-8",
+      "生": "card-lesson-1796247522748-24-iade-9",
+      "女": "card-lesson-1796247522748-24-iade-10",
+      "士": "card-lesson-1796247522748-24-iade-11",
+      "你": "card-lesson-1796247522748-24-iade-12",
+      "们": "card-lesson-1796247522748-24-iade-13",
+      "好": "card-lesson-1796247522748-24-iade-14",
+      "些": "card-lesson-1796247522748-24-iade-15",
+      "是": "card-lesson-1796247522748-24-iade-16",
+      "新": "card-lesson-1796247522748-24-iade-17",
+      "书": "card-lesson-1796247522748-24-iade-18",
+      "那": "card-lesson-1796247522748-24-iade-19",
+      "衣": "card-lesson-1796247522748-24-iade-20",
+      "服": "card-lesson-1796247522748-24-iade-21",
+      "的": "card-lesson-1796247522748-24-iade-22",
+      "真": "card-lesson-1796247522748-24-iade-23",
+      "字": "card-lesson-1796247522748-24-iade-24",
+      "写": "card-lesson-1796247522748-24-iade-25",
+      "再": "card-lesson-1796247522748-24-iade-26",
+      "一": "card-lesson-1796247522748-24-iade-27",
+      "吗": "card-lesson-1796247522748-24-iade-28",
+      "不": "card-lesson-1796247522748-24-iade-29"
+    },
+    "packId": "hsk1-lessons",
+    "createdDate": "2026-12-02T21:38:42.741Z",
+    "lastUpdated": "2026-12-02T21:41:07.193Z"
+  },
+  {
+    "id": "lesson-1796247522749-25-ah6g",
+    "globalLessonId": "56416b4f-3d43-407a-a065-b63b0da4309c",
+    "order": 225,
+    "title": "HSK 1 · Leçon 25 - Faire et savoir",
+    "description": "Agir",
+    "sourceText": "你在做什么？\n我正在做饭。",
+    "extraLevels": [
+      {
+        "sourceText": "你知道吗？\n我不知道。\n我觉得他知道。"
+      },
+      {
+        "sourceText": "爸爸很忙，没有时间。\n我能做什么？\n没事，我能做！\n我们到家了。"
+      }
+    ],
+    "characterRefs": [
+      "你",
+      "在",
+      "做",
+      "什",
+      "么",
+      "我",
+      "正",
+      "饭",
+      "知",
+      "道",
+      "吗",
+      "不",
+      "觉",
+      "得",
+      "他",
+      "爸",
+      "很",
+      "忙",
+      "没",
+      "有",
+      "时",
+      "间",
+      "能",
+      "事",
+      "们",
+      "到",
+      "家",
+      "了"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "觉得",
+        "supplementary": true
+      },
+      {
+        "hanzi": "没事",
+        "supplementary": true
+      },
+      {
+        "hanzi": "正在",
+        "supplementary": true
+      },
+      {
+        "hanzi": "知道",
+        "supplementary": true
+      },
+      {
+        "hanzi": "做饭",
+        "supplementary": true
+      }
+    ],
+    "vocabularyOrder": [
+      "做",
+      "忙",
+      "能",
+      "事",
+      "知",
+      "道",
+      "得",
+      "到",
+      "正",
+      "觉得",
+      "没事",
+      "正在",
+      "知道",
+      "做饭"
+    ],
+    "hiddenVocabulary": [
+      "你",
+      "在",
+      "什",
+      "么",
+      "我",
+      "饭",
+      "吗",
+      "不",
+      "觉",
+      "他",
+      "爸",
+      "很",
+      "没",
+      "有",
+      "时",
+      "间",
+      "们",
+      "家",
+      "了"
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "你": "card-lesson-1796247522749-25-ah6g-0",
+      "在": "card-lesson-1796247522749-25-ah6g-1",
+      "做": "card-lesson-1796247522749-25-ah6g-2",
+      "什": "card-lesson-1796247522749-25-ah6g-3",
+      "么": "card-lesson-1796247522749-25-ah6g-4",
+      "我": "card-lesson-1796247522749-25-ah6g-5",
+      "正": "card-lesson-1796247522749-25-ah6g-6",
+      "饭": "card-lesson-1796247522749-25-ah6g-7",
+      "知": "card-lesson-1796247522749-25-ah6g-8",
+      "道": "card-lesson-1796247522749-25-ah6g-9",
+      "吗": "card-lesson-1796247522749-25-ah6g-10",
+      "不": "card-lesson-1796247522749-25-ah6g-11",
+      "觉": "card-lesson-1796247522749-25-ah6g-12",
+      "得": "card-lesson-1796247522749-25-ah6g-13",
+      "他": "card-lesson-1796247522749-25-ah6g-14",
+      "爸": "card-lesson-1796247522749-25-ah6g-15",
+      "很": "card-lesson-1796247522749-25-ah6g-16",
+      "忙": "card-lesson-1796247522749-25-ah6g-17",
+      "没": "card-lesson-1796247522749-25-ah6g-18",
+      "有": "card-lesson-1796247522749-25-ah6g-19",
+      "时": "card-lesson-1796247522749-25-ah6g-20",
+      "间": "card-lesson-1796247522749-25-ah6g-21",
+      "能": "card-lesson-1796247522749-25-ah6g-22",
+      "事": "card-lesson-1796247522749-25-ah6g-23",
+      "们": "card-lesson-1796247522749-25-ah6g-24",
+      "到": "card-lesson-1796247522749-25-ah6g-25",
+      "家": "card-lesson-1796247522749-25-ah6g-26",
+      "了": "card-lesson-1796247522749-25-ah6g-27"
+    },
+    "packId": "hsk1-lessons",
+    "createdDate": "2026-12-02T21:38:42.741Z",
+    "lastUpdated": "2026-12-02T21:41:07.193Z"
   }
 ]

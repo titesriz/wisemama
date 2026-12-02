@@ -5219,5 +5219,320 @@
     "sources": [
       "back-office"
     ]
+  },
+  {
+    "id": "不要",
+    "hanzi": "不要",
+    "pinyin": "bú yào",
+    "traditional": "",
+    "french": "ne pas (vouloir) ; ne … pas",
+    "english": "don’t",
+    "appearsInLessons": [],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "back-office"
+    ]
+  },
+  {
+    "id": "超市",
+    "hanzi": "超市",
+    "pinyin": "chāo shì",
+    "traditional": "",
+    "french": "supermarché",
+    "english": "supermarket",
+    "appearsInLessons": [],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "back-office"
+    ]
+  },
+  {
+    "id": "出租车",
+    "hanzi": "出租车",
+    "pinyin": "chū zū chē",
+    "traditional": "",
+    "french": "taxi",
+    "english": "taxi",
+    "appearsInLessons": [],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "back-office"
+    ]
+  },
+  {
+    "id": "分钟",
+    "hanzi": "分钟",
+    "pinyin": "fēn zhōng",
+    "traditional": "",
+    "french": "minute",
+    "english": "minute",
+    "appearsInLessons": [],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "back-office"
+    ]
+  },
+  {
+    "id": "公司",
+    "hanzi": "公司",
+    "pinyin": "gōng sī",
+    "traditional": "",
+    "french": "entreprise",
+    "english": "company",
+    "appearsInLessons": [],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "back-office"
+    ]
+  },
+  {
+    "id": "饺子",
+    "hanzi": "饺子",
+    "pinyin": "jiǎo zi",
+    "traditional": "",
+    "french": "raviolis",
+    "english": "dumplings",
+    "appearsInLessons": [],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "back-office"
+    ]
+  },
+  {
+    "id": "可以",
+    "hanzi": "可以",
+    "pinyin": "kě yǐ",
+    "traditional": "",
+    "french": "pouvoir, avoir le droit",
+    "english": "can, may",
+    "appearsInLessons": [],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "back-office"
+    ]
+  },
+  {
+    "id": "没事",
+    "hanzi": "没事",
+    "pinyin": "méi shì",
+    "traditional": "",
+    "french": "ce n’est rien",
+    "english": "it’s nothing",
+    "appearsInLessons": [],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "back-office"
+    ]
+  },
+  {
+    "id": "那个",
+    "hanzi": "那个",
+    "pinyin": "nà ge",
+    "traditional": "",
+    "french": "celui-là",
+    "english": "that one",
+    "appearsInLessons": [],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "back-office"
+    ]
+  },
+  {
+    "id": "哪个",
+    "hanzi": "哪个",
+    "pinyin": "nǎ ge",
+    "traditional": "",
+    "french": "lequel",
+    "english": "which one",
+    "appearsInLessons": [],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "back-office"
+    ]
+  },
+  {
+    "id": "女士",
+    "hanzi": "女士",
+    "pinyin": "nǚ shì",
+    "traditional": "",
+    "french": "madame",
+    "english": "lady, Ms.",
+    "appearsInLessons": [],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "back-office"
+    ]
+  },
+  {
+    "id": "便宜",
+    "hanzi": "便宜",
+    "pinyin": "pián yi",
+    "traditional": "",
+    "french": "bon marché",
+    "english": "cheap",
+    "appearsInLessons": [],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "back-office"
+    ]
+  },
+  {
+    "id": "漂亮",
+    "hanzi": "漂亮",
+    "pinyin": "piào liang",
+    "traditional": "",
+    "french": "joli, beau",
+    "english": "pretty, beautiful",
+    "appearsInLessons": [],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "back-office"
+    ]
+  },
+  {
+    "id": "苹果",
+    "hanzi": "苹果",
+    "pinyin": "píng guǒ",
+    "traditional": "",
+    "french": "pomme",
+    "english": "apple",
+    "appearsInLessons": [],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "back-office"
+    ]
+  },
+  {
+    "id": "它们",
+    "hanzi": "它们",
+    "pinyin": "tā men",
+    "traditional": "",
+    "french": "ils, elles (choses, animaux)",
+    "english": "they (things, animals)",
+    "appearsInLessons": [],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "back-office"
+    ]
+  },
+  {
+    "id": "问题",
+    "hanzi": "问题",
+    "pinyin": "wèn tí",
+    "traditional": "",
+    "french": "question, problème",
+    "english": "question, problem",
+    "appearsInLessons": [],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "back-office"
+    ]
+  },
+  {
+    "id": "一下",
+    "hanzi": "一下",
+    "pinyin": "yí xià",
+    "traditional": "",
+    "french": "un peu, un instant",
+    "english": "a bit, a moment",
+    "appearsInLessons": [],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "back-office"
+    ]
+  },
+  {
+    "id": "椅子",
+    "hanzi": "椅子",
+    "pinyin": "yǐ zi",
+    "traditional": "",
+    "french": "chaise",
+    "english": "chair",
+    "appearsInLessons": [],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "back-office"
+    ]
+  },
+  {
+    "id": "怎么样",
+    "hanzi": "怎么样",
+    "pinyin": "zěn me yàng",
+    "traditional": "",
+    "french": "comment ça va ? ; comment est… ?",
+    "english": "how about; how is",
+    "appearsInLessons": [],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "back-office"
+    ]
+  },
+  {
+    "id": "这个",
+    "hanzi": "这个",
+    "pinyin": "zhè ge",
+    "traditional": "",
+    "french": "celui-ci",
+    "english": "this one",
+    "appearsInLessons": [],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "back-office"
+    ]
+  },
+  {
+    "id": "做饭",
+    "hanzi": "做饭",
+    "pinyin": "zuò fàn",
+    "traditional": "",
+    "french": "faire la cuisine",
+    "english": "to cook",
+    "appearsInLessons": [],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "back-office"
+    ]
   }
 ]

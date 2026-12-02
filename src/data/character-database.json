@@ -13220,5 +13220,1259 @@
     "firstSeenLesson": "lesson-1796205798682-bebb",
     "firstSeenDate": "2026-12-02T10:03:18.681Z",
     "lastUpdated": "2026-12-02T10:03:18.681Z"
+  },
+  "边": {
+    "hanzi": "边",
+    "pinyin": "biān",
+    "pinyinNumbered": "bian1",
+    "french": "côté, bord",
+    "english": "side, edge",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "超": {
+    "hanzi": "超",
+    "pinyin": "chāo",
+    "pinyinNumbered": "chao1",
+    "french": "dépasser ; super",
+    "english": "to exceed; super",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "市": {
+    "hanzi": "市",
+    "pinyin": "shì",
+    "pinyinNumbered": "shi4",
+    "french": "marché ; ville",
+    "english": "market; city",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "租": {
+    "hanzi": "租",
+    "pinyin": "zū",
+    "pinyinNumbered": "zu1",
+    "french": "louer",
+    "english": "to rent",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "店": {
+    "hanzi": "店",
+    "pinyin": "diàn",
+    "pinyinNumbered": "dian4",
+    "french": "magasin, boutique",
+    "english": "shop, store",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "脑": {
+    "hanzi": "脑",
+    "pinyin": "nǎo",
+    "pinyinNumbered": "nao3",
+    "french": "cerveau",
+    "english": "brain",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "视": {
+    "hanzi": "视",
+    "pinyin": "shì",
+    "pinyinNumbered": "shi4",
+    "french": "regarder, voir",
+    "english": "to look at, to see",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "影": {
+    "hanzi": "影",
+    "pinyin": "yǐng",
+    "pinyinNumbered": "ying3",
+    "french": "ombre ; image",
+    "english": "shadow; image",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "院": {
+    "hanzi": "院",
+    "pinyin": "yuàn",
+    "pinyinNumbered": "yuan4",
+    "french": "cour ; établissement",
+    "english": "courtyard; institution",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "儿": {
+    "hanzi": "儿",
+    "pinyin": "ér",
+    "pinyinNumbered": "er2",
+    "french": "enfant ; (suffixe -r)",
+    "english": "child; (r suffix)",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "房": {
+    "hanzi": "房",
+    "pinyin": "fáng",
+    "pinyinNumbered": "fang2",
+    "french": "maison ; pièce",
+    "english": "house; room",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "非": {
+    "hanzi": "非",
+    "pinyin": "fēi",
+    "pinyinNumbered": "fei1",
+    "french": "ne pas être ; non-",
+    "english": "not; non-",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "机": {
+    "hanzi": "机",
+    "pinyin": "jī",
+    "pinyinNumbered": "ji1",
+    "french": "machine",
+    "english": "machine",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "钟": {
+    "hanzi": "钟",
+    "pinyin": "zhōng",
+    "pinyinNumbered": "zhong1",
+    "french": "horloge ; cloche",
+    "english": "clock; bell",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "兴": {
+    "hanzi": "兴",
+    "pinyin": "xìng",
+    "pinyinNumbered": "xing4",
+    "french": "joie, envie",
+    "english": "interest, excitement",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "司": {
+    "hanzi": "司",
+    "pinyin": "sī",
+    "pinyinNumbered": "si1",
+    "french": "diriger, gérer",
+    "english": "to manage",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "工": {
+    "hanzi": "工",
+    "pinyin": "gōng",
+    "pinyinNumbered": "gong1",
+    "french": "travail ; ouvrier",
+    "english": "work; worker",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "作": {
+    "hanzi": "作",
+    "pinyin": "zuò",
+    "pinyinNumbered": "zuo4",
+    "french": "faire ; travailler",
+    "english": "to do; to work",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "孩": {
+    "hanzi": "孩",
+    "pinyin": "hái",
+    "pinyinNumbered": "hai2",
+    "french": "enfant",
+    "english": "child",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "汉": {
+    "hanzi": "汉",
+    "pinyin": "hàn",
+    "pinyinNumbered": "han4",
+    "french": "Han (chinois)",
+    "english": "Han (Chinese)",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "语": {
+    "hanzi": "语",
+    "pinyin": "yǔ",
+    "pinyinNumbered": "yu3",
+    "french": "langue, parole",
+    "english": "language, speech",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "玩": {
+    "hanzi": "玩",
+    "pinyin": "wán",
+    "pinyinNumbered": "wan2",
+    "french": "jouer, s’amuser",
+    "english": "to play",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "火": {
+    "hanzi": "火",
+    "pinyin": "huǒ",
+    "pinyinNumbered": "huo3",
+    "french": "feu",
+    "english": "fire",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "件": {
+    "hanzi": "件",
+    "pinyin": "jiàn",
+    "pinyinNumbered": "jian4",
+    "french": "(classificateur des vêtements, des affaires)",
+    "english": "measure word for clothes, matters",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "饺": {
+    "hanzi": "饺",
+    "pinyin": "jiǎo",
+    "pinyinNumbered": "jiao3",
+    "french": "ravioli",
+    "english": "dumpling",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "鸡": {
+    "hanzi": "鸡",
+    "pinyin": "jī",
+    "pinyinNumbered": "ji1",
+    "french": "poule, poulet",
+    "english": "chicken",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "蛋": {
+    "hanzi": "蛋",
+    "pinyin": "dàn",
+    "pinyinNumbered": "dan4",
+    "french": "œuf",
+    "english": "egg",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "今": {
+    "hanzi": "今",
+    "pinyin": "jīn",
+    "pinyinNumbered": "jin1",
+    "french": "aujourd’hui ; maintenant",
+    "english": "today; now",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "觉": {
+    "hanzi": "觉",
+    "pinyin": "jué",
+    "pinyinNumbered": "jue2",
+    "french": "sentir, ressentir",
+    "english": "to feel",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "得": {
+    "hanzi": "得",
+    "pinyin": "dé",
+    "pinyinNumbered": "de2",
+    "french": "obtenir",
+    "english": "to obtain",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "可": {
+    "hanzi": "可",
+    "pinyin": "kě",
+    "pinyinNumbered": "ke3",
+    "french": "pouvoir ; possible",
+    "english": "can, may",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "以": {
+    "hanzi": "以",
+    "pinyin": "yǐ",
+    "pinyinNumbered": "yi3",
+    "french": "avec, par",
+    "english": "with, by",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "面": {
+    "hanzi": "面",
+    "pinyin": "miàn",
+    "pinyinNumbered": "mian4",
+    "french": "visage ; nouilles ; farine",
+    "english": "face; noodles; flour",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "明": {
+    "hanzi": "明",
+    "pinyin": "míng",
+    "pinyinNumbered": "ming2",
+    "french": "clair, brillant",
+    "english": "bright, clear",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "些": {
+    "hanzi": "些",
+    "pinyin": "xiē",
+    "pinyinNumbered": "xie1",
+    "french": "quelques",
+    "english": "some",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "士": {
+    "hanzi": "士",
+    "pinyin": "shì",
+    "pinyinNumbered": "shi4",
+    "french": "lettré ; personne",
+    "english": "scholar; person",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "便": {
+    "hanzi": "便",
+    "pinyin": "biàn",
+    "pinyinNumbered": "bian4",
+    "french": "pratique, commode",
+    "english": "convenient",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "宜": {
+    "hanzi": "宜",
+    "pinyin": "yí",
+    "pinyinNumbered": "yi2",
+    "french": "convenable",
+    "english": "suitable",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "漂": {
+    "hanzi": "漂",
+    "pinyin": "piào",
+    "pinyinNumbered": "piao4",
+    "french": "beau (dans 漂亮)",
+    "english": "pretty (in 漂亮)",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "亮": {
+    "hanzi": "亮",
+    "pinyin": "liàng",
+    "pinyinNumbered": "liang4",
+    "french": "brillant, lumineux",
+    "english": "bright",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "苹": {
+    "hanzi": "苹",
+    "pinyin": "píng",
+    "pinyinNumbered": "ping2",
+    "french": "pomme (dans 苹果)",
+    "english": "apple (in 苹果)",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "果": {
+    "hanzi": "果",
+    "pinyin": "guǒ",
+    "pinyinNumbered": "guo3",
+    "french": "fruit",
+    "english": "fruit",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "千": {
+    "hanzi": "千",
+    "pinyin": "qiān",
+    "pinyinNumbered": "qian1",
+    "french": "mille",
+    "english": "thousand",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "认": {
+    "hanzi": "认",
+    "pinyin": "rèn",
+    "pinyinNumbered": "ren4",
+    "french": "reconnaître",
+    "english": "to recognize",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "识": {
+    "hanzi": "识",
+    "pinyin": "shí",
+    "pinyinNumbered": "shi2",
+    "french": "connaître, savoir",
+    "english": "to know",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "商": {
+    "hanzi": "商",
+    "pinyin": "shāng",
+    "pinyinNumbered": "shang1",
+    "french": "commerce",
+    "english": "commerce, business",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "午": {
+    "hanzi": "午",
+    "pinyin": "wǔ",
+    "pinyinNumbered": "wu3",
+    "french": "midi",
+    "english": "noon",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "候": {
+    "hanzi": "候",
+    "pinyin": "hòu",
+    "pinyinNumbered": "hou4",
+    "french": "attendre ; moment",
+    "english": "to wait; time",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "喂": {
+    "hanzi": "喂",
+    "pinyin": "wèi",
+    "pinyinNumbered": "wei4",
+    "french": "allô ; nourrir",
+    "english": "hello (on the phone); to feed",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "题": {
+    "hanzi": "题",
+    "pinyin": "tí",
+    "pinyinNumbered": "ti2",
+    "french": "sujet, question",
+    "english": "topic, question",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "现": {
+    "hanzi": "现",
+    "pinyin": "xiàn",
+    "pinyinNumbered": "xian4",
+    "french": "maintenant ; apparaître",
+    "english": "now; to appear",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "星": {
+    "hanzi": "星",
+    "pinyin": "xīng",
+    "pinyinNumbered": "xing1",
+    "french": "étoile",
+    "english": "star",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "期": {
+    "hanzi": "期",
+    "pinyin": "qī",
+    "pinyinNumbered": "qi1",
+    "french": "période",
+    "english": "period",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "休": {
+    "hanzi": "休",
+    "pinyin": "xiū",
+    "pinyinNumbered": "xiu1",
+    "french": "se reposer",
+    "english": "to rest",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "息": {
+    "hanzi": "息",
+    "pinyin": "xī",
+    "pinyinNumbered": "xi1",
+    "french": "souffle ; repos",
+    "english": "breath; rest",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "雪": {
+    "hanzi": "雪",
+    "pinyin": "xuě",
+    "pinyinNumbered": "xue3",
+    "french": "neige",
+    "english": "snow",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "习": {
+    "hanzi": "习",
+    "pinyin": "xí",
+    "pinyinNumbered": "xi2",
+    "french": "pratiquer",
+    "english": "to practise",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "医": {
+    "hanzi": "医",
+    "pinyin": "yī",
+    "pinyinNumbered": "yi1",
+    "french": "médecin ; soigner",
+    "english": "doctor; to treat",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "椅": {
+    "hanzi": "椅",
+    "pinyin": "yǐ",
+    "pinyinNumbered": "yi3",
+    "french": "chaise",
+    "english": "chair",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "怎": {
+    "hanzi": "怎",
+    "pinyin": "zěn",
+    "pinyinNumbered": "zen3",
+    "french": "comment",
+    "english": "how",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "样": {
+    "hanzi": "样",
+    "pinyin": "yàng",
+    "pinyinNumbered": "yang4",
+    "french": "manière, forme",
+    "english": "manner, shape",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "只": {
+    "hanzi": "只",
+    "pinyin": "zhī",
+    "pinyinNumbered": "zhi1",
+    "french": "(classificateur des animaux) ; seulement (zhǐ)",
+    "english": "measure word for animals; only (zhǐ)",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "知": {
+    "hanzi": "知",
+    "pinyin": "zhī",
+    "pinyinNumbered": "zhi1",
+    "french": "savoir",
+    "english": "to know",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "道": {
+    "hanzi": "道",
+    "pinyin": "dào",
+    "pinyinNumbered": "dao4",
+    "french": "chemin ; dire",
+    "english": "road, way; to say",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "桌": {
+    "hanzi": "桌",
+    "pinyin": "zhuō",
+    "pinyinNumbered": "zhuo1",
+    "french": "table",
+    "english": "table",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "昨": {
+    "hanzi": "昨",
+    "pinyin": "zuó",
+    "pinyinNumbered": "zuo2",
+    "french": "hier",
+    "english": "yesterday",
+    "audioRecordings": [],
+    "images": [],
+    "appearsInLessons": [],
+    "relatedWords": [],
+    "sources": [
+      "back-office"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "traditional": "",
+    "lastUpdated": "2026-12-02T21:38:42.741Z"
   }
 }
