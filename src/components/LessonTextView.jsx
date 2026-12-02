@@ -140,13 +140,6 @@ export default function LessonTextView({
   // The word whose card is open over the page (the magnifier of a line).
   const [cardHanzi, setCardHanzi] = useState('');
   const [translationCapsuleExpanded, setTranslationCapsuleExpanded] = useState(false);
-  // The translation row sits between the text and the vocabulary lists and
-  // only folds into its pill once it is stuck under the header: a marker
-  // just above it tells (the marker scrolls on, the stuck row does not).
-  const [translationStuck, setTranslationStuck] = useState(false);
-  const [vocabPinyinExpanded, setVocabPinyinExpanded] = useState(false);
-  const translationMarkerRef = useRef(null);
-  const translationRowRef = useRef(null);
   const lessonPickerRef = useRef(null);
   const availableLessons = useMemo(() => {
     if (lessons.length) return getLessonsByOrder(lessons);
@@ -172,17 +165,11 @@ export default function LessonTextView({
     const handleScroll = () => {
       const scrolled = window.scrollY > SCROLL_THRESHOLD;
       setIsScrolled(scrolled);
-      if (!scrolled) setPinyinCapsuleExpanded(false);
-      const marker = translationMarkerRef.current;
-      const row = translationRowRef.current;
-      const stuck = Boolean(marker && row && marker.getBoundingClientRect().top < row.getBoundingClientRect().top - 1);
-      setTranslationStuck(stuck);
-      if (!stuck) {
+      if (!scrolled) {
+        setPinyinCapsuleExpanded(false);
         setTranslationCapsuleExpanded(false);
-        setVocabPinyinExpanded(false);
       }
     };
-    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -341,6 +328,75 @@ export default function LessonTextView({
     }
     return wordPinyinInContext(word.hanzi, word.pinyin);
   };
+
+  const hasVocabLists = coreVocabWords.length > 0 || supplementaryVocabWords.length > 0;
+  // Once the page is scrolled, the Pinyin and Traduction pills sit side by
+  // side under the header, over the text and over the vocabulary lists
+  // alike (two sticky rows, one per part, with the same content). One opens
+  // at a time; its options take the line below. `place` keeps the radio
+  // names of the two rows apart.
+  const renderFloatingControls = (place) => (
+    <>
+      <button
+        type="button"
+        className="pinyin-float-btn ui-pressable"
+        onClick={() => {
+          setPinyinCapsuleExpanded((prev) => !prev);
+          setTranslationCapsuleExpanded(false);
+        }}
+        aria-label="Options pinyin"
+        aria-expanded={pinyinCapsuleExpanded}
+      >
+        <span aria-hidden="true">🔤</span> Pinyin
+      </button>
+      {hasVocabLists ? (
+        <button
+          type="button"
+          className="pinyin-float-btn ui-pressable"
+          onClick={() => {
+            setTranslationCapsuleExpanded((prev) => !prev);
+            setPinyinCapsuleExpanded(false);
+          }}
+          aria-label="Options traduction"
+          aria-expanded={translationCapsuleExpanded}
+        >
+          <span aria-hidden="true">🌐</span> Traduction
+        </button>
+      ) : null}
+      {pinyinCapsuleExpanded ? (
+        <div className="pinyin-toggle lesson-text-floating-options" role="radiogroup" aria-label="Mode pinyin">
+          <label className="toggle-option">
+            <input type="radio" name={`pinyinMode-${place}`} value="all" checked={pinyinMode === 'all'} onChange={() => setPinyinMode('all')} />
+            <span className="radio-label"><span className="radio-icon">🟢</span>Tous</span>
+          </label>
+          <label className="toggle-option">
+            <input type="radio" name={`pinyinMode-${place}`} value="new" checked={pinyinMode === 'new'} onChange={() => setPinyinMode('new')} />
+            <span className="radio-label"><span className="radio-icon">🆕</span>Nouveaux</span>
+          </label>
+          <label className="toggle-option">
+            <input type="radio" name={`pinyinMode-${place}`} value="tone" checked={pinyinMode === 'tone'} onChange={() => setPinyinMode('tone')} />
+            <span className="radio-label"><span className="radio-icon">🎵</span>Tonalités</span>
+          </label>
+          <label className="toggle-option">
+            <input type="radio" name={`pinyinMode-${place}`} value="none" checked={pinyinMode === 'none'} onChange={() => setPinyinMode('none')} />
+            <span className="radio-label"><span className="radio-icon">⚪</span>Aucun</span>
+          </label>
+        </div>
+      ) : null}
+      {hasVocabLists && translationCapsuleExpanded ? (
+        <div className="pinyin-toggle lesson-text-floating-options" role="radiogroup" aria-label="Mode traduction">
+          <label className="toggle-option">
+            <input type="radio" name={`vocabTranslationMode-${place}`} value="shown" checked={showVocabTranslation} onChange={() => setShowVocabTranslation(true)} />
+            <span className="radio-label"><span className="radio-icon">🟢</span>Afficher</span>
+          </label>
+          <label className="toggle-option">
+            <input type="radio" name={`vocabTranslationMode-${place}`} value="hidden" checked={!showVocabTranslation} onChange={() => setShowVocabTranslation(false)} />
+            <span className="radio-label"><span className="radio-icon">⚪</span>Masquer</span>
+          </label>
+        </div>
+      ) : null}
+    </>
+  );
 
   const renderVocabWord = (word) => {
     const characters = Array.from(word.hanzi || '');
@@ -508,36 +564,8 @@ export default function LessonTextView({
               </div>
             ) : null}
             {isScrolled ? (
-              <div className="lesson-text-top-row lesson-text-sticky-instructions lesson-text-pinyin-floating">
-                <button
-                  type="button"
-                  className="pinyin-float-btn ui-pressable"
-                  onClick={() => setPinyinCapsuleExpanded((prev) => !prev)}
-                  aria-label="Options pinyin"
-                  aria-expanded={pinyinCapsuleExpanded}
-                >
-                  <span aria-hidden="true">🔤</span> Pinyin
-                </button>
-                {pinyinCapsuleExpanded ? (
-                  <div className="pinyin-toggle" role="radiogroup" aria-label="Mode pinyin">
-                    <label className="toggle-option">
-                      <input type="radio" name="pinyinMode" value="all" checked={pinyinMode === 'all'} onChange={() => setPinyinMode('all')} />
-                      <span className="radio-label"><span className="radio-icon">🟢</span>Tous</span>
-                    </label>
-                    <label className="toggle-option">
-                      <input type="radio" name="pinyinMode" value="new" checked={pinyinMode === 'new'} onChange={() => setPinyinMode('new')} />
-                      <span className="radio-label"><span className="radio-icon">🆕</span>Nouveaux</span>
-                    </label>
-                    <label className="toggle-option">
-                      <input type="radio" name="pinyinMode" value="tone" checked={pinyinMode === 'tone'} onChange={() => setPinyinMode('tone')} />
-                      <span className="radio-label"><span className="radio-icon">🎵</span>Tonalités</span>
-                    </label>
-                    <label className="toggle-option">
-                      <input type="radio" name="pinyinMode" value="none" checked={pinyinMode === 'none'} onChange={() => setPinyinMode('none')} />
-                      <span className="radio-label"><span className="radio-icon">⚪</span>Aucun</span>
-                    </label>
-                  </div>
-                ) : null}
+              <div className="lesson-text-top-row lesson-text-sticky-instructions lesson-text-floating-controls">
+                {renderFloatingControls('text')}
               </div>
             ) : (
               <div className="lesson-text-top-row lesson-text-sticky-instructions">
@@ -628,73 +656,22 @@ export default function LessonTextView({
 
           {coreVocabWords.length > 0 || supplementaryVocabWords.length > 0 ? (
             <>
-              {/* Like the pinyin row: the options are shown in place, after
-                  the text; once the row reaches the top it folds into a
-                  "Traduction" pill that stays stuck under the header. */}
-              <div ref={translationMarkerRef} aria-hidden="true" />
-              <div ref={translationRowRef} className={`lesson-text-top-row lesson-text-sticky-instructions lesson-text-vocab-toggle-row${translationStuck ? ' is-stuck' : ''}`}>
-                {translationStuck ? (
-                  // Over the vocabulary lists, Pinyin and Traduction side by
-                  // side; one open at a time, its options on the line below.
-                  <>
-                    <button
-                      type="button"
-                      className="pinyin-float-btn ui-pressable"
-                      onClick={() => {
-                        setVocabPinyinExpanded((prev) => !prev);
-                        setTranslationCapsuleExpanded(false);
-                      }}
-                      aria-label="Options pinyin"
-                      aria-expanded={vocabPinyinExpanded}
-                    >
-                      <span aria-hidden="true">🔤</span> Pinyin
-                    </button>
-                    <button
-                      type="button"
-                      className="pinyin-float-btn ui-pressable"
-                      onClick={() => {
-                        setTranslationCapsuleExpanded((prev) => !prev);
-                        setVocabPinyinExpanded(false);
-                      }}
-                      aria-label="Options traduction"
-                      aria-expanded={translationCapsuleExpanded}
-                    >
-                      <span aria-hidden="true">🌐</span> Traduction
-                    </button>
-                  </>
-                ) : null}
-                {translationStuck && vocabPinyinExpanded ? (
-                  <div className="pinyin-toggle lesson-text-vocab-options" role="radiogroup" aria-label="Mode pinyin">
-                    <label className="toggle-option">
-                      <input type="radio" name="vocabPinyinMode" value="all" checked={pinyinMode === 'all'} onChange={() => setPinyinMode('all')} />
-                      <span className="radio-label"><span className="radio-icon">🟢</span>Tous</span>
-                    </label>
-                    <label className="toggle-option">
-                      <input type="radio" name="vocabPinyinMode" value="new" checked={pinyinMode === 'new'} onChange={() => setPinyinMode('new')} />
-                      <span className="radio-label"><span className="radio-icon">🆕</span>Nouveaux</span>
-                    </label>
-                    <label className="toggle-option">
-                      <input type="radio" name="vocabPinyinMode" value="tone" checked={pinyinMode === 'tone'} onChange={() => setPinyinMode('tone')} />
-                      <span className="radio-label"><span className="radio-icon">🎵</span>Tonalités</span>
-                    </label>
-                    <label className="toggle-option">
-                      <input type="radio" name="vocabPinyinMode" value="none" checked={pinyinMode === 'none'} onChange={() => setPinyinMode('none')} />
-                      <span className="radio-label"><span className="radio-icon">⚪</span>Aucun</span>
-                    </label>
-                  </div>
-                ) : null}
-                {!translationStuck || translationCapsuleExpanded ? (
-                  <div className={`pinyin-toggle${translationStuck ? ' lesson-text-vocab-options' : ''}`} role="radiogroup" aria-label="Mode traduction">
+              {/* Between the text and the lists: the translation options in
+                  place at the top of the page; once scrolled, the same
+                  Pinyin + Traduction pills as over the text. */}
+              <div className={`lesson-text-top-row lesson-text-sticky-instructions lesson-text-vocab-toggle-row${isScrolled ? ' lesson-text-floating-controls' : ''}`}>
+                {isScrolled ? renderFloatingControls('vocab') : (
+                  <div className="pinyin-toggle" role="radiogroup" aria-label="Mode traduction">
                     <label className="toggle-option">
                       <input type="radio" name="vocabTranslationMode" value="shown" checked={showVocabTranslation} onChange={() => setShowVocabTranslation(true)} />
-                      <span className="radio-label"><span className="radio-icon">🟢</span>{translationStuck ? 'Afficher' : 'Afficher la traduction'}</span>
+                      <span className="radio-label"><span className="radio-icon">🟢</span>Afficher la traduction</span>
                     </label>
                     <label className="toggle-option">
                       <input type="radio" name="vocabTranslationMode" value="hidden" checked={!showVocabTranslation} onChange={() => setShowVocabTranslation(false)} />
-                      <span className="radio-label"><span className="radio-icon">⚪</span>{translationStuck ? 'Masquer' : 'Masquer la traduction'}</span>
+                      <span className="radio-label"><span className="radio-icon">⚪</span>Masquer la traduction</span>
                     </label>
                   </div>
-                ) : null}
+                )}
               </div>
 
               {coreVocabWords.length > 0 ? (
