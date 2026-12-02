@@ -5189,5 +5189,35 @@
     "sources": [
       "back-office"
     ]
+  },
+  {
+    "id": "大家",
+    "hanzi": "大家",
+    "pinyin": "dà jiā",
+    "traditional": "",
+    "french": "tout le monde",
+    "english": "everyone",
+    "appearsInLessons": [],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "back-office"
+    ]
+  },
+  {
+    "id": "数一数",
+    "hanzi": "数一数",
+    "pinyin": "shǔ yi shǔ",
+    "traditional": "",
+    "french": "compter une fois",
+    "english": "to count once",
+    "appearsInLessons": [],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "back-office"
+    ]
   }
 ]

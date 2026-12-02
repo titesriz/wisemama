@@ -43,31 +43,59 @@
       "数": "card-1772113662643-14-mhtr"
     },
     "createdDate": "2026-03-16T15:38:51.262Z",
-    "lastUpdated": "2026-12-02T10:40:54.406Z",
+    "lastUpdated": "2026-12-02T12:04:09.711Z",
     "vocabularyRefs": [
       {
         "hanzi": "十二",
-        "supplementary": false
+        "supplementary": true
       },
       {
         "hanzi": "十九",
-        "supplementary": false
+        "supplementary": true
       },
       {
         "hanzi": "二十",
-        "supplementary": false
-      },
-      {
-        "hanzi": "二十二",
-        "supplementary": false
-      },
-      {
-        "hanzi": "二十五",
-        "supplementary": false
+        "supplementary": true
       },
       {
         "hanzi": "三十",
-        "supplementary": false
+        "supplementary": true
+      },
+      {
+        "hanzi": "二十二",
+        "supplementary": true
+      },
+      {
+        "hanzi": "二十五",
+        "supplementary": true
+      },
+      {
+        "hanzi": "大",
+        "supplementary": true
+      },
+      {
+        "hanzi": "家",
+        "supplementary": true
+      },
+      {
+        "hanzi": "大家",
+        "supplementary": true
+      },
+      {
+        "hanzi": "都",
+        "supplementary": true
+      },
+      {
+        "hanzi": "来",
+        "supplementary": true
+      },
+      {
+        "hanzi": "数",
+        "supplementary": true
+      },
+      {
+        "hanzi": "数一数",
+        "supplementary": true
       }
     ],
     "packId": "core",

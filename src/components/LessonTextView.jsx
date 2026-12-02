@@ -227,24 +227,29 @@ export default function LessonTextView({
   // vocabulary words together. Without this, "Vocabulaire de la leçon"
   // only ever showed the authored multi-character words, never the
   // characters the child just read in the text above.
-  const coreCharacterEntries = (lesson?.cards || [])
+  // A character can be supplementary too: a vocabularyRef of one character
+  // marked supplementary (Leçon 1: 大 家 都 来 数).
+  const supplementaryChars = new Set((lesson?.vocabularyRefs || [])
+    .filter((ref) => ref?.supplementary && Array.from(ref.hanzi || '').length === 1)
+    .map((ref) => ref.hanzi));
+  const characterEntries = (lesson?.cards || [])
     .map((card) => ({
     id: card.id,
     hanzi: card.hanzi,
     pinyin: card.pinyin,
     french: card.french,
     english: card.english,
-    supplementary: false,
+    supplementary: supplementaryChars.has(card.hanzi),
   }));
   // Sorted by where each one first appears in the text instead of
   // insertion/authoring order - matches the order the child actually
   // reads them in, and stays correct automatically as the text is edited.
   const coreVocabWords = sortVocabByTextAppearance(
-    [...coreCharacterEntries, ...lessonVocabWords.filter((word) => !word.supplementary)],
+    [...characterEntries, ...lessonVocabWords].filter((word) => !word.supplementary),
     allLevelsSource,
   );
   const supplementaryVocabWords = sortVocabByTextAppearance(
-    lessonVocabWords.filter((word) => word.supplementary),
+    [...characterEntries, ...lessonVocabWords].filter((word) => word.supplementary),
     allLevelsSource,
   );
 
