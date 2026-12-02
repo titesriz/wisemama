@@ -33,7 +33,7 @@
       "十": "card-1772113662640-9-495k"
     },
     "createdDate": "2026-03-16T15:38:51.262Z",
-    "lastUpdated": "2026-12-02T10:37:01.206Z",
+    "lastUpdated": "2026-12-02T10:40:18.087Z",
     "vocabularyRefs": [
       {
         "hanzi": "十二",
@@ -60,7 +60,12 @@
         "supplementary": false
       }
     ],
-    "packId": "core"
+    "packId": "core",
+    "extraLevels": [
+      {
+        "sourceText": "十一、十二、十三, 十四、十五、十六、十七、十八、十九、二十。\n十、二十、三十, 四十、五十、六十、七十、八十、九十。"
+      }
+    ]
   },
   {
     "id": "lesson-1770786071099-zy4z",
