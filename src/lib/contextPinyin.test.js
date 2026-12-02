@@ -44,3 +44,11 @@ test('context pinyin: the readings met in the words, not the rare ones', () => {
   assert.deepEqual(readingsIn('妈', family), ['mā'], 'the neutral ma of 妈妈 is no other reading');
   assert.deepEqual(readingsIn('地', family).sort(), ['de', 'dì'], 'de is another syllable');
 });
+
+test('context pinyin: a word of the data is trusted, in a word or in a sentence', () => {
+  assert.equal(wordPinyinInContext('数一数', 'shǔ yi shǔ'), 'shǔ yi shǔ', 'pinyin-pro would say shù');
+  const words = [{ hanzi: '数一数', pinyin: 'shǔ yi shǔ' }, { hanzi: '大家', pinyin: 'dà jiā' }];
+  assert.deepEqual(contextReadings('大家都来数一数。', [], { words }), ['dà', 'jiā', 'dōu', 'lái', 'shǔ', 'yi', 'shǔ', '']);
+  assert.deepEqual(contextReadings('不客气', [], { words: [{ hanzi: '不客气', pinyin: 'bù kè qi' }] }), ['bú', 'kè', 'qi'], '不 still changes');
+  assert.deepEqual(contextReadings('我有长头发。', []), ['wǒ', 'yǒu', 'cháng', 'tóu', 'fa', ''], 'no word: pinyin-pro for 长');
+});

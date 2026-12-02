@@ -209,8 +209,8 @@ export default function LessonTextView({
   // The pinyin over each character, read in its sentence (不 bú before a
   // 4th tone, 长 in 长头发 cháng...), else the card's.
   const sentenceReadings = useMemo(
-    () => sentences.map((sentence) => contextReadings(sentence, Array.from(sentence).map((char) => cardByHanzi.get(char)?.card?.pinyin || ''))),
-    [sentences, cardByHanzi],
+    () => sentences.map((sentence) => contextReadings(sentence, Array.from(sentence).map((char) => cardByHanzi.get(char)?.card?.pinyin || ''), { words: lesson?.vocabulary || [] })),
+    [sentences, cardByHanzi, lesson?.vocabulary],
   );
 
   // Optional multi-character vocabulary words (e.g. 礼貌) authored per
