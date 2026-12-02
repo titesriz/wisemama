@@ -205,7 +205,13 @@ function buildLessonWordSet(lesson) {
     }
   });
   result.push(...unplacedVocab);
-  return result;
+  // A curated lesson (vocabularyOrder, set by Anna): its order first, the
+  // cards and words it does not list after, woven as above.
+  const order = Array.isArray(lesson?.vocabularyOrder) ? lesson.vocabularyOrder : [];
+  if (!order.length) return result;
+  const position = new Map(order.map((hanzi, index) => [hanzi, index]));
+  const listed = result.filter((item) => position.has(item.hanzi)).sort((a, b) => position.get(a.hanzi) - position.get(b.hanzi));
+  return [...listed, ...result.filter((item) => !position.has(item.hanzi))];
 }
 
 function getLessonTextRouteId(pathname) {
