@@ -50,6 +50,7 @@ import {
   lessonsOfPack,
 } from '../utils/database/packWorkshop.js';
 import { addLink as addLessonLink, getAllLinks as getAllLessonLinks } from '../utils/database/lessonLinksDB.js';
+import { primaryAudioUrl } from '../lib/audioUrl.js';
 
 const lessonsStorageKey = 'wisemama-lessons-ui-v2';
 const lessonsStorageVersion = '2026-03-11-v2-ui';
@@ -241,10 +242,10 @@ function normalizeLessons(input) {
   return getLessonsByOrder(input.map((lesson, index) => normalizeLesson(lesson, index)));
 }
 
+// Parent recordings are listed as indexeddb:// labels, which no player can
+// load (ERR_UNKNOWN_URL_SCHEME); primaryAudioUrl skips them.
 function getPrimaryAudioUrl(char) {
-  if (!char?.audioRecordings?.length) return null;
-  const primary = char.audioRecordings.find((item) => item.isPrimary);
-  return primary?.url || char.audioRecordings[0]?.url || null;
+  return primaryAudioUrl(char?.audioRecordings);
 }
 
 function getPrimaryImageUrl(char) {

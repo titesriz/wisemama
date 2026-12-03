@@ -4,6 +4,7 @@ import { useUiSounds } from '../hooks/useUiSounds.js';
 import { useSwipeNav } from '../hooks/useSwipeNav.js';
 import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 import { getParentModel } from '../lib/audioStore.js';
+import { isPlayableAudioUrl } from '../lib/audioUrl.js';
 import { speakHanzi, speakText } from '../lib/ttsFallback.js';
 import PracticeWritingModal from './PracticeWritingModal.jsx';
 import { readingsIn, wordPinyinInContext } from '../lib/contextPinyin.js';
@@ -261,7 +262,7 @@ export default function ModuleFrame({
         }
       }
       if (!recordingBlob) {
-        resolvedSrc = currentWord?.audioUrl?.startsWith('indexeddb://') ? '' : currentWord?.audioUrl || '';
+        resolvedSrc = isPlayableAudioUrl(currentWord?.audioUrl) ? currentWord.audioUrl : '';
       }
 
       if (!isMounted) return;
