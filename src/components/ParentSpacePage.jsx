@@ -3,6 +3,7 @@ import { HANZI_FONT_OPTIONS, getHanziFontPreference, applyHanziFontPreference } 
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
 import { isDevMode } from '../config.js';
 import PackWorkshop from './PackWorkshop.jsx';
+import FamilyBackupPanel from './FamilyBackupPanel.jsx';
 import '../styles/choice-hub.css';
 import '../styles/parent-mode.css';
 
@@ -86,6 +87,8 @@ export default function ParentSpacePage({
           Ouvrir l'éditeur de vocabulaire
         </button>
       </section>
+
+      <FamilyBackupPanel />
 
       <section className="parent-panel" aria-label="Export des donnees">
         <div className="parent-panel-head">

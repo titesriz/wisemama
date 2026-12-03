@@ -3,12 +3,15 @@ const AUDIO_DB_VERSION = 1;
 const AUDIO_PARENT_STORE = 'cardAudioModels';
 const AUDIO_CHILD_STORE = 'childAudioAttempts';
 
-function isWiseMamaLocalKey(key) {
+// The app's localStorage keys: everything prefixed wisemama-, plus the older
+// unprefixed ones (lesson-links: the character/word <-> lesson links).
+export function isWiseMamaLocalKey(key) {
   return (
     String(key || '').startsWith('wisemama-') ||
     key === 'character-database' ||
     key === 'vocabulary-database' ||
-    key === 'lessons-v2'
+    key === 'lessons-v2' ||
+    key === 'lesson-links'
   );
 }
 

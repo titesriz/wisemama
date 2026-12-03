@@ -1217,3 +1217,29 @@
   font-family: var(--wm-font-hanzi, serif);
   font-size: 1.2rem;
 }
+
+/* Family backup (components/FamilyBackupPanel.jsx). */
+.family-backup-last {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: #636e72;
+}
+
+.family-backup-last.due {
+  color: #b9770e;
+  font-weight: 700;
+}
+
+.family-backup-status {
+  margin: 10px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.family-backup-status.ok {
+  color: #00916e;
+}
+
+.family-backup-status.error {
+  color: #c0392b;
+}
