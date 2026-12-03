@@ -181,7 +181,7 @@ export default function BasicStrokesPage({ profile }) {
           <span className="strokes-page-name-hanzi">{stroke.hanzi}</span> {stroke.pinyin} · {stroke.name}
         </h2>
         <p className="strokes-page-text">{stroke.description}</p>
-        <div key={view} className="strokes-page-big" ref={bigRef} aria-label={view === 'trace' ? 'Trace le trait ici' : 'Le trait en animation'} />
+        <div key={view} className="strokes-page-big tianzige" ref={bigRef} aria-label={view === 'trace' ? 'Trace le trait ici' : 'Le trait en animation'} />
         {view === 'stroke' ? (
           <button type="button" className="button ui-pressable" onClick={() => { sounds.playTap(); setTraceResult(null); setView('trace'); }}>
             ✍️ M’entraîner

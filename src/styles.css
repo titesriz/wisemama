@@ -6242,3 +6242,17 @@ body {
   color: #2d3436;
   overflow-wrap: anywhere;
 }
+
+/* 田字格: the dashed cross behind a character the child writes, like the
+   squares of a writing notebook. Drawn as a background so it does not touch
+   the SVG hanzi-writer puts inside the box. The class is doubled to win over
+   each box's own `background` shorthand, wherever it is declared. Same look
+   as .writing-guide-grid on the main writing screen. */
+.tianzige.tianzige {
+  background-image:
+    repeating-linear-gradient(to bottom, #e0e0e0 0 6px, transparent 6px 12px),
+    repeating-linear-gradient(to right, #e0e0e0 0 6px, transparent 6px 12px);
+  background-size: 2px 100%, 100% 2px;
+  background-position: center, center;
+  background-repeat: no-repeat;
+}

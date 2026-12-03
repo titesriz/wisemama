@@ -178,7 +178,7 @@ export default function StrokeRadicalSession({ profile, lesson }) {
             ② Écris le radical de <span className="strokes-feedback-char">{hanzi}</span>
             {radicalMeaning ? ` (${radicalMeaning})` : ''} en suivant le modèle.
           </p>
-          <div key="trace" className="strokes-trace" ref={traceRef} />
+          <div key="trace" className="strokes-trace tianzige" ref={traceRef} />
           {traceResult === 'error' ? (
             <div className="strokes-feedback">
               <p>Le modèle de {radical} n’a pas pu être chargé (connexion ?).</p>

@@ -79,7 +79,7 @@ export default function PracticeWritingModal({ hanzi, onClose }) {
         {failed ? (
           <p className="practice-modal-error">Les traits de {char} n’ont pas pu être chargés (connexion ?).</p>
         ) : (
-          <div ref={targetRef} className="practice-modal-writer" style={{ width: SIZE, height: SIZE }} />
+          <div ref={targetRef} className="practice-modal-writer tianzige" style={{ width: SIZE, height: SIZE }} />
         )}
         <div className="practice-modal-actions">
           {(done || failed) && !last ? (
