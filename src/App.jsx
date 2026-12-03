@@ -76,6 +76,7 @@ import { isDevMode } from './config.js';
 import { SCREEN } from './lib/screens.js';
 import AppShell, { AvatarEditorModal } from './components/AppShell.jsx';
 import ParentSpacePage from './components/ParentSpacePage.jsx';
+import { loadLastActivity, saveLastActivity } from './lib/lastActivity.js';
 
 const appTitle = 'WiseMama - Apprendre le chinois';
 const progressStorageKey = 'wisemama-progress-v1';
@@ -271,7 +272,15 @@ export default function App() {
   // modeLabel, resume } where resume() replays the exact navigation that
   // was used to reach that screen. Set at each landing-rooted entry point
   // right before the navigation itself happens.
-  const [lastActivity, setLastActivity] = useState(null);
+  const [lastActivity, setLastActivityState] = useState(null);
+  // Kept across reloads: each activity carries a `replay` description that
+  // is saved (lib/lastActivity.js); `resume` is rebuilt from it on load.
+  const replayActivityRef = useRef(null);
+  const rememberActivity = (activity) => {
+    setLastActivityState(activity);
+    saveLastActivity(activity);
+  };
+  const setLastActivity = rememberActivity;
   // Every screen reached from the landing page (enteredApp === false) is
   // child-facing - parent mode only exists behind enteredApp === true and
   // isDevMode. Several landing/hub entry points added this session don't
@@ -1073,6 +1082,7 @@ export default function App() {
       contentLabel: targetLesson?.title || 'Leçon',
       modeLabel: 'Leçon',
       resume: () => openLessonTextView(targetLessonId),
+      replay: { kind: 'lesson-text', lessonId: targetLessonId },
     });
   };
 
@@ -1252,7 +1262,7 @@ export default function App() {
     setShowDailyRituel(false);
     setStandaloneView(STANDALONE_VIEW.HSK_WORDS);
     setEnteredApp(false);
-    setLastActivity({ contentLabel: 'HSK1', modeLabel: 'Fiche', resume: openHskDeckFromLanding });
+    setLastActivity({ contentLabel: 'HSK1', modeLabel: 'Fiche', resume: openHskDeckFromLanding, replay: { kind: 'fn', name: 'openHskDeckFromLanding' } });
   };
 
   const openHskWordSelectFromLanding = () => {
@@ -1265,21 +1275,21 @@ export default function App() {
     setShowDailyRituel(false);
     setStandaloneView(STANDALONE_VIEW.COLORS_WORDS);
     setEnteredApp(false);
-    setLastActivity({ contentLabel: 'Couleurs', modeLabel: 'Fiche', resume: openColorsDeckFromLanding });
+    setLastActivity({ contentLabel: 'Couleurs', modeLabel: 'Fiche', resume: openColorsDeckFromLanding, replay: { kind: 'fn', name: 'openColorsDeckFromLanding' } });
   };
 
   const openClothingDeckFromLanding = () => {
     setShowDailyRituel(false);
     setStandaloneView(STANDALONE_VIEW.CLOTHING_WORDS);
     setEnteredApp(false);
-    setLastActivity({ contentLabel: 'Vêtements', modeLabel: 'Fiche', resume: openClothingDeckFromLanding });
+    setLastActivity({ contentLabel: 'Vêtements', modeLabel: 'Fiche', resume: openClothingDeckFromLanding, replay: { kind: 'fn', name: 'openClothingDeckFromLanding' } });
   };
 
   const openRadicalDeckFromLanding = () => {
     setShowDailyRituel(false);
     setStandaloneView(STANDALONE_VIEW.RADICAL_WORDS);
     setEnteredApp(false);
-    setLastActivity({ contentLabel: 'Radicaux', modeLabel: 'Fiche', resume: openRadicalDeckFromLanding });
+    setLastActivity({ contentLabel: 'Radicaux', modeLabel: 'Fiche', resume: openRadicalDeckFromLanding, replay: { kind: 'fn', name: 'openRadicalDeckFromLanding' } });
   };
 
   // Shared lesson picker used by the Lecons/Ecriture, Vocabulaire ("Par
@@ -1292,6 +1302,243 @@ export default function App() {
     setShowDailyRituel(false);
     setStandaloneView(STANDALONE_VIEW.LESSON_PICKER);
     setEnteredApp(false);
+  };
+
+  // What happens once a lesson is picked in the shared lesson picker, for
+  // each intent. Lives at component level (not inside the picker branch)
+  // so "Reprendre" can replay a pick after a reload (lib/lastActivity.js).
+  const pickLessonFor = (intent, id) => {
+    // Every activity recorded below can be replayed by picking again.
+    const setLastActivity = (activity) => rememberActivity({ ...activity, replay: { kind: 'pick', intent, lessonId: id } });
+    if (!id) return;
+    const pickedTitle = lessonOptions.find((lesson) => lesson.id === id)?.title || 'Leçon';
+    if (intent === 'vocab') {
+      setActiveLesson(id);
+      setVocabWordSubset(null);
+      setVocabWordIndex(0);
+      setStandaloneView(STANDALONE_VIEW.LESSON_VOCAB_WORDS);
+      setLastActivity({
+        contentLabel: pickedTitle,
+        modeLabel: 'Fiche',
+        resume: () => {
+          setActiveLesson(id);
+          setVocabWordSubset(null);
+          setVocabWordIndex(0);
+          setStandaloneView(STANDALONE_VIEW.LESSON_VOCAB_WORDS);
+          setEnteredApp(false);
+        },
+      });
+      return;
+    }
+    if (intent === 'quiz-comprehension') {
+      setActiveLesson(id);
+      setQuizAllowedTypes(['char-to-translation', 'translation-to-char']);
+      setStandaloneView(STANDALONE_VIEW.LESSON_QUIZ);
+      setLastActivity({
+        contentLabel: pickedTitle,
+        modeLabel: 'Évaluation · Compréhension',
+        resume: () => {
+          setActiveLesson(id);
+          setQuizAllowedTypes(['char-to-translation', 'translation-to-char']);
+          setStandaloneView(STANDALONE_VIEW.LESSON_QUIZ);
+          setEnteredApp(false);
+        },
+      });
+      return;
+    }
+    if (intent === 'quiz-listening') {
+      setActiveLesson(id);
+      setQuizAllowedTypes(['sound-to-char', 'sound-to-translation']);
+      setStandaloneView(STANDALONE_VIEW.LESSON_QUIZ);
+      setLastActivity({
+        contentLabel: pickedTitle,
+        modeLabel: 'Évaluation · Écouter',
+        resume: () => {
+          setActiveLesson(id);
+          setQuizAllowedTypes(['sound-to-char', 'sound-to-translation']);
+          setStandaloneView(STANDALONE_VIEW.LESSON_QUIZ);
+          setEnteredApp(false);
+        },
+      });
+      return;
+    }
+    if (intent === 'stroke-order') {
+      const openLessonStrokeOrder = () => {
+        setActiveLesson(id);
+        setStandaloneView(STANDALONE_VIEW.STROKE_ORDER);
+        setEnteredApp(false);
+      };
+      openLessonStrokeOrder();
+      setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Écriture · Ordre des traits', resume: openLessonStrokeOrder });
+      return;
+    }
+    if (intent === 'stroke-radical') {
+      const openLessonStrokeRadical = () => {
+        setActiveLesson(id);
+        setStandaloneView(STANDALONE_VIEW.STROKE_RADICAL);
+        setEnteredApp(false);
+      };
+      openLessonStrokeRadical();
+      setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Traits et radical', resume: openLessonStrokeRadical });
+      return;
+    }
+    if (intent === 'dictionary') {
+      const openLessonDictionary = () => {
+        setActiveLesson(id);
+        setDictionaryMode('lesson');
+        setStandaloneView(STANDALONE_VIEW.DICTIONARY);
+        setEnteredApp(false);
+      };
+      openLessonDictionary();
+      setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Fiche · Dictionnaire', resume: openLessonDictionary });
+      return;
+    }
+    if (intent === 'question-answer') {
+      const openLessonQuestions = () => {
+        setActiveLesson(id);
+        setStandaloneView(STANDALONE_VIEW.QUESTION_ANSWER);
+        setEnteredApp(false);
+      };
+      openLessonQuestions();
+      setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Questions-réponses', resume: openLessonQuestions });
+      return;
+    }
+    if (intent === 'sentence-tiles') {
+      const openLessonTiles = () => {
+        setActiveLesson(id);
+        setStandaloneView(STANDALONE_VIEW.SENTENCE_TILES);
+        setEnteredApp(false);
+      };
+      openLessonTiles();
+      setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Construire des phrases', resume: openLessonTiles });
+      return;
+    }
+    if (intent === 'pinyin-build') {
+      const openLessonPinyin = () => {
+        setActiveLesson(id);
+        setStandaloneView(STANDALONE_VIEW.PINYIN_BUILD);
+        setEnteredApp(false);
+      };
+      openLessonPinyin();
+      setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Écrire le pinyin', resume: openLessonPinyin });
+      return;
+    }
+    if (intent === 'structure-write') {
+      const openLessonWrite = () => {
+        setActiveLesson(id);
+        setStandaloneView(STANDALONE_VIEW.STRUCTURE_WRITE);
+        setEnteredApp(false);
+      };
+      openLessonWrite();
+      setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Écriture · Écrire par zone', resume: openLessonWrite });
+      return;
+    }
+    if (intent === 'structure-parts') {
+      const openLessonParts = () => {
+        setActiveLesson(id);
+        setStandaloneView(STANDALONE_VIEW.STRUCTURE_PARTS);
+        setEnteredApp(false);
+      };
+      openLessonParts();
+      setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Composants', resume: openLessonParts });
+      return;
+    }
+    if (intent === 'structure-trace') {
+      const openLessonTrace = () => {
+        setActiveLesson(id);
+        setStandaloneView(STANDALONE_VIEW.STRUCTURE_TRACE);
+        setEnteredApp(false);
+      };
+      openLessonTrace();
+      setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Écriture · Séparer les parties', resume: openLessonTrace });
+      return;
+    }
+    if (intent === 'structure-quiz') {
+      const openLessonStructure = () => {
+        setActiveLesson(id);
+        setStandaloneView(STANDALONE_VIEW.STRUCTURE_QUIZ);
+        setEnteredApp(false);
+      };
+      openLessonStructure();
+      setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Structure', resume: openLessonStructure });
+      return;
+    }
+    if (intent === 'radical-clue') {
+      const openLessonRadicals = () => {
+        setActiveLesson(id);
+        setStandaloneView(STANDALONE_VIEW.RADICAL_CLUE);
+        setEnteredApp(false);
+      };
+      openLessonRadicals();
+      setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Radicaux', resume: openLessonRadicals });
+      return;
+    }
+    if (intent === 'strokes') {
+      const openLessonStrokes = () => {
+        setActiveLesson(id);
+        setStandaloneView(STANDALONE_VIEW.STROKE_COUNT);
+        setEnteredApp(false);
+      };
+      openLessonStrokes();
+      setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Compter les traits', resume: openLessonStrokes });
+      return;
+    }
+    if (intent === 'cloze') {
+      const openLessonCloze = () => {
+        setActiveLesson(id);
+        setStandaloneView(STANDALONE_VIEW.CLOZE);
+        setEnteredApp(false);
+      };
+      openLessonCloze();
+      setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Phrases à trous', resume: openLessonCloze });
+      return;
+    }
+    if (intent === 'match') {
+      const openLessonMatch = () => {
+        setActiveLesson(id);
+        setMatchSource('lesson');
+        setStandaloneView(STANDALONE_VIEW.MATCH);
+        setEnteredApp(false);
+      };
+      openLessonMatch();
+      setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Associer', resume: openLessonMatch });
+      return;
+    }
+    if (intent === 'dictee') {
+      setActiveLesson(id);
+      setVocabWordIndex(0);
+      setDeckWritingDifficulty(3);
+      setStandaloneView(STANDALONE_VIEW.LESSON_VOCAB_WRITING);
+      setLastActivity({
+        contentLabel: pickedTitle,
+        modeLabel: 'Évaluation · Dictée',
+        resume: () => {
+          setActiveLesson(id);
+          setVocabWordIndex(0);
+          setDeckWritingDifficulty(3);
+          setStandaloneView(STANDALONE_VIEW.LESSON_VOCAB_WRITING);
+          setEnteredApp(false);
+        },
+      });
+      return;
+    }
+    if (intent === 'writing-setup') {
+      setActiveLesson(id);
+      setLessonTextLessonId(id);
+      setStandaloneView(STANDALONE_VIEW.LESSON_WRITING_SETUP);
+      setLastActivity({
+        contentLabel: pickedTitle,
+        modeLabel: 'Écriture',
+        resume: () => {
+          setActiveLesson(id);
+          setLessonTextLessonId(id);
+          setStandaloneView(STANDALONE_VIEW.LESSON_WRITING_SETUP);
+          setEnteredApp(false);
+        },
+      });
+      return;
+    }
+    openLessonTextView(id);
   };
 
   const openLessonsHubFromLanding = () => {
@@ -1334,7 +1581,7 @@ export default function App() {
     setShowDailyRituel(false);
     setStandaloneView(STANDALONE_VIEW.COLORS_WRITING);
     setEnteredApp(false);
-    setLastActivity({ contentLabel: 'Couleurs', modeLabel: 'Écriture', resume: openColorsWritingFromLanding });
+    setLastActivity({ contentLabel: 'Couleurs', modeLabel: 'Écriture', resume: openColorsWritingFromLanding, replay: { kind: 'fn', name: 'openColorsWritingFromLanding' } });
   };
 
   const openClothingWritingFromLanding = () => {
@@ -1343,7 +1590,7 @@ export default function App() {
     setShowDailyRituel(false);
     setStandaloneView(STANDALONE_VIEW.CLOTHING_WRITING);
     setEnteredApp(false);
-    setLastActivity({ contentLabel: 'Vêtements', modeLabel: 'Écriture', resume: openClothingWritingFromLanding });
+    setLastActivity({ contentLabel: 'Vêtements', modeLabel: 'Écriture', resume: openClothingWritingFromLanding, replay: { kind: 'fn', name: 'openClothingWritingFromLanding' } });
   };
 
   const openRadicalWritingFromLanding = () => {
@@ -1352,7 +1599,7 @@ export default function App() {
     setShowDailyRituel(false);
     setStandaloneView(STANDALONE_VIEW.RADICAL_WRITING);
     setEnteredApp(false);
-    setLastActivity({ contentLabel: 'Radicaux', modeLabel: 'Écriture', resume: openRadicalWritingFromLanding });
+    setLastActivity({ contentLabel: 'Radicaux', modeLabel: 'Écriture', resume: openRadicalWritingFromLanding, replay: { kind: 'fn', name: 'openRadicalWritingFromLanding' } });
   };
 
   const openHskWritingFromLanding = () => {
@@ -1360,7 +1607,7 @@ export default function App() {
     setShowDailyRituel(false);
     setStandaloneView(STANDALONE_VIEW.HSK_WRITING);
     setEnteredApp(false);
-    setLastActivity({ contentLabel: 'HSK1', modeLabel: 'Écriture', resume: openHskWritingFromLanding });
+    setLastActivity({ contentLabel: 'HSK1', modeLabel: 'Écriture', resume: openHskWritingFromLanding, replay: { kind: 'fn', name: 'openHskWritingFromLanding' } });
   };
 
   // Dictee: same writing screens as Ecriture, but with the character
@@ -1371,7 +1618,7 @@ export default function App() {
     setShowDailyRituel(false);
     setStandaloneView(STANDALONE_VIEW.COLORS_WRITING);
     setEnteredApp(false);
-    setLastActivity({ contentLabel: 'Couleurs', modeLabel: 'Évaluation · Dictée', resume: openColorsDicteeFromLanding });
+    setLastActivity({ contentLabel: 'Couleurs', modeLabel: 'Évaluation · Dictée', resume: openColorsDicteeFromLanding, replay: { kind: 'fn', name: 'openColorsDicteeFromLanding' } });
   };
 
   const openClothingDicteeFromLanding = () => {
@@ -1380,7 +1627,7 @@ export default function App() {
     setShowDailyRituel(false);
     setStandaloneView(STANDALONE_VIEW.CLOTHING_WRITING);
     setEnteredApp(false);
-    setLastActivity({ contentLabel: 'Vêtements', modeLabel: 'Évaluation · Dictée', resume: openClothingDicteeFromLanding });
+    setLastActivity({ contentLabel: 'Vêtements', modeLabel: 'Évaluation · Dictée', resume: openClothingDicteeFromLanding, replay: { kind: 'fn', name: 'openClothingDicteeFromLanding' } });
   };
 
   const openRadicalDicteeFromLanding = () => {
@@ -1389,7 +1636,7 @@ export default function App() {
     setShowDailyRituel(false);
     setStandaloneView(STANDALONE_VIEW.RADICAL_WRITING);
     setEnteredApp(false);
-    setLastActivity({ contentLabel: 'Radicaux', modeLabel: 'Évaluation · Dictée', resume: openRadicalDicteeFromLanding });
+    setLastActivity({ contentLabel: 'Radicaux', modeLabel: 'Évaluation · Dictée', resume: openRadicalDicteeFromLanding, replay: { kind: 'fn', name: 'openRadicalDicteeFromLanding' } });
   };
 
   const openHskDicteeFromLanding = () => {
@@ -1397,7 +1644,7 @@ export default function App() {
     setShowDailyRituel(false);
     setStandaloneView(STANDALONE_VIEW.HSK_WRITING);
     setEnteredApp(false);
-    setLastActivity({ contentLabel: 'HSK1', modeLabel: 'Évaluation · Dictée', resume: openHskDicteeFromLanding });
+    setLastActivity({ contentLabel: 'HSK1', modeLabel: 'Évaluation · Dictée', resume: openHskDicteeFromLanding, replay: { kind: 'fn', name: 'openHskDicteeFromLanding' } });
   };
 
   const openLessonDicteeFromLanding = () => {
@@ -1411,8 +1658,47 @@ export default function App() {
     setShowDailyRituel(false);
     setStandaloneView(STANDALONE_VIEW.MATCH);
     setEnteredApp(false);
-    setLastActivity({ contentLabel: MATCH_DECK_LABELS[source], modeLabel: 'Évaluation · Associer', resume: () => openMatchDeck(source) });
+    setLastActivity({ contentLabel: MATCH_DECK_LABELS[source], modeLabel: 'Évaluation · Associer', resume: () => openMatchDeck(source), replay: { kind: 'match', source } });
   };
+
+  const openNumbersSession = () => {
+    setStandaloneView(STANDALONE_VIEW.NUMBERS);
+    setEnteredApp(false);
+  };
+
+  // Turns a saved "Reprendre" description back into the screen it opened.
+  const replayOpeners = {
+    openClothingDeckFromLanding,
+    openClothingDicteeFromLanding,
+    openClothingWritingFromLanding,
+    openColorsDeckFromLanding,
+    openColorsDicteeFromLanding,
+    openColorsWritingFromLanding,
+    openHskDeckFromLanding,
+    openHskDicteeFromLanding,
+    openHskWritingFromLanding,
+    openRadicalDeckFromLanding,
+    openRadicalDicteeFromLanding,
+    openRadicalWritingFromLanding,
+    openNumbersSession,
+  };
+  replayActivityRef.current = (replay) => {
+    if (replay.kind === 'lesson-text') openLessonTextView(replay.lessonId);
+    else if (replay.kind === 'pick') pickLessonFor(replay.intent, replay.lessonId);
+    else if (replay.kind === 'match') openMatchDeck(replay.source);
+    else if (replay.kind === 'fn') replayOpeners[replay.name]?.();
+  };
+
+  // On load, bring back the last activity saved before the reload, once
+  // the lessons are known (an activity on a removed lesson is dropped).
+  const restoredActivityRef = useRef(false);
+  useEffect(() => {
+    if (restoredActivityRef.current || !lessonOptions.length) return;
+    restoredActivityRef.current = true;
+    const saved = loadLastActivity({ lessonExists: (id) => lessonOptions.some((lesson) => lesson.id === id) });
+    if (!saved) return;
+    setLastActivityState((current) => current || { ...saved, resume: () => replayActivityRef.current?.(saved.replay) });
+  }, [lessonOptions]);
 
   const openDicteeHubFromLanding = () => {
     setShowDailyRituel(false);
@@ -2355,237 +2641,7 @@ export default function App() {
   }
 
   if (standaloneView === STANDALONE_VIEW.LESSON_PICKER) {
-    const handlePickLesson = (id) => {
-      if (!id) return;
-      const pickedTitle = lessonOptions.find((lesson) => lesson.id === id)?.title || 'Leçon';
-      if (lessonPickerIntent === 'vocab') {
-        setActiveLesson(id);
-        setVocabWordSubset(null);
-        setVocabWordIndex(0);
-        setStandaloneView(STANDALONE_VIEW.LESSON_VOCAB_WORDS);
-        setLastActivity({
-          contentLabel: pickedTitle,
-          modeLabel: 'Fiche',
-          resume: () => {
-            setActiveLesson(id);
-            setVocabWordSubset(null);
-            setVocabWordIndex(0);
-            setStandaloneView(STANDALONE_VIEW.LESSON_VOCAB_WORDS);
-            setEnteredApp(false);
-          },
-        });
-        return;
-      }
-      if (lessonPickerIntent === 'quiz-comprehension') {
-        setActiveLesson(id);
-        setQuizAllowedTypes(['char-to-translation', 'translation-to-char']);
-        setStandaloneView(STANDALONE_VIEW.LESSON_QUIZ);
-        setLastActivity({
-          contentLabel: pickedTitle,
-          modeLabel: 'Évaluation · Compréhension',
-          resume: () => {
-            setActiveLesson(id);
-            setQuizAllowedTypes(['char-to-translation', 'translation-to-char']);
-            setStandaloneView(STANDALONE_VIEW.LESSON_QUIZ);
-            setEnteredApp(false);
-          },
-        });
-        return;
-      }
-      if (lessonPickerIntent === 'quiz-listening') {
-        setActiveLesson(id);
-        setQuizAllowedTypes(['sound-to-char', 'sound-to-translation']);
-        setStandaloneView(STANDALONE_VIEW.LESSON_QUIZ);
-        setLastActivity({
-          contentLabel: pickedTitle,
-          modeLabel: 'Évaluation · Écouter',
-          resume: () => {
-            setActiveLesson(id);
-            setQuizAllowedTypes(['sound-to-char', 'sound-to-translation']);
-            setStandaloneView(STANDALONE_VIEW.LESSON_QUIZ);
-            setEnteredApp(false);
-          },
-        });
-        return;
-      }
-      if (lessonPickerIntent === 'stroke-order') {
-        const openLessonStrokeOrder = () => {
-          setActiveLesson(id);
-          setStandaloneView(STANDALONE_VIEW.STROKE_ORDER);
-          setEnteredApp(false);
-        };
-        openLessonStrokeOrder();
-        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Écriture · Ordre des traits', resume: openLessonStrokeOrder });
-        return;
-      }
-      if (lessonPickerIntent === 'stroke-radical') {
-        const openLessonStrokeRadical = () => {
-          setActiveLesson(id);
-          setStandaloneView(STANDALONE_VIEW.STROKE_RADICAL);
-          setEnteredApp(false);
-        };
-        openLessonStrokeRadical();
-        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Traits et radical', resume: openLessonStrokeRadical });
-        return;
-      }
-      if (lessonPickerIntent === 'dictionary') {
-        const openLessonDictionary = () => {
-          setActiveLesson(id);
-          setDictionaryMode('lesson');
-          setStandaloneView(STANDALONE_VIEW.DICTIONARY);
-          setEnteredApp(false);
-        };
-        openLessonDictionary();
-        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Fiche · Dictionnaire', resume: openLessonDictionary });
-        return;
-      }
-      if (lessonPickerIntent === 'question-answer') {
-        const openLessonQuestions = () => {
-          setActiveLesson(id);
-          setStandaloneView(STANDALONE_VIEW.QUESTION_ANSWER);
-          setEnteredApp(false);
-        };
-        openLessonQuestions();
-        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Questions-réponses', resume: openLessonQuestions });
-        return;
-      }
-      if (lessonPickerIntent === 'sentence-tiles') {
-        const openLessonTiles = () => {
-          setActiveLesson(id);
-          setStandaloneView(STANDALONE_VIEW.SENTENCE_TILES);
-          setEnteredApp(false);
-        };
-        openLessonTiles();
-        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Construire des phrases', resume: openLessonTiles });
-        return;
-      }
-      if (lessonPickerIntent === 'pinyin-build') {
-        const openLessonPinyin = () => {
-          setActiveLesson(id);
-          setStandaloneView(STANDALONE_VIEW.PINYIN_BUILD);
-          setEnteredApp(false);
-        };
-        openLessonPinyin();
-        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Écrire le pinyin', resume: openLessonPinyin });
-        return;
-      }
-      if (lessonPickerIntent === 'structure-write') {
-        const openLessonWrite = () => {
-          setActiveLesson(id);
-          setStandaloneView(STANDALONE_VIEW.STRUCTURE_WRITE);
-          setEnteredApp(false);
-        };
-        openLessonWrite();
-        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Écriture · Écrire par zone', resume: openLessonWrite });
-        return;
-      }
-      if (lessonPickerIntent === 'structure-parts') {
-        const openLessonParts = () => {
-          setActiveLesson(id);
-          setStandaloneView(STANDALONE_VIEW.STRUCTURE_PARTS);
-          setEnteredApp(false);
-        };
-        openLessonParts();
-        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Composants', resume: openLessonParts });
-        return;
-      }
-      if (lessonPickerIntent === 'structure-trace') {
-        const openLessonTrace = () => {
-          setActiveLesson(id);
-          setStandaloneView(STANDALONE_VIEW.STRUCTURE_TRACE);
-          setEnteredApp(false);
-        };
-        openLessonTrace();
-        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Écriture · Séparer les parties', resume: openLessonTrace });
-        return;
-      }
-      if (lessonPickerIntent === 'structure-quiz') {
-        const openLessonStructure = () => {
-          setActiveLesson(id);
-          setStandaloneView(STANDALONE_VIEW.STRUCTURE_QUIZ);
-          setEnteredApp(false);
-        };
-        openLessonStructure();
-        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Structure', resume: openLessonStructure });
-        return;
-      }
-      if (lessonPickerIntent === 'radical-clue') {
-        const openLessonRadicals = () => {
-          setActiveLesson(id);
-          setStandaloneView(STANDALONE_VIEW.RADICAL_CLUE);
-          setEnteredApp(false);
-        };
-        openLessonRadicals();
-        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Radicaux', resume: openLessonRadicals });
-        return;
-      }
-      if (lessonPickerIntent === 'strokes') {
-        const openLessonStrokes = () => {
-          setActiveLesson(id);
-          setStandaloneView(STANDALONE_VIEW.STROKE_COUNT);
-          setEnteredApp(false);
-        };
-        openLessonStrokes();
-        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Compter les traits', resume: openLessonStrokes });
-        return;
-      }
-      if (lessonPickerIntent === 'cloze') {
-        const openLessonCloze = () => {
-          setActiveLesson(id);
-          setStandaloneView(STANDALONE_VIEW.CLOZE);
-          setEnteredApp(false);
-        };
-        openLessonCloze();
-        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Phrases à trous', resume: openLessonCloze });
-        return;
-      }
-      if (lessonPickerIntent === 'match') {
-        const openLessonMatch = () => {
-          setActiveLesson(id);
-          setMatchSource('lesson');
-          setStandaloneView(STANDALONE_VIEW.MATCH);
-          setEnteredApp(false);
-        };
-        openLessonMatch();
-        setLastActivity({ contentLabel: pickedTitle, modeLabel: 'Évaluation · Associer', resume: openLessonMatch });
-        return;
-      }
-      if (lessonPickerIntent === 'dictee') {
-        setActiveLesson(id);
-        setVocabWordIndex(0);
-        setDeckWritingDifficulty(3);
-        setStandaloneView(STANDALONE_VIEW.LESSON_VOCAB_WRITING);
-        setLastActivity({
-          contentLabel: pickedTitle,
-          modeLabel: 'Évaluation · Dictée',
-          resume: () => {
-            setActiveLesson(id);
-            setVocabWordIndex(0);
-            setDeckWritingDifficulty(3);
-            setStandaloneView(STANDALONE_VIEW.LESSON_VOCAB_WRITING);
-            setEnteredApp(false);
-          },
-        });
-        return;
-      }
-      if (lessonPickerIntent === 'writing-setup') {
-        setActiveLesson(id);
-        setLessonTextLessonId(id);
-        setStandaloneView(STANDALONE_VIEW.LESSON_WRITING_SETUP);
-        setLastActivity({
-          contentLabel: pickedTitle,
-          modeLabel: 'Écriture',
-          resume: () => {
-            setActiveLesson(id);
-            setLessonTextLessonId(id);
-            setStandaloneView(STANDALONE_VIEW.LESSON_WRITING_SETUP);
-            setEnteredApp(false);
-          },
-        });
-        return;
-      }
-      openLessonTextView(id);
-    };
+    const handlePickLesson = (id) => pickLessonFor(lessonPickerIntent, id);
     const pickerPage = (
       <LessonSelectionPage
         shellHeader
@@ -3019,10 +3075,8 @@ export default function App() {
               setLastActivity({
                 contentLabel: 'Nombres',
                 modeLabel: 'Évaluation',
-                resume: () => {
-                  setStandaloneView(STANDALONE_VIEW.NUMBERS);
-                  setEnteredApp(false);
-                },
+                resume: openNumbersSession,
+                replay: { kind: 'fn', name: 'openNumbersSession' },
               });
             },
           },
