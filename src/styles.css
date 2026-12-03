@@ -6256,3 +6256,40 @@ body {
   background-position: center, center;
   background-repeat: no-repeat;
 }
+
+/* Its white frame would hide the grid drawn behind it. */
+.structure-write-box.tianzige {
+  background-color: var(--card-bg, #fff);
+  border-radius: 12px;
+}
+
+.structure-write-box.tianzige .structure-trace-frame {
+  fill: none;
+}
+
+/* Show / hide the grid (components/TianzigeToggle.jsx). */
+.tianzige-toggle {
+  align-self: center;
+  margin: 8px auto 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--pill-border, #e0e0e0);
+  background: var(--card-bg, #fff);
+  color: #636e72;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tianzige-toggle.active,
+.tianzige-toggle-action.active {
+  color: #2d3436;
+  border-color: #4ecdc4;
+}
+
+.tianzige-toggle span {
+  font-size: 16px;
+}

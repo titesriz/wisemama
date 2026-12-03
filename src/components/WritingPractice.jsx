@@ -11,6 +11,8 @@ import { isDevMode } from '../config.js';
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
 import { createSessionId, logQuizEvent } from '../lib/quizLog.js';
 import WordCardPopover from './WordCardPopover.jsx';
+import { useTianzigeGrid } from '../hooks/useTianzigeGrid.js';
+import TianzigeToggle from './TianzigeToggle.jsx';
 
 const CELEBRATION_EMOJIS = ['🎉', '👏', '🤩', '🙌', '🎊', '🥳', '✨', '🌟', '⭐️', '🏆', '🎆', '💫'];
 
@@ -137,6 +139,7 @@ export default function WritingPractice({
   embedded = false,
   onSuccess,
 }) {
+  const [gridVisible, toggleGrid] = useTianzigeGrid();
   const containerRef = useRef(null);
   const ghostContainerRef = useRef(null);
   const fullGhostContainerRef = useRef(null);
@@ -1006,11 +1009,11 @@ export default function WritingPractice({
 
       <div className="writing-area">
         <div className="writing-canvas-container" ref={canvasWrapRef}>
-          <div className="writing-guide-grid" aria-hidden="true">
+          {gridVisible ? (<div className="writing-guide-grid" aria-hidden="true">
             <span />
             <span />
             <span />
-          </div>
+          </div>) : null}
           {isRadicalMode ? (
             <div
               className="writer-full-layer"
@@ -1027,6 +1030,7 @@ export default function WritingPractice({
         </div>
 
         <div className="writing-action-buttons">
+          <TianzigeToggle visible={gridVisible} onToggle={toggleGrid} variant="action" />
           {showGuideAndAnimate ? (
           <button type="button" className="writing-action-btn ui-pressable" onClick={showStrokeOrder}>
             <span>▶️</span>

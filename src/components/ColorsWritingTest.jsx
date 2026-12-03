@@ -10,6 +10,8 @@ import {
 } from '../lib/quizLog.js';
 import colorsData from '../data/colors-words.json';
 import '../styles/colors-deck.css';
+import { useTianzigeGrid } from '../hooks/useTianzigeGrid.js';
+import TianzigeToggle from './TianzigeToggle.jsx';
 
 const DECK_ID = 'colors-writing-test';
 
@@ -25,6 +27,7 @@ export default function ColorsWritingTest({
   onBack,
   shellHeader = false,
 }) {
+  const [gridVisible, toggleGrid] = useTianzigeGrid();
   const containerRef = useRef(null);
   const ghostContainerRef = useRef(null);
   const writerRef = useRef(null);
@@ -288,14 +291,15 @@ export default function ColorsWritingTest({
       </div>
 
       <div className="writing-canvas-container">
-        <div className="writing-guide-grid" aria-hidden="true">
+        {gridVisible ? (<div className="writing-guide-grid" aria-hidden="true">
           <span />
           <span />
           <span />
-        </div>
+        </div>) : null}
         <div className="writer-ghost-layer" style={{ display: 'none' }} ref={ghostContainerRef} />
         <div className="writer-box writer-box-large" ref={containerRef} />
       </div>
+      <TianzigeToggle visible={gridVisible} onToggle={toggleGrid} />
 
       <div style={styles.feedback}>{feedback}</div>
 

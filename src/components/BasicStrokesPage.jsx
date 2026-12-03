@@ -7,6 +7,8 @@ import { buildStrokeNameQuiz } from '../lib/strokeOrder.js';
 import { getStrokesContent } from '../utils/database/publishedContent.js';
 import { createSessionId, logQuizEvent } from '../lib/quizLog.js';
 import '../styles/strokes.css';
+import { useTianzigeGrid } from '../hooks/useTianzigeGrid.js';
+import TianzigeToggle from './TianzigeToggle.jsx';
 
 const BIG = 220;
 
@@ -22,6 +24,7 @@ function oneStroke(data, index) {
  * strokes-content.json (drafts checked by Anna in the back office).
  */
 export default function BasicStrokesPage({ profile }) {
+  const [gridVisible, toggleGrid] = useTianzigeGrid();
   const sounds = useUiSounds();
   const { strokes } = getStrokesContent();
   const exampleChars = useMemo(() => [...new Set(strokes.flatMap((stroke) => stroke.examples.map(([char]) => char)))], [strokes]);
@@ -181,7 +184,8 @@ export default function BasicStrokesPage({ profile }) {
           <span className="strokes-page-name-hanzi">{stroke.hanzi}</span> {stroke.pinyin} · {stroke.name}
         </h2>
         <p className="strokes-page-text">{stroke.description}</p>
-        <div key={view} className="strokes-page-big tianzige" ref={bigRef} aria-label={view === 'trace' ? 'Trace le trait ici' : 'Le trait en animation'} />
+        <div key={view} className={`strokes-page-big${gridVisible ? ' tianzige' : ''}`} ref={bigRef} aria-label={view === 'trace' ? 'Trace le trait ici' : 'Le trait en animation'} />
+        <TianzigeToggle visible={gridVisible} onToggle={toggleGrid} />
         {view === 'stroke' ? (
           <button type="button" className="button ui-pressable" onClick={() => { sounds.playTap(); setTraceResult(null); setView('trace'); }}>
             ✍️ M’entraîner

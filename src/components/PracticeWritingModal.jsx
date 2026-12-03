@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import HanziWriter from 'hanzi-writer';
 import { useUiSounds } from '../hooks/useUiSounds.js';
 import '../styles/practice-modal.css';
+import { useTianzigeGrid } from '../hooks/useTianzigeGrid.js';
+import TianzigeToggle from './TianzigeToggle.jsx';
 
 const SIZE = 260;
 
@@ -12,6 +14,7 @@ const SIZE = 260;
  * tap outside, back to the card. Practice only: nothing is logged.
  */
 export default function PracticeWritingModal({ hanzi, onClose }) {
+  const [gridVisible, toggleGrid] = useTianzigeGrid();
   const sounds = useUiSounds();
   const chars = Array.from(hanzi || '').filter((char) => /\p{Script=Han}/u.test(char));
   const [index, setIndex] = useState(0);
@@ -79,9 +82,10 @@ export default function PracticeWritingModal({ hanzi, onClose }) {
         {failed ? (
           <p className="practice-modal-error">Les traits de {char} n’ont pas pu être chargés (connexion ?).</p>
         ) : (
-          <div ref={targetRef} className="practice-modal-writer tianzige" style={{ width: SIZE, height: SIZE }} />
+          <div ref={targetRef} className={`practice-modal-writer${gridVisible ? ' tianzige' : ''}`} style={{ width: SIZE, height: SIZE }} />
         )}
         <div className="practice-modal-actions">
+          {failed ? null : <TianzigeToggle visible={gridVisible} onToggle={toggleGrid} />}
           {(done || failed) && !last ? (
             <button
               type="button"

@@ -11,6 +11,8 @@ import { PARTS_KINDS, zoneBoxes, zoneLabels, zoneWords, zoneOrder } from '../lib
 import { createSessionId, logQuizEvent } from '../lib/quizLog.js';
 import StructurePartsFigure, { describeParts, cardLine } from './StructurePartsFigure.jsx';
 import '../styles/structure.css';
+import { useTianzigeGrid } from '../hooks/useTianzigeGrid.js';
+import TianzigeToggle from './TianzigeToggle.jsx';
 
 const SIZE = 280;
 const PADDING = 12;
@@ -43,6 +45,7 @@ function readModel() {
  * results journal (correct = 2 misses at most, as for the other tracings).
  */
 export default function StructureWriteSession({ profile, lesson }) {
+  const [gridVisible, toggleGrid] = useTianzigeGrid();
   const sounds = useUiSounds();
   const structureReady = useCharacterStructure('口');
   const [session, setSession] = useState(null);
@@ -215,7 +218,7 @@ export default function StructureWriteSession({ profile, lesson }) {
         </p>
       ) : null}
       {!result ? (
-        <div className="structure-write-box" style={{ width: SIZE, height: SIZE }}>
+        <div className={`structure-write-box${gridVisible ? ' tianzige' : ''}`} style={{ width: SIZE, height: SIZE }}>
           <svg className="structure-write-zones" width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
             <rect className="structure-trace-frame" x="1" y="1" width={SIZE - 2} height={SIZE - 2} rx="12" />
             {layout?.boxes.map((box, boxIndex) => (
@@ -229,6 +232,9 @@ export default function StructureWriteSession({ profile, lesson }) {
           </svg>
           <div ref={writerRef} className="structure-write-writer" />
         </div>
+      ) : null}
+      {!result ? (
+        <TianzigeToggle visible={gridVisible} onToggle={toggleGrid} />
       ) : (
         <div className="structure-explain">
           <StructurePartsFigure hanzi={question.hanzi} data={charData} structure={question.structure} size={200} />

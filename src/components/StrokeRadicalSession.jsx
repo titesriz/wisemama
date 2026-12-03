@@ -7,6 +7,8 @@ import { strokeCountCharacters, strokeCountOptions } from '../lib/strokeCount.js
 import { getRadicalMeaning } from '../utils/database/publishedContent.js';
 import { createSessionId, logQuizEvent } from '../lib/quizLog.js';
 import '../styles/stroke-count.css';
+import { useTianzigeGrid } from '../hooks/useTianzigeGrid.js';
+import TianzigeToggle from './TianzigeToggle.jsx';
 
 const TRACE_SIZE = 220;
 
@@ -17,6 +19,7 @@ const TRACE_SIZE = 220;
  * journal (stroke-count, radical-trace: right with at most 2 mistakes).
  */
 export default function StrokeRadicalSession({ profile, lesson }) {
+  const [gridVisible, toggleGrid] = useTianzigeGrid();
   const sounds = useUiSounds();
   const structureReady = useCharacterStructure('口');
   const structure = structureReady ? getCharacterStructureData() : null;
@@ -178,7 +181,8 @@ export default function StrokeRadicalSession({ profile, lesson }) {
             ② Écris le radical de <span className="strokes-feedback-char">{hanzi}</span>
             {radicalMeaning ? ` (${radicalMeaning})` : ''} en suivant le modèle.
           </p>
-          <div key="trace" className="strokes-trace tianzige" ref={traceRef} />
+          <div key="trace" className={`strokes-trace${gridVisible ? ' tianzige' : ''}`} ref={traceRef} />
+          <TianzigeToggle visible={gridVisible} onToggle={toggleGrid} />
           {traceResult === 'error' ? (
             <div className="strokes-feedback">
               <p>Le modèle de {radical} n’a pas pu être chargé (connexion ?).</p>
