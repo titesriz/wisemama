@@ -28,6 +28,7 @@ export default function LessonVocabWordPage({
   onSwitchModule,
   onOpenPicker,
   onOpenAvatarEditor,
+  onEditWord,
   shellHeader = false,
 }) {
   if (!word) {
@@ -53,6 +54,7 @@ export default function LessonVocabWordPage({
       onSwitchModule={onSwitchModule}
       onOpenPicker={onOpenPicker}
       onOpenAvatarEditor={onOpenAvatarEditor}
+      onEditWord={onEditWord}
     />
   );
 }

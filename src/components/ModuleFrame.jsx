@@ -60,6 +60,7 @@ export default function ModuleFrame({
   modes = ['flashcards', 'audio', 'writing'],
   onOpenPicker,
   onOpenAvatarEditor,
+  onEditWord,
   shellHeader = false,
   children,
 }) {
@@ -502,6 +503,20 @@ export default function ModuleFrame({
                 aria-label={`S’exercer à écrire ${currentWord.hanzi}`}
               >
                 ✏️ M’exercer
+              </button>
+            ) : null}
+            {onEditWord && currentWord?.hanzi ? (
+              <button
+                type="button"
+                className="module-practice-btn module-edit-btn ui-pressable"
+                onClick={() => {
+                  sounds.playTap();
+                  onEditWord(currentWord);
+                }}
+                aria-label={`Corriger la fiche de ${currentWord.hanzi} (parent)`}
+                title="Corriger la fiche (code parent)"
+              >
+                📝 Corriger la fiche
               </button>
             ) : null}
 

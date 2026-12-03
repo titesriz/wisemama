@@ -231,7 +231,7 @@ function splitCanvasIntoLineBlocks(canvas) {
   return blocks.slice(0, 24);
 }
 
-export default function LessonEditorBeta({ onBack, onSelectLesson, initialLessonId = '', viewMode = 'all' }) {
+export default function LessonEditorBeta({ onBack, onSelectLesson, initialLessonId = '', initialCardHanzi = '', viewMode = 'all' }) {
   const {
     lessons,
     createLesson,
@@ -587,6 +587,10 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
     if (initialLessonId && !lessons.some((item) => item.id === initialLessonId)) return;
     appliedInitialIdRef.current = initialLessonId;
     if (initialLessonId !== selectedLessonId) loadLesson(initialLessonId);
+    // Opened from a fiche: show that card, its French field in view.
+    const cards = lessons.find((item) => item.id === initialLessonId)?.cards || [];
+    const cardIndex = initialCardHanzi ? cards.findIndex((card) => card.hanzi === initialCardHanzi) : -1;
+    if (cardIndex >= 0) goToIssue({ target: { field: 'french', cardIndex } });
   }, [initialLessonId, lessons]);
 
   const runOcrFromFiles = async (files) => {

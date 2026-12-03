@@ -305,6 +305,8 @@ export default function App() {
   // Where Retour from the lesson editor goes: 'landing' (default) |
   // 'parentSpace' | 'lessonText' (back to the exact lesson being edited).
   const [lessonEditorReturnTo, setLessonEditorReturnTo] = useState('landing');
+  // The fiche to show first when the editor is opened from a fiche (its hanzi).
+  const [lessonEditorInitialCard, setLessonEditorInitialCard] = useState('');
   const [lessonEditorInitialId, setLessonEditorInitialId] = useState('');
   const [showVocabularyEditor, setShowVocabularyEditor] = useState(false);
   const [lessonTextLessonId, setLessonTextLessonId] = useState(() => getLessonTextRouteId(window.location.pathname));
@@ -2160,17 +2162,23 @@ export default function App() {
       <section className="module-pane">
         <LessonEditorBeta
           initialLessonId={lessonEditorInitialId}
+          initialCardHanzi={lessonEditorInitialCard}
           onBack={() => {
             setStandaloneView(STANDALONE_VIEW.NONE);
             if (lessonEditorReturnTo === 'parentSpace') {
               setShowParentSpace(true);
             } else if (lessonEditorReturnTo === 'lessonText') {
               setEnteredApp(true);
+            } else if (lessonEditorReturnTo === 'fiche') {
+              // Back to the fiche that was being corrected.
+              setStandaloneView(STANDALONE_VIEW.LESSON_VOCAB_WORDS);
+              setEnteredApp(false);
             } else {
               setEnteredApp(false);
             }
             setLessonEditorReturnTo('landing');
             setLessonEditorInitialId('');
+            setLessonEditorInitialCard('');
           }}
           onSelectLesson={(id) => {
             if (!id) return;
@@ -2229,6 +2237,21 @@ export default function App() {
 
   if (standaloneView === STANDALONE_VIEW.LESSON_VOCAB_WORDS) {
     const vocabWords = vocabWordsActive;
+    // "Corriger la fiche": behind the parent code, the lesson editor opens on
+    // this lesson and this fiche; "Retour" comes back to the same fiche.
+    const openLessonEditorForWord = (word) => {
+      const lessonId = activeLesson?.id;
+      if (!lessonId || !word?.hanzi) return;
+      const index = vocabWords.findIndex((item) => item.id === word.id);
+      openParentGate(() => {
+        if (index >= 0) setVocabWordIndex(index);
+        setLessonEditorInitialId(lessonId);
+        setLessonEditorInitialCard(word.hanzi);
+        setLessonEditorReturnTo('fiche');
+        setStandaloneView(STANDALONE_VIEW.LESSON_EDITOR);
+        setEnteredApp(false);
+      });
+    };
     return withShell(
       <LessonVocabWordPage
         shellHeader
@@ -2237,6 +2260,7 @@ export default function App() {
         lessonTitle={activeLesson?.title}
         words={vocabWords}
         word={vocabWords[vocabWordIndex] || null}
+        onEditWord={openLessonEditorForWord}
         onBack={() => {
           setStandaloneView(STANDALONE_VIEW.NONE);
           setEnteredApp(false);
