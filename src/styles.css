@@ -6293,3 +6293,56 @@ body {
 .tianzige-toggle span {
   font-size: 16px;
 }
+
+/* Lesson editor: order of the fiches (LessonEditorBeta, "Ordre des fiches"). */
+.lesson-fiche-order-list {
+  list-style: none;
+  margin: 8px 0 12px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lesson-fiche-order-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--pill-border, #e0e0e0);
+  background: var(--card-bg, #fff);
+}
+
+.lesson-fiche-order-hanzi {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 0 4px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #2d3436;
+}
+
+.lesson-fiche-order-hanzi small {
+  font-size: 11px;
+  font-weight: 600;
+  color: #9aa3ad;
+}
+
+.lesson-fiche-order-move {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 999px;
+  background: #eef9f8;
+  color: #2d3436;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.lesson-fiche-order-move:disabled {
+  background: transparent;
+  color: #d0d5db;
+  cursor: default;
+}

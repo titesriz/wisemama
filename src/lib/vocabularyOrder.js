@@ -63,3 +63,64 @@ export function sortVocabByTextAppearance(entries, sourceText) {
     })
     .map((item) => item.entry);
 }
+
+// Combine a lesson's characters and vocabulary into one browsing order,
+// weaving each vocabulary word in right after the last of its component
+// characters instead of appending all vocabulary after every character -
+// otherwise a lesson with many characters buries its vocabulary at the very
+// end of the deck, several clicks past where a reader would stop looking.
+export function buildLessonWordSet(lesson) {
+  // Characters Anna hid from the lesson's vocabulary: no fiche, no writing,
+  // no dictation for them here.
+  const cards = withoutHiddenVocab(lesson?.cards || [], lesson?.hiddenVocabulary);
+  const vocabulary = lesson?.vocabulary || [];
+  const cardOrderIndex = new Map(cards.map((card, index) => [card.hanzi, index]));
+  const vocabByLastCharIndex = new Map();
+  const unplacedVocab = [];
+
+  vocabulary.forEach((word) => {
+    const charIndices = Array.from(word?.hanzi || '')
+      .map((char) => cardOrderIndex.get(char))
+      .filter((index) => index !== undefined);
+    if (!charIndices.length) {
+      unplacedVocab.push(word);
+      return;
+    }
+    const lastIndex = Math.max(...charIndices);
+    if (!vocabByLastCharIndex.has(lastIndex)) vocabByLastCharIndex.set(lastIndex, []);
+    vocabByLastCharIndex.get(lastIndex).push(word);
+  });
+
+  const result = [];
+  cards.forEach((card, index) => {
+    result.push(card);
+    if (vocabByLastCharIndex.has(index)) {
+      result.push(...vocabByLastCharIndex.get(index));
+    }
+  });
+  result.push(...unplacedVocab);
+  // A curated lesson (vocabularyOrder, set by Anna): its order first, the
+  // cards and words it does not list after, woven as above.
+  const order = Array.isArray(lesson?.vocabularyOrder) ? lesson.vocabularyOrder : [];
+  if (!order.length) return result;
+  const position = new Map(order.map((hanzi, index) => [hanzi, index]));
+  const listed = result.filter((item) => position.has(item.hanzi)).sort((a, b) => position.get(a.hanzi) - position.get(b.hanzi));
+  return [...listed, ...result.filter((item) => !position.has(item.hanzi))];
+}
+
+/**
+ * The order to save after moving one fiche (by hanzi) `delta` places
+ * (-1 earlier, +1 later) in a lesson's fiches as buildLessonWordSet lists
+ * them. Returns every fiche's hanzi, so the saved order covers the whole
+ * deck; null when the fiche is not found or cannot move further.
+ */
+export function moveInLessonOrder(lesson, hanzi, delta) {
+  const order = buildLessonWordSet(lesson).map((entry) => entry.hanzi);
+  const from = order.indexOf(hanzi);
+  const to = from + delta;
+  if (from < 0 || to < 0 || to >= order.length) return null;
+  const next = [...order];
+  next.splice(from, 1);
+  next.splice(to, 0, hanzi);
+  return next;
+}

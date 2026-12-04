@@ -31,3 +31,31 @@ test('hidden vocabulary: the earlier lesson where a character was seen', () => {
   assert.deepEqual([...charactersSeenBefore(l3, [l1, l2, l3, l4])], [['你', 'Leçon 2'], ['们', 'Leçon 2']]);
   assert.deepEqual([...charactersSeenBefore(l1, [l1, l2, l3, l4])], []);
 });
+
+test('lesson fiches: words woven after their last character, the curated order first', async () => {
+  const { buildLessonWordSet } = await import('./vocabularyOrder.js');
+  const lesson = {
+    cards: ['大', '家', '都'].map((hanzi) => ({ hanzi })),
+    vocabulary: [{ hanzi: '大家' }],
+  };
+  assert.deepEqual(buildLessonWordSet(lesson).map((e) => e.hanzi), ['大', '家', '大家', '都']);
+  assert.deepEqual(
+    buildLessonWordSet({ ...lesson, vocabularyOrder: ['都', '大家'] }).map((e) => e.hanzi),
+    ['都', '大家', '大', '家'],
+  );
+  assert.deepEqual(
+    buildLessonWordSet({ ...lesson, hiddenVocabulary: ['家'] }).map((e) => e.hanzi),
+    ['大', '大家', '都'],
+  );
+});
+
+test('lesson fiches: moving one fiche gives the whole new order', async () => {
+  const { moveInLessonOrder } = await import('./vocabularyOrder.js');
+  const lesson = { cards: ['一', '二', '三'].map((hanzi) => ({ hanzi })), vocabulary: [] };
+  assert.deepEqual(moveInLessonOrder(lesson, '三', -1), ['一', '三', '二']);
+  assert.deepEqual(moveInLessonOrder(lesson, '一', 1), ['二', '一', '三']);
+  assert.deepEqual(moveInLessonOrder({ ...lesson, vocabularyOrder: ['三', '一', '二'] }, '二', -2), ['二', '三', '一']);
+  assert.equal(moveInLessonOrder(lesson, '一', -1), null);
+  assert.equal(moveInLessonOrder(lesson, '三', 1), null);
+  assert.equal(moveInLessonOrder(lesson, '九', 1), null);
+});

@@ -10,7 +10,7 @@ import { buildLessonsSyncEnvelope, extractLessonsFromPayload, isSyncEnvelope } f
 import { useUiSounds } from '../hooks/useUiSounds.js';
 import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 import { normalizeLessonText, segmentLessonText } from '../lib/lessonTextSegmentation.js';
-import { sortVocabByTextAppearance, charactersSeenBefore } from '../lib/vocabularyOrder.js';
+import { sortVocabByTextAppearance, charactersSeenBefore, buildLessonWordSet, moveInLessonOrder } from '../lib/vocabularyOrder.js';
 import { speakHanzi } from '../lib/ttsFallback.js';
 import { getLessonsByOrder, normalizeLessonOrder } from '../utils/lessons/lessonOrder.js';
 import { getAllWords as getAllVocabWords, upsertWord as upsertVocabWord } from '../utils/database/vocabularyDB.js';
@@ -401,6 +401,26 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
     const updated = updateLesson(selectedLessonId, { hiddenVocabulary: next });
     if (updated) syncCardsDraftFrom(updated);
     applyStatus(hide ? `${hanzi} masqué des listes et des fiches.` : `${hanzi} de nouveau dans les listes.`);
+  };
+
+  // The order of the lesson's fiches (and of its vocabulary lists), as the
+  // child sees it; moving one saves the whole order (lesson.vocabularyOrder),
+  // like hiding a character. Empty order = the order of the texts.
+  const ficheOrder = useMemo(() => (selectedLesson ? buildLessonWordSet(selectedLesson) : []), [selectedLesson]);
+  const hasCuratedOrder = Boolean(selectedLesson?.vocabularyOrder?.length);
+  const saveFicheOrder = (order, message) => {
+    if (!selectedLessonId) return;
+    if (readOnly) {
+      applyStatus('Lecon publiee : duplique-la pour la modifier.', 'error');
+      return;
+    }
+    const updated = updateLesson(selectedLessonId, { vocabularyOrder: order });
+    if (updated) syncCardsDraftFrom(updated);
+    applyStatus(message);
+  };
+  const moveFiche = (hanzi, delta) => {
+    const order = moveInLessonOrder(selectedLesson, hanzi, delta);
+    if (order) saveFicheOrder(order, `${hanzi} déplacé ${delta < 0 ? 'plus tôt' : 'plus tard'}.`);
   };
 
   const removeVocabWord = (hanzi) => {
@@ -1287,6 +1307,52 @@ export default function LessonEditorBeta({ onBack, onSelectLesson, initialLesson
                     );
                   })}
                 </div>
+              </div>
+            ) : null}
+            {ficheOrder.length > 1 ? (
+              <div className="lesson-hidden-vocab lesson-fiche-order" id="lesson-edit-fiche-order">
+                <h4>Ordre des fiches</h4>
+                <p className="lesson-hidden-vocab-help">
+                  L&apos;ordre des fiches et des listes de vocabulaire de cette leçon. Les flèches avancent ou reculent une fiche.
+                  {hasCuratedOrder ? ' Ordre choisi à la main.' : ' Pour l’instant : l’ordre des textes.'}
+                </p>
+                <ol className="lesson-fiche-order-list">
+                  {ficheOrder.map((entry, index) => (
+                    <li key={entry.hanzi} className="lesson-fiche-order-item">
+                      <button
+                        type="button"
+                        className="lesson-fiche-order-move ui-pressable"
+                        onClick={() => moveFiche(entry.hanzi, -1)}
+                        disabled={readOnly || index === 0}
+                        aria-label={`Avancer ${entry.hanzi}`}
+                      >
+                        ←
+                      </button>
+                      <span className="lesson-fiche-order-hanzi">
+                        <small>{index + 1}</small> {entry.hanzi}
+                      </span>
+                      <button
+                        type="button"
+                        className="lesson-fiche-order-move ui-pressable"
+                        onClick={() => moveFiche(entry.hanzi, 1)}
+                        disabled={readOnly || index === ficheOrder.length - 1}
+                        aria-label={`Reculer ${entry.hanzi}`}
+                      >
+                        →
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+                {hasCuratedOrder ? (
+                  <button
+                    type="button"
+                    className="button secondary ui-pressable"
+                    onClick={() => saveFicheOrder([], 'Ordre des textes rétabli.')}
+                    disabled={readOnly}
+                  >
+                    Revenir à l&apos;ordre des textes
+                  </button>
+                ) : null}
               </div>
             ) : null}
             {selectedLessonId ? (
