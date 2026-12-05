@@ -1,8 +1,8 @@
-# WiseMama — Project Context for Claude Code
+# WenGarden (repo: wisemama) — Project Context for Claude Code
 
-## What is WiseMama?
+## What is WenGarden?
 
-WiseMama is a React app (Vite) designed to help young children learn Chinese (Mandarin) through structured lessons. It's built for a bilingual family context — with a parent ("Maman") and child (Eli) in mind. The app blends reading, listening, flashcard, writing, and radical discovery exercises around curated lesson texts.
+WenGarden is the product's official name since December 2026; the repo and many identifiers still say WiseMama / wisemama. It is a React app (Vite) designed to help young children learn Chinese (Mandarin) through structured lessons. It's built for a bilingual family context — with a parent ("Maman") and child (Eli) in mind. The app blends reading, listening, flashcard, writing, and radical discovery exercises around curated lesson texts.
 
 ## Tech Stack
 
@@ -44,9 +44,9 @@ public/licenses/                 — third-party notices and license texts (ship
 
 What families create (personal lessons, packs, recordings, progress) stays in their browser's localStorage, layered on top of the published content (`contentLayers.js`). Results (quiz answers, writing attempts, flashcard marks) go to one journal, `src/lib/quizLog.js`.
 
-Published packs (Nov 2026): `core` (14 numbered lessons) and `hsk1` (15 HSK1 vocabulary lessons).
+Published packs (Dec 2026): `core` (the main lessons, Leçon 1 to 15 with the "bis" lessons; Leçon 14 is still in the old `cards` format), `hsk1` (the 150 HSK 1 words by category) and `hsk1-lessons` (HSK 2025 level 1 in 25 lessons, draft texts still to be reviewed by Anna).
 
-Audio recordings use `indexeddb://` URLs — they live in the browser's IndexedDB, not on disk (so they are missing, and log a console error, on any other device).
+Parent recordings are listed on their character as `indexeddb://parent-model/<lessonId>:<cardId>` labels; the audio itself lives in the browser's IndexedDB (`lib/audioStore.js`). A label is not a URL: `lib/audioUrl.js` keeps it away from `<audio src>` (it used to log ERR_UNKNOWN_URL_SCHEME), and the players that know recordings load the blob with `getParentModel`. A family moves all its data, recordings included, with the backup file of the parent space (`lib/localDataExport.js`, `lib/localDataImport.js`, `FamilyBackupPanel.jsx`).
 
 ## Main User Flows
 
@@ -61,19 +61,20 @@ Audio recordings use `indexeddb://` URLs — they live in the browser's IndexedD
 
 Old screens still in the code but no longer linked from the landing page: `FlashcardOnlyPage`, `AudioOnlyPage`, `UnifiedLearningFlow` (the writing screen can still route to them through `onSwitchModule`; check before deleting).
 
-## Recent Work (as of April 2026)
+## Branches and environments
 
-- Added writing worksheet layout (printable/practice sheet)
-- Refined lesson selection UI and radical preview
-- Added character metadata and radical tracing flow
-- Writing practice uses parent-recorded audio
-- Bundled default profiles for Eli and Maman
-- Switched to v2 character database
-- Added lesson 9 (family text)
-- OCR-based lesson builder (`OcrLessonBuilder.jsx`)
-- Unified lesson editor (`UnifiedLessonEditor.jsx`)
-- Daily ritual flow (`DailyRituelFlow.jsx`)
-- Emotional duo avatar system (`EmotionalDuoSystem.jsx`, `AvatarEditor.jsx`)
+- `main` = production: Vercel deploys it to the site shared with Eli and the test families (https://wisemama-deployed.vercel.app). Never push or merge to `main` without Anna's explicit go.
+- `cloud-dev` = the working branch and the private preview: each push makes a Vercel Preview (Vercel login required); production does not move. Commit here; push only when Anna asks (usually at the end of a session).
+- Local: `npm run dev:share` (port 5183, Anna's server: never stop or restart it) and `npm run backoffice` (the only mode that writes the published pack files).
+- Browser data is per address: production and preview do not share a family's data (move it with the backup file).
+
+## Where things are decided and tracked (Notion, page "WenGarden")
+
+- **Features** base: what to do, its status (Terminé = done in the code; the "En production" box = on `main`), phase, order (`Ordre`) and dependencies (`Dépend de` / `Bloque`).
+- **Journal des décisions**: what was decided, when and why. Record new decisions there.
+- **WenGarden — Vision & Cadrage produit**: the why and the method (stable).
+- **Documentation · <domain>** pages; "Documentation · Plateforme et Données" holds the environments, the technical stack, the credits and the architecture diagram.
+- Rule: the Vision for the why, the Features for the what, the code for what really exists; flag any conflict to Anna rather than picking one.
 
 ## Conventions
 
