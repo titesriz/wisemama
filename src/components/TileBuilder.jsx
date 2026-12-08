@@ -14,8 +14,11 @@ function tilePinyin(text) {
 /**
  * The tile board of module 17 (sentenceTiles.js): the sentence line above,
  * the shuffled tiles below; tap a tile to place it next, tap a placed one
- * to send it back, then "Vérifier". Wrong tiles light up; after 2 tries the
- * sentence is shown. onDone({ correct, tries }) once, correct = right the
+ * to send it back, then "Vérifier". Only the lesson's order counts (another
+ * order may be right too: the messages say « l'ordre de la leçon », not
+ * « faux »). Tiles not in the lesson's place light up; after 2 tries the
+ * lesson's sentence is shown under the child's own, to compare.
+ * onDone({ correct, tries }) once, correct = right the
  * first time. Give it a key per sentence so it starts over.
  */
 export default function TileBuilder({ sentence, showPinyin = false, onDone, label = 'La phrase' }) {
@@ -24,6 +27,10 @@ export default function TileBuilder({ sentence, showPinyin = false, onDone, labe
   const [tries, setTries] = useState(0);
   const [check, setCheck] = useState(null); // { correct, wrong } of the last check
   const [done, setDone] = useState(false);
+  // The child's last sentence when it was not the lesson's: still shown next
+  // to the lesson's, since another order can be right too (the app only
+  // knows the lesson's order; a parent can tell).
+  const [attempt, setAttempt] = useState('');
 
   const pinyinOf = useMemo(
     () => Object.fromEntries(sentence.tiles.map((tile) => [tile.id, tilePinyin(tile.text)])),
@@ -53,7 +60,8 @@ export default function TileBuilder({ sentence, showPinyin = false, onDone, labe
     const nextTries = tries + 1;
     setTries(nextTries);
     if (nextTries >= MAX_TRIES) {
-      // Shown in order, the child reads the right sentence.
+      // The lesson's sentence in order, the child's own kept above it.
+      setAttempt(placed.map((id) => tileOf(id)?.text || '').join(''));
       setPlaced(sentence.tiles.map((tile) => tile.id));
       setDone(true);
       onDone?.({ correct: false, tries: nextTries });
@@ -69,6 +77,12 @@ export default function TileBuilder({ sentence, showPinyin = false, onDone, labe
 
   return (
     <>
+      {done && !check?.correct && attempt ? (
+        <p className="sentence-tiles-attempt">
+          <span>{label === 'Ta réponse' ? 'Ta réponse' : 'Ta phrase'} :</span>{' '}
+          <span className="sentence-tiles-attempt-text">{attempt}{sentence.end}</span>
+        </p>
+      ) : null}
       <div className={`sentence-tiles-line ${done ? (check?.correct ? 'correct' : 'shown') : ''}`} aria-label={label}>
         {placed.map((id, position) => tileButton(id, false, check && !check.correct && !done && check.wrong.includes(position) ? 'wrong' : 'placed'))}
         {!full ? <span className="sentence-tiles-slot" aria-hidden="true" /> : null}
@@ -84,12 +98,16 @@ export default function TileBuilder({ sentence, showPinyin = false, onDone, labe
       ) : null}
       {!done && check && !check.correct ? (
         <p className="sentence-tiles-ko">
-          {check.wrong.length > 1 ? 'Les mots en rouge ne sont pas à leur place' : 'Le mot en rouge n’est pas à sa place'} : touche-les pour les reprendre.
+          Ce n’est pas l’ordre de la leçon :{' '}
+          {check.wrong.length > 1 ? 'les mots en rouge ne sont pas à la même place' : 'le mot en rouge n’est pas à la même place'}.
+          Touche-les pour les reprendre.
         </p>
       ) : null}
       {done ? (
         <p className={check?.correct ? 'sentence-tiles-ok' : 'sentence-tiles-ko'}>
-          {check?.correct ? (tries ? 'Trouvé !' : 'Bravo, du premier coup !') : 'Voici la phrase :'}
+          {check?.correct
+            ? (tries ? 'Trouvé !' : 'Bravo, du premier coup !')
+            : 'Voici l’ordre de la leçon. Compare avec ta phrase : si elle veut dire la même chose, montre-la à un parent.'}
         </p>
       ) : null}
     </>
