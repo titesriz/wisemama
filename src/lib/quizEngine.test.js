@@ -47,6 +47,24 @@ test('quiz: distinct options never show the same answer twice', () => {
   }
 });
 
+test('quiz: meanings that only differ by punctuation count as the same answer', () => {
+  const list = [
+    { id: 'shi', hanzi: '视', french: 'regarder, voir' },
+    { id: 'kan', hanzi: '看', french: 'regarder; voir' },
+    { id: 'jin', hanzi: '今', french: 'aujourd’hui' },
+    { id: 'jt', hanzi: '今天', french: "Aujourd'hui." },
+    { id: 'a', hanzi: '我', french: 'je' },
+    { id: 'b', hanzi: '你', french: 'tu' },
+    { id: 'c', hanzi: '他', french: 'il' },
+  ];
+  for (let i = 0; i < 30; i += 1) {
+    const ids = buildRound(list[0], 'char-to-translation', list).options.map((option) => option.id);
+    assert.ok(!ids.includes('kan'));
+    const both = ids.includes('jin') && ids.includes('jt');
+    assert.ok(!both);
+  }
+});
+
 test('quiz: every deck keeps options distinct by default (colors, clothing…)', () => {
   const list = [
     { id: 'red', hanzi: '红', french: 'rouge' },

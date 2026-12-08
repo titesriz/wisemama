@@ -38,9 +38,16 @@ export function shuffle(list) {
 
 // What an option shows for a question type - two different words can still
 // render as the same visible answer (爸 and 爸爸 both "papa"), so distinct
-// options are compared on this, not on the id.
+// options are compared on this, not on the id. Meanings compare without
+// case, punctuation or apostrophe style: for a child « regarder, voir » (视)
+// and « regarder; voir » (看) are the same answer.
 export function optionDisplayKey(word, questionType) {
-  return answerOf(questionType) === 'char' ? word.hanzi : String(word.french || '').trim().toLowerCase();
+  if (answerOf(questionType) === 'char') return word.hanzi;
+  return String(word.french || '')
+    .toLowerCase()
+    .replace(/[’`]/g, "'")
+    .replace(/[.;,:!?()\s]+/g, ' ')
+    .trim();
 }
 
 // The correct word and 3 distractors, shuffled. distinctOptions (on by
