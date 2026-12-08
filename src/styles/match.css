@@ -223,3 +223,72 @@
 .match-link.wrong {
   stroke: var(--wm-color-error, #e74c3c);
 }
+
+/* How the pairs are corrected (first screen): at once, or « Valider ». */
+.match-check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.match-check-label {
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.match-check-option {
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--soft-border, #e8ecff);
+  background: var(--card-bg, #fff);
+  color: var(--accent-indigo, #1f2a5a);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.match-check-option.active {
+  border-color: var(--accent-indigo, #1f2a5a);
+  background: var(--accent-indigo, #1f2a5a);
+  color: #fff;
+}
+
+/* « Valider » mode: a linked item, its line (not judged yet), the right
+   answer dotted after validation, and the button under the board. */
+.match-item.linked {
+  border-color: var(--accent-indigo, #1f2a5a);
+  background: rgba(31, 42, 90, 0.06);
+}
+
+.match-link.proposed {
+  stroke: var(--accent-indigo, #1f2a5a);
+}
+
+.match-link.answer {
+  stroke: var(--wm-color-success, #00b894);
+  stroke-dasharray: 4 6;
+  animation: none;
+  opacity: 0.85;
+}
+
+.match-validate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.match-validate-score {
+  margin: 0;
+  color: var(--accent-indigo, #1f2a5a);
+  font-size: 1.1rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}

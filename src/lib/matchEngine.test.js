@@ -6,6 +6,7 @@ import {
   availableKinds,
   buildMatchSession,
   canPair,
+  gradeScreen,
   isRightPair,
   sideKey,
   splitIntoScreens,
@@ -84,4 +85,15 @@ test('match: checking a pair', () => {
   const screen = { kind: 'pinyin-char', pairs: [w('a', '妈', 'ma1', 'maman'), w('b', '我', 'wo3', 'je')] };
   assert.equal(isRightPair(screen, 'a', 'a'), true);
   assert.equal(isRightPair(screen, 'a', 'b'), false);
+});
+
+test('match: « Valider » grades every pair of a screen, unlinked ones as wrong', () => {
+  const pairs = words(3);
+  const screen = { kind: 'char-meaning', pairs, left: ['w2', 'w0', 'w1'], right: ['w0', 'w1', 'w2'] };
+  assert.deepEqual(gradeScreen(screen, { w0: 'w0', w1: 'w2' }), [
+    { id: 'w2', chosen: '', right: false },
+    { id: 'w0', chosen: 'w0', right: true },
+    { id: 'w1', chosen: 'w2', right: false },
+  ]);
+  assert.equal(gradeScreen(screen, { w0: 'w0', w1: 'w1', w2: 'w2' }).every((pair) => pair.right), true);
 });

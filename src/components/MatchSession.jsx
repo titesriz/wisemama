@@ -3,7 +3,7 @@ import { useUiSounds } from '../hooks/useUiSounds.js';
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
 import { speakHanzi } from '../lib/ttsFallback.js';
 import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
-import { PAIR_KINDS, availableKinds, buildMatchSession, isRightPair } from '../lib/matchEngine.js';
+import { PAIR_KINDS, availableKinds, buildMatchSession, gradeScreen, isRightPair } from '../lib/matchEngine.js';
 import { createSessionId, logQuizEvent } from '../lib/quizLog.js';
 import '../styles/match.css';
 
@@ -17,12 +17,28 @@ const PROMPTS = {
 
 const MIX = 'mix';
 const FEEDBACK_MS = 700;
+// How the pairs are corrected, remembered on this device.
+const CHECK_KEY = 'wisemama-match-check-v1';
+const CHECK = { NOW: 'now', END: 'end' };
+
+function readCheckMode() {
+  try {
+    return window.localStorage.getItem(CHECK_KEY) === CHECK.END ? CHECK.END : CHECK.NOW;
+  } catch {
+    return CHECK.NOW;
+  }
+}
 
 /**
  * Association exercise (module 22, matchEngine.js): pick a kind of pairs
- * (or a mix), then link the two columns screen after screen. A wrong pair
- * only counts as a mistake; the child tries again straight away. Every
- * pair goes to the results journal (quizLog.js) as match-<kind>.
+ * (or a mix), then link the two columns screen after screen. Two ways to
+ * play, chosen on the first screen:
+ * - corrected at once: a wrong pair only counts as a mistake; the child
+ *   tries again straight away;
+ * - « Valider » at the end of each screen: the child links every pair,
+ *   can undo one by tapping a linked item, then validates; right pairs turn
+ *   green, wrong ones red with the right answer dotted.
+ * Every pair goes to the results journal (quizLog.js) as match-<kind>.
  *
  * kinds: the kinds offered for this deck (those the words support are kept).
  */
@@ -47,6 +63,10 @@ export default function MatchSession({
   const [wrong, setWrong] = useState(null); // { left, right }
   const [mistakes, setMistakes] = useState({});
   const [results, setResults] = useState([]); // { id, kind, mistakes }
+  const [checkMode, setCheckMode] = useState(readCheckMode);
+  const [proposed, setProposed] = useState({}); // « Valider » mode: left id -> right id
+  const [graded, setGraded] = useState(null); // « Valider » mode: gradeScreen() once validated
+  const checkAtEnd = checkMode === CHECK.END;
   const sessionIdRef = useRef('');
   const timerRef = useRef(null);
   const boardRef = useRef(null);
@@ -70,9 +90,21 @@ export default function MatchSession({
     const measure = () => {
       const box = board.getBoundingClientRect();
       const itemOf = (side, id) => [...board.querySelectorAll(`[data-side="${side}"]`)].find((el) => el.dataset.id === id);
-      const pairs = [...matched].map((id) => ({ id, leftId: id, rightId: id }));
-      if (wrong) pairs.push({ id: 'wrong', leftId: wrong.left, rightId: wrong.right, wrong: true });
-      setLinks(pairs.map(({ id, leftId, rightId, wrong: isWrong }) => {
+      let pairs;
+      if (graded) {
+        // Validated: the child's lines, green or red, and the right answer
+        // dotted where they were wrong.
+        pairs = graded.flatMap(({ id, chosen, right }) => [
+          ...(chosen ? [{ id: `c-${id}`, leftId: id, rightId: chosen, tone: right ? '' : 'wrong' }] : []),
+          ...(right ? [] : [{ id: `a-${id}`, leftId: id, rightId: id, tone: 'answer' }]),
+        ]);
+      } else if (checkAtEnd) {
+        pairs = Object.entries(proposed).map(([leftId, rightId]) => ({ id: `p-${leftId}`, leftId, rightId, tone: 'proposed' }));
+      } else {
+        pairs = [...matched].map((id) => ({ id, leftId: id, rightId: id, tone: '' }));
+        if (wrong) pairs.push({ id: 'wrong', leftId: wrong.left, rightId: wrong.right, tone: 'wrong' });
+      }
+      setLinks(pairs.map(({ id, leftId, rightId, tone }) => {
         const left = itemOf('left', leftId);
         const right = itemOf('right', rightId);
         if (!left || !right) return null;
@@ -83,13 +115,13 @@ export default function MatchSession({
         const x2 = b.left - box.left;
         const y2 = b.top + b.height / 2 - box.top;
         const mid = (x1 + x2) / 2;
-        return { id, d: `M ${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}`, wrong: Boolean(isWrong) };
+        return { id, d: `M ${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}`, tone };
       }).filter(Boolean));
     };
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, [matched, wrong, screenIndex, choice]);
+  }, [matched, wrong, screenIndex, choice, proposed, graded, checkAtEnd]);
 
   const start = (nextChoice) => {
     sounds.playTap();
@@ -103,6 +135,18 @@ export default function MatchSession({
     setWrong(null);
     setMistakes({});
     setResults([]);
+    setProposed({});
+    setGraded(null);
+  };
+
+  const chooseCheckMode = (mode) => {
+    sounds.playTap();
+    setCheckMode(mode);
+    try {
+      window.localStorage.setItem(CHECK_KEY, mode);
+    } catch {
+      // Private mode: the choice lasts for this visit only.
+    }
   };
 
   if (offered.length === 0) {
@@ -126,6 +170,24 @@ export default function MatchSession({
             </button>
           ) : null}
         </div>
+        <div className="match-check" role="radiogroup" aria-label="Correction">
+          <span className="match-check-label">Correction</span>
+          {[
+            [CHECK.NOW, 'Tout de suite'],
+            [CHECK.END, 'Valider à la fin'],
+          ].map(([mode, label]) => (
+            <button
+              key={mode}
+              type="button"
+              role="radio"
+              aria-checked={checkMode === mode}
+              className={`match-check-option ui-pressable${checkMode === mode ? ' active' : ''}`}
+              onClick={() => chooseCheckMode(mode)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </section>
     );
   }
@@ -140,8 +202,8 @@ export default function MatchSession({
         <h2 className="match-title">Bravo !</h2>
         <p className="match-score">{firstTry}/{results.length}</p>
         <p className="match-prompt">
-          paires trouvées du premier coup
-          {totalMistakes ? ` · ${totalMistakes} erreur${totalMistakes > 1 ? 's' : ''} en tout` : ' · aucune erreur'}
+          {checkAtEnd ? 'paires justes' : 'paires trouvées du premier coup'}
+          {checkAtEnd ? '' : totalMistakes ? ` · ${totalMistakes} erreur${totalMistakes > 1 ? 's' : ''} en tout` : ' · aucune erreur'}
         </p>
         <div className="match-choices">
           <button type="button" className="button ui-pressable" onClick={() => start(choice)}>
@@ -164,7 +226,11 @@ export default function MatchSession({
 
   const sides = PAIR_KINDS[screen.kind];
   const wordById = new Map(screen.pairs.map((word) => [word.id, word]));
-  const busy = Boolean(wrong);
+  const busy = Boolean(wrong) || Boolean(graded);
+  // « Valider » mode: the left id an item is linked to ('' if none).
+  const linkedLeft = (side, id) => (side === 'left'
+    ? (proposed[id] ? id : '')
+    : Object.keys(proposed).find((leftId) => proposed[leftId] === id) || '');
 
   const finishPair = (word) => {
     const pairMistakes = mistakes[word.id] || 0;
@@ -195,6 +261,19 @@ export default function MatchSession({
     if (busy || matched.has(id)) return;
     const word = wordById.get(id);
     if (sides[side] === 'sound') speakHanzi(word.hanzi);
+    if (checkAtEnd && linkedLeft(side, id) && (!selected || selected.side === side)) {
+      // Tapping a linked item (nothing picked in the other column) undoes
+      // its line and picks it again.
+      const leftId = linkedLeft(side, id);
+      setProposed((prev) => {
+        const next = { ...prev };
+        delete next[leftId];
+        return next;
+      });
+      if (sides[side] !== 'sound') sounds.playTap();
+      setSelected({ side, id });
+      return;
+    }
     if (!selected || selected.side === side) {
       if (sides[side] !== 'sound') sounds.playTap();
       setSelected(selected?.side === side && selected.id === id ? null : { side, id });
@@ -203,7 +282,52 @@ export default function MatchSession({
     const leftId = side === 'left' ? id : selected.id;
     const rightId = side === 'right' ? id : selected.id;
     setSelected(null);
-    judge(leftId, rightId);
+    pairUp(leftId, rightId);
+  };
+
+  // « Valider » mode: a line is drawn, nothing is judged yet; an item
+  // already linked elsewhere loses its old line.
+  const propose = (leftId, rightId) => {
+    sounds.playTap();
+    setProposed((prev) => {
+      const next = {};
+      Object.entries(prev).forEach(([l, r]) => {
+        if (l !== leftId && r !== rightId) next[l] = r;
+      });
+      next[leftId] = rightId;
+      return next;
+    });
+  };
+  const pairUp = (leftId, rightId) => (checkAtEnd ? propose(leftId, rightId) : judge(leftId, rightId));
+
+  const validate = () => {
+    const grades = gradeScreen(screen, proposed);
+    grades.forEach(({ id, right }) => {
+      const word = wordById.get(id);
+      logQuizEvent({
+        profileId: profile?.id,
+        deckId,
+        sessionId: sessionIdRef.current,
+        charId: word.id,
+        hanzi: word.hanzi,
+        questionType: `match-${screen.kind}`,
+        correct: right,
+        mistakes: right ? 0 : 1,
+      });
+    });
+    setResults((prev) => [...prev, ...grades.map(({ id, right }) => ({ id, kind: screen.kind, mistakes: right ? 0 : 1 }))]);
+    setSelected(null);
+    setGraded(grades);
+    if (grades.every((grade) => grade.right)) sounds.playSuccess();
+    else sounds.playError();
+  };
+
+  const nextScreen = () => {
+    sounds.playTap();
+    setGraded(null);
+    setProposed({});
+    setSelected(null);
+    setScreenIndex((prev) => prev + 1);
   };
 
   // A pair proposed by a tap or a drag: right, it stays joined (green
@@ -267,7 +391,7 @@ export default function MatchSession({
       const leftId = current.side === 'left' ? current.id : under.id;
       const rightId = current.side === 'right' ? current.id : under.id;
       if (sides[under.side] === 'sound') speakHanzi(wordById.get(under.id).hanzi);
-      judge(leftId, rightId);
+      pairUp(leftId, rightId);
     };
     const cancel = () => {
       window.removeEventListener('pointermove', move);
@@ -316,7 +440,12 @@ export default function MatchSession({
     <div className={`match-column match-column-${side}`}>
       {screen[side].map((id) => {
         const word = wordById.get(id);
-        const state = matched.has(id)
+        const grade = graded ? graded.find((item) => (side === 'left' ? item.id === id : item.chosen === id)) : null;
+        const state = graded
+          ? (grade ? (grade.right ? 'matched' : 'wrong') : '')
+          : checkAtEnd && linkedLeft(side, id) && !(selected?.side === side && selected.id === id)
+            ? 'linked'
+            : matched.has(id)
           ? 'matched'
           : wrong?.[side] === id
             ? 'wrong'
@@ -363,11 +492,34 @@ export default function MatchSession({
         {renderColumn('right')}
         <svg className="match-links" aria-hidden="true">
           {links.map((link) => (
-            <path key={link.id} className={`match-link${link.wrong ? ' wrong' : ''}`} d={link.d} pathLength="1" />
+            <path key={link.id} className={`match-link${link.tone ? ` ${link.tone}` : ''}`} d={link.d} pathLength={link.tone === 'answer' ? undefined : '1'} />
           ))}
           {dragLine ? <path className="match-link-live" d={dragLine} /> : null}
         </svg>
       </div>
+      {checkAtEnd ? (
+        <div className="match-validate">
+          {graded ? (
+            <>
+              <p className="match-validate-score">
+                {graded.filter((grade) => grade.right).length}/{graded.length} justes
+              </p>
+              <button type="button" className="button ui-pressable" onClick={nextScreen}>
+                {screenIndex + 1 < screens.length ? 'Continuer' : 'Voir mon score'}
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="button ui-pressable"
+              onClick={validate}
+              disabled={Object.keys(proposed).length < screen.pairs.length}
+            >
+              Valider
+            </button>
+          )}
+        </div>
+      ) : null}
     </section>
   );
 }

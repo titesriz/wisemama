@@ -126,3 +126,16 @@ export function isRightPair(screen, leftId, rightId) {
   if (!leftWord || !rightWord) return false;
   return sideKey(leftWord, sides.right) === sideKey(rightWord, sides.right);
 }
+
+/**
+ * Grades a screen done with « Valider » (check at the end): proposed maps
+ * each left id to the right id the child linked it to. One entry per pair
+ * of the screen, in the left column's order: { id, chosen, right }
+ * (chosen = '' when that item was left unlinked).
+ */
+export function gradeScreen(screen, proposed = {}) {
+  return screen.left.map((id) => {
+    const chosen = proposed[id] || '';
+    return { id, chosen, right: Boolean(chosen) && isRightPair(screen, id, chosen) };
+  });
+}
