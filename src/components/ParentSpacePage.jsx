@@ -4,6 +4,7 @@ import { useScriptMode } from '../context/ScriptModeContext.jsx';
 import { isDevMode } from '../config.js';
 import PackWorkshop from './PackWorkshop.jsx';
 import FamilyBackupPanel from './FamilyBackupPanel.jsx';
+import { describeBuild } from '../lib/buildInfo.js';
 import '../styles/choice-hub.css';
 import '../styles/parent-mode.css';
 
@@ -244,6 +245,11 @@ export default function ParentSpacePage({
           </a>
         </details>
       </section>
+
+      {/* Which version is running (see src/lib/buildInfo.js). */}
+      <p className="parent-build-info" data-testid="build-info">
+        Version : {describeBuild(import.meta.env)}
+      </p>
     </section>
   );
 }

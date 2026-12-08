@@ -366,6 +366,14 @@
   font-size: 14px;
 }
 
+.parent-build-info {
+  margin: 4px 0 0;
+  color: var(--parent-text-soft);
+  font-size: 13px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 .pack-workshop-repo {
   display: grid;
   gap: 8px;
