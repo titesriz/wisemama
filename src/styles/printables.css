@@ -1,0 +1,95 @@
+/* Printables drawn inside PrintSheet: sized in millimetres, black on
+   white, so that the screen preview and the paper match. */
+
+.ws-header {
+  display: grid;
+  gap: 3mm;
+  margin-bottom: 6mm;
+  font-family: var(--wm-font-base);
+}
+
+.ws-header h1 {
+  margin: 0;
+  font-size: 6mm;
+  font-weight: 700;
+}
+
+.ws-header-fill {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2mm 10mm;
+  margin: 0;
+  font-size: 4mm;
+}
+
+.ws-row {
+  display: grid;
+  gap: 1.5mm;
+  margin-bottom: 4mm;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.ws-row-head {
+  display: flex;
+  align-items: baseline;
+  gap: 3mm;
+  margin: 0;
+  font-family: var(--wm-font-base);
+  font-size: 3.8mm;
+}
+
+.ws-row-hanzi {
+  font-family: var(--wm-font-hanzi);
+  font-size: 5.5mm;
+}
+
+.ws-row-pinyin {
+  font-weight: 700;
+}
+
+.ws-row-meaning {
+  color: #444444;
+}
+
+.ws-row-boxes {
+  display: flex;
+}
+
+/* Neighbouring boxes share their border. */
+.ws-box + .ws-box {
+  margin-left: -0.3mm;
+}
+
+.ws-box {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.ws-box-grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ws-box-char {
+  position: relative;
+  font-family: var(--wm-font-hanzi);
+  line-height: 1;
+}
+
+.ws-box-model .ws-box-char {
+  color: #000000;
+}
+
+.ws-box-trace .ws-box-char {
+  color: #c7c7c7;
+}
+
+.ws-empty {
+  font-family: var(--wm-font-base);
+  font-size: 4mm;
+}

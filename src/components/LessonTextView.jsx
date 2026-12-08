@@ -8,6 +8,7 @@ import { getTraditionalChar } from '../lib/traditionalForm.js';
 import { sortVocabByLessonOrder, withoutHiddenVocab } from '../lib/vocabularyOrder.js';
 import { contextReadings, wordPinyinInContext } from '../lib/contextPinyin.js';
 import WordCardPopover from './WordCardPopover.jsx';
+import LessonWritingSheet from './printables/LessonWritingSheet.jsx';
 import { filledLevels, levelTexts } from '../lib/lessonLevels.js';
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
 import { getAllSeenCharsBefore, getLessonsByOrder } from '../utils/lessons/lessonOrder.js';
@@ -116,6 +117,7 @@ export default function LessonTextView({
   const [pinyinMode, setPinyinMode] = useState('all');
   const [manuallyToggledIds, setManuallyToggledIds] = useState(() => new Set());
   const [playingSentenceIndex, setPlayingSentenceIndex] = useState(-1);
+  const [showWritingSheet, setShowWritingSheet] = useState(false);
   // The picker can be opened from the AppShell header (outside this
   // component's own DOM subtree) when shellHeader is on, so its open state
   // is controlled by the parent in that case; otherwise this component's
@@ -543,6 +545,15 @@ export default function LessonTextView({
                   <span aria-hidden="true">✏️</span>
                 </button>
               ) : null}
+              <button
+                type="button"
+                className="lesson-edit-btn ui-pressable"
+                onClick={() => setShowWritingSheet(true)}
+                aria-label="Imprimer une feuille d'écriture"
+                title="Imprimer une feuille d'écriture"
+              >
+                <span aria-hidden="true">🖨️</span>
+              </button>
             </div>
             {levels.length > 1 ? (
               <div className="lesson-level-tabs" role="tablist" aria-label="Niveaux de la leçon">
@@ -709,6 +720,9 @@ export default function LessonTextView({
           lessonWords={[...coreVocabWords, ...supplementaryVocabWords, ...(lesson?.vocabulary || [])]}
           onClose={() => setCardHanzi('')}
         />
+      ) : null}
+      {showWritingSheet ? (
+        <LessonWritingSheet lesson={lesson} onClose={() => setShowWritingSheet(false)} />
       ) : null}
     </section>
   );
