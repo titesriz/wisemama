@@ -418,14 +418,17 @@ export default function LessonTextView({
             meaning: cardByHanzi.get(char)?.card?.french || cardByHanzi.get(char)?.card?.english || '',
           }))
       : [];
-    const isRevealed = manuallyToggledVocabIds.has(word.id) ? !showVocabTranslation : showVocabTranslation;
-    const pinyinText = vocabPinyin(word);
+    // A tapped word shows or hides its pinyin and its translation together
+    // (Anna's review of 2026-12-08); the others follow the page's settings.
+    const tapped = manuallyToggledVocabIds.has(word.id);
+    const isRevealed = tapped ? !showVocabTranslation : showVocabTranslation;
+    const pinyinText = tapped ? (isRevealed ? wordPinyinInContext(word.hanzi, word.pinyin) : '') : vocabPinyin(word);
     return (
       <div key={word.id} className="vocab-row-wrap">
       <button
         type="button"
         className="vocab-row ui-pressable"
-        title={`${word.hanzi} (${formatPinyinDisplay(word.pinyin)}) - clique pour ${isRevealed ? 'cacher' : 'voir'} la traduction`}
+        title={`${word.hanzi} - clique pour ${isRevealed ? 'cacher' : 'voir'} le pinyin et la traduction`}
         aria-pressed={isRevealed}
         onClick={() => toggleVocabTranslation(word.id)}
       >
