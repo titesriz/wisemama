@@ -4,6 +4,8 @@
  * = adding a deck here; adding a kind of question = a type in QUESTION_KINDS.
  */
 
+export const LESSON_QUIZ_ROUNDS = 10;
+
 const CHARACTER_TYPES = ['sound-to-char', 'char-to-translation', 'translation-to-char', 'sound-to-translation'];
 
 const CHARACTER_PROMPTS = {
@@ -24,15 +26,18 @@ const CHARACTER_SHORT_LABELS = {
 // sound was given.
 const CHARACTER_HINTS = { promptPinyin: CHARACTER_TYPES, promptHanzi: ['sound-to-translation'] };
 
-// The lesson quiz: every word of the lesson once. allowedTypes narrows it
-// for the "Comprehension" and "Ecouter" tests.
+// The lesson quiz: 10 words of the lesson (fewer if the lesson has fewer),
+// each once; the next question comes by itself after the correction
+// (Anna's review of 2026-12-08). allowedTypes narrows it for the
+// "Comprehension" and "Ecouter" tests.
 export function lessonDeck({ lessonId, lessonTitle, allowedTypes = CHARACTER_TYPES }) {
   return {
     deckId: lessonId,
     types: allowedTypes,
     prompts: CHARACTER_PROMPTS,
     shortLabels: CHARACTER_SHORT_LABELS,
-    session: { rounds: null, distinctOptions: true },
+    session: { rounds: LESSON_QUIZ_ROUNDS, distinctOptions: true },
+    autoAdvance: true,
     classPrefix: 'lesson-quiz',
     ariaLabel: `Évaluation ${lessonTitle || 'lecon'}`,
     resultsAriaLabel: 'Resultat quiz lecon',

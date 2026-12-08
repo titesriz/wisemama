@@ -13,7 +13,7 @@ export const LESSON_EVALUATION_GROUPS = [
     key: 'recognize',
     label: 'Reconnaître',
     items: [
-      { key: 'quiz', label: 'Quiz', description: 'Corrigé à chaque question, avec un indice.', needs: 'words' },
+      { key: 'quiz', label: 'Quiz', description: '10 questions corrigées une à une, avec un indice.', needs: 'words' },
       { key: 'series', label: 'Évaluation', description: `${SERIES_LENGTH} questions d'un coup, corrigées à la fin.`, needs: 'words' },
       { key: 'quiz-listening', label: 'Écouter', description: 'Entendre le mot et le retrouver.', needs: 'words' },
       { key: 'quiz-comprehension', label: 'Compréhension', description: 'Le caractère et son sens.', needs: 'words' },

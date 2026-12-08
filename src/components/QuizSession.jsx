@@ -22,6 +22,9 @@ const COMPETENCY_LABELS = {
 
 const NO_HINTS = { promptPinyin: [], promptHanzi: [], optionPinyin: [], tintSound: [] };
 
+// deck.autoAdvance: how long the correction stays before the next question.
+const AUTO_NEXT_MS = { right: 1000, wrong: 2000 };
+
 /**
  * The quiz screen shared by every deck (see quizEngine.js): one question at
  * a time with 4 options, a hint (pinyin) and the word's sound, then a score
@@ -36,6 +39,8 @@ const NO_HINTS = { promptPinyin: [], promptHanzi: [], optionPinyin: [], tintSoun
  *   convertScript   show characters in the chosen script (simplified/traditional)
  *   scoreInBody     show the score in the body under the app header
  *   resultsBanner   keep the quiz's own top bar on the results under the app header
+ *   autoAdvance     no « Suivant » button: the next question comes by itself
+ *                   once the correction has shown (AUTO_NEXT_MS)
  *   hints: { promptPinyin, promptHanzi, optionPinyin, tintSound } - question
  *          types for which the hint shows the pinyin under the prompt, the
  *          character under the prompt, the pinyin on each option, or tints
@@ -100,13 +105,20 @@ export default function QuizSession({ deck, profile, words = [], onBack, onGoHom
     setSoundReplayCount((prev) => prev + 1);
   };
 
-  const nextRound = () => {
-    sounds.playTap();
+  const nextRound = ({ silent = false } = {}) => {
+    if (!silent) sounds.playTap();
     setRoundIndex((prev) => prev + 1);
     setSelectedId(null);
     setHintActive(false);
     setSoundReplayCount(0);
   };
+
+  useEffect(() => {
+    if (!deck.autoAdvance || !answered) return undefined;
+    const timer = window.setTimeout(() => nextRound({ silent: true }), isCorrectSelection ? AUTO_NEXT_MS.right : AUTO_NEXT_MS.wrong);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [answered, roundIndex]);
 
   const restartSession = () => {
     sounds.playTap();
@@ -295,9 +307,11 @@ export default function QuizSession({ deck, profile, words = [], onBack, onGoHom
             <p className={`${p}-feedback-detail`}>
               {convert(word.hanzi)} · {formatPinyinDisplay(word.pinyin)} · {word.french} / {word.english}
             </p>
-            <button type="button" className="button" onClick={nextRound}>
-              {roundIndex + 1 >= totalRounds ? 'Voir mon score' : 'Suivant ►'}
-            </button>
+            {deck.autoAdvance ? null : (
+              <button type="button" className="button" onClick={() => nextRound()}>
+                {roundIndex + 1 >= totalRounds ? 'Voir mon score' : 'Suivant ►'}
+              </button>
+            )}
           </div>
         ) : null}
       </div>
