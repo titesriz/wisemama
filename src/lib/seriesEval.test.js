@@ -1,0 +1,65 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  chooseSeriesAnswer,
+  countAnswered,
+  createSeriesAnswers,
+  gradeSeries,
+  seriesRecord,
+} from './seriesEval.js';
+import { appendSeriesRecord } from './seriesLog.js';
+
+const word = (id) => ({ id, hanzi: `h${id}` });
+const round = (id, questionType = 'char-to-translation') => ({
+  correctWord: word(id), questionType, options: [word(id), word('w2'), word('w9')],
+});
+
+test('changing an answer counts one change; the same option again counts none', () => {
+  let state = createSeriesAnswers();
+  state = chooseSeriesAnswer(state, 0, 'a');
+  assert.deepEqual(state.changes, {});
+  state = chooseSeriesAnswer(state, 0, 'a');
+  assert.deepEqual(state.changes, {});
+  state = chooseSeriesAnswer(state, 0, 'b');
+  state = chooseSeriesAnswer(state, 0, 'c');
+  assert.equal(state.chosen[0], 'c');
+  assert.equal(state.changes[0], 2);
+  assert.equal(countAnswered(state, 3), 1);
+});
+
+test('grading: right, wrong and unanswered questions', () => {
+  const rounds = [round('w1'), round('w2'), round('w3')];
+  let state = createSeriesAnswers();
+  state = chooseSeriesAnswer(state, 0, 'w1');
+  state = chooseSeriesAnswer(state, 1, 'w9');
+  const grade = gradeSeries(rounds, state);
+  assert.equal(grade.correct, 1);
+  assert.equal(grade.total, 3);
+  assert.deepEqual(grade.items.map((item) => item.correct), [true, false, false]);
+  assert.equal(grade.items[2].chosenId, null);
+});
+
+test('the record is one short line per question', () => {
+  const rounds = [round('w1', 'sound-to-char'), round('w2')];
+  let state = createSeriesAnswers();
+  state = chooseSeriesAnswer(state, 0, 'w2');
+  state = chooseSeriesAnswer(state, 0, 'w1');
+  const record = seriesRecord({ sessionId: 's1', grade: gradeSeries(rounds, state), startedAt: 1000, endedAt: 61000 });
+  assert.deepEqual(record, {
+    sessionId: 's1',
+    at: 61000,
+    ms: 60000,
+    ok: 1,
+    n: 2,
+    q: [['hw1', 'sound-to-char', 'hw1', 1, 1], ['hw2', 'char-to-translation', null, 0, 0]],
+  });
+});
+
+test('the series journal keeps the last records only', () => {
+  let store = {};
+  for (let i = 0; i < 5; i += 1) store = appendSeriesRecord(store, 'p1', 'd1', { at: i }, 3);
+  assert.deepEqual(store.p1.d1.map((r) => r.at), [2, 3, 4]);
+  store = appendSeriesRecord(store, 'p1', 'd2', { at: 9 }, 3);
+  assert.equal(store.p1.d1.length, 3);
+  assert.equal(store.p1.d2.length, 1);
+});

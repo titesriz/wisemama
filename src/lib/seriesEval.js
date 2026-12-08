@@ -1,0 +1,64 @@
+// "Évaluation en série": the child answers every question of a list, can
+// reread and change answers, and the correction only comes at the end.
+// Pure helpers; the screen is SeriesQuizSession.jsx.
+
+export const SERIES_LENGTH = 10;
+
+export function createSeriesAnswers() {
+  return { chosen: {}, changes: {} };
+}
+
+// Records the option chosen for question `index`. Choosing another option
+// for an already answered question counts as one change; tapping the same
+// option again changes nothing.
+export function chooseSeriesAnswer(state, index, optionId) {
+  const previous = state.chosen[index];
+  if (previous === optionId) return state;
+  const changed = previous !== undefined;
+  return {
+    chosen: { ...state.chosen, [index]: optionId },
+    changes: changed ? { ...state.changes, [index]: (state.changes[index] || 0) + 1 } : state.changes,
+  };
+}
+
+export function countAnswered(state, total) {
+  let answered = 0;
+  for (let i = 0; i < total; i += 1) if (state.chosen[i] !== undefined) answered += 1;
+  return answered;
+}
+
+// The correction: one item per question, in order. An unanswered question
+// counts as wrong.
+export function gradeSeries(rounds, state) {
+  const items = rounds.map((round, index) => {
+    const chosenId = state.chosen[index] ?? null;
+    return {
+      index,
+      round,
+      chosenId,
+      correct: chosenId !== null && chosenId === round.correctWord.id,
+      changes: state.changes[index] || 0,
+    };
+  });
+  return { items, correct: items.filter((item) => item.correct).length, total: items.length };
+}
+
+// One short record per evaluation, kept small for the browser storage:
+// q = [hanzi, questionType, chosen hanzi (null: no answer), 1|0, changes]
+// per question.
+export function seriesRecord({ sessionId, grade, startedAt, endedAt }) {
+  return {
+    sessionId,
+    at: endedAt,
+    ms: Math.max(0, endedAt - startedAt),
+    ok: grade.correct,
+    n: grade.total,
+    q: grade.items.map((item) => [
+      item.round.correctWord.hanzi,
+      item.round.questionType,
+      item.round.options.find((option) => option.id === item.chosenId)?.hanzi ?? null,
+      item.correct ? 1 : 0,
+      item.changes,
+    ]),
+  };
+}
