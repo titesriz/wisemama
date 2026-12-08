@@ -39,6 +39,19 @@ test('cloze: wrong options sharing the sound or the radical come first', () => {
   assert.deepEqual(shi.sort(), ['十', '早'].sort());
 });
 
+test('cloze: words of the sentence own text come first, before closer ones from elsewhere', () => {
+  // 她 shares the sound of 他, but 猫 and 你 are in the text.
+  const context = '你有猫吗？他是我同学。';
+  const wrong = distractorsFor({ answer: '他', before: '', after: '是我', pool, radicalOf, context, count: 2 });
+  assert.equal(wrong.length, 2);
+  assert.ok(wrong.every((hanzi) => context.includes(hanzi)), wrong.join());
+  assert.ok(!wrong.includes('她'));
+  // Not enough in the text: the others fill in.
+  const filled = distractorsFor({ answer: '他', before: '', after: '是我', pool, radicalOf, context: '你呢？他同学。', count: 3 });
+  assert.equal(filled.length, 3);
+  assert.ok(filled.includes('你'));
+});
+
 test('cloze: an option that makes another sentence of the texts is never offered', () => {
   const existing = new Set(['我有猫。', '你有猫。']);
   for (let i = 0; i < 30; i += 1) {

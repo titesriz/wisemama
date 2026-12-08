@@ -87,7 +87,10 @@ export default function ClozeSession({ profile, lesson, lessons = [] }) {
   const newSession = () => ({
     id: createSessionId(),
     questions: buildClozeSession({
-      candidates: clozeCandidates({ ...data, excluded: readExcluded(lesson?.id) }),
+      // Each gap keeps its own text, where its wrong options come from first.
+      candidates: levelTexts(lesson).flatMap((text) =>
+        clozeCandidates({ ...data, sentences: segmentLessonText(text), excluded: readExcluded(lesson?.id) })
+          .map((candidate) => ({ ...candidate, context: text }))),
       pool: data.pool,
       radicalOf: (hanzi) => findCharacterStructure(hanzi)?.radical || '',
       existingSentences: data.existingSentences,

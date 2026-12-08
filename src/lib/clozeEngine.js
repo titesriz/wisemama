@@ -68,8 +68,10 @@ function shuffle(list) {
 
 /**
  * Wrong options for a gap: entries of the pool with as many characters as
- * the answer, the closest first (same radical, same syllable), never the
- * answer, never one that makes another sentence of the texts.
+ * the answer, those of the sentence's own text first (context: options
+ * from elsewhere are too easy to rule out), then the closest (same radical,
+ * same syllable); never the answer, never one that makes another sentence
+ * of the texts.
  *   pool: [{ hanzi, pinyin }], radicalOf(hanzi) -> radical or ''
  */
 export function distractorsFor({
@@ -80,6 +82,7 @@ export function distractorsFor({
   radicalOf = () => '',
   existingSentences = new Set(),
   existingPieces = sentencePieces([...existingSentences]),
+  context = '',
   count = 3,
 }) {
   const length = Array.from(answer).length;
@@ -100,6 +103,7 @@ export function distractorsFor({
     if (isVariant({ sound: answerSound, meaning: answerMeaning }, { sound, meaning: entry.french })) return;
     seen.add(hanzi);
     let score = 0;
+    if (context && context.includes(hanzi)) score += 5;
     if (answerRadical && radicalOf(hanzi) === answerRadical) score += 2;
     if (answerSound && sound === answerSound) score += 2;
     scored.push({ hanzi, score });
