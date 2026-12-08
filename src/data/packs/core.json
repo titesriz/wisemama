@@ -3978,13 +3978,13 @@
         "generatedAt": "2026-10-14T08:10:35.085Z",
         "hanzi": "发",
         "pinyinEnabled": true,
-        "pinyin": "fa1",
+        "pinyin": "fa4",
         "translation": {
-          "en": "",
-          "fr": ""
+          "en": "hair",
+          "fr": "cheveux"
         },
-        "french": "",
-        "english": "",
+        "french": "cheveux",
+        "english": "hair",
         "meanings": [],
         "classifiers": [],
         "partOfSpeech": "",
@@ -4008,7 +4008,7 @@
     ],
     "notes": "",
     "createdDate": "2026-10-14T08:16:32.699Z",
-    "lastUpdated": "2026-10-14T08:48:39.770Z",
+    "lastUpdated": "2026-12-08T20:24:24.126Z",
     "packId": "core"
   },
   {
