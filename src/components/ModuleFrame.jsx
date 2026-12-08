@@ -93,6 +93,10 @@ export default function ModuleFrame({
   });
   const [reviewIds, setReviewIds] = useState([]);
   const [isComplete, setIsComplete] = useState(false);
+  // End of a pass with cards still "pas sûr": the child chooses to go on
+  // with them, stop, or start over - no endless loop (review of 2026-12-08).
+  const [passEnd, setPassEnd] = useState(null);
+  const [leftUnsure, setLeftUnsure] = useState(0);
   const deckKey = deck.map((word) => word?.id).join('|');
   const lastDeckKeyRef = useRef(deckKey);
 
@@ -103,6 +107,8 @@ export default function ModuleFrame({
     setPosition(0);
     setReviewIds([]);
     setIsComplete(false);
+    setPassEnd(null);
+    setLeftUnsure(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deckKey]);
 
@@ -169,15 +175,39 @@ export default function ModuleFrame({
       setPosition(nextPosition);
       return;
     }
-    // End of this pass - if anything got marked "pas sur", go again with
-    // just those; otherwise the whole deck came back clean, done.
+    // End of this pass - if anything got marked "pas sur", ask what to do
+    // next (passEnd); otherwise the whole deck came back clean, done.
+    setReviewIds([]);
     if (updatedReview.length) {
-      setQueue(updatedReview);
-      setPosition(0);
-      setReviewIds([]);
+      setPassEnd(updatedReview);
     } else {
+      setLeftUnsure(0);
       setIsComplete(true);
     }
+  };
+
+  const continueUnsure = () => {
+    sounds.playTap();
+    setQueue(passEnd);
+    setPosition(0);
+    setPassEnd(null);
+  };
+
+  const finishDeck = () => {
+    sounds.playTap();
+    setLeftUnsure(passEnd?.length || 0);
+    setPassEnd(null);
+    setIsComplete(true);
+  };
+
+  const restartDeck = () => {
+    sounds.playTap();
+    setQueue(idsOf(deck));
+    setPosition(0);
+    setReviewIds([]);
+    setPassEnd(null);
+    setLeftUnsure(0);
+    setIsComplete(false);
   };
 
   const markKnown = () => {
@@ -290,7 +320,7 @@ export default function ModuleFrame({
   }, [lessonId, currentWord?.id, currentWord?.audioUrl]);
 
   return (
-    <section className="writing-screen module-screen" aria-label="Module harmonise" {...(isComplete || faceDown ? {} : swipeHandlers)}>
+    <section className="writing-screen module-screen" aria-label="Module harmonise" {...(isComplete || passEnd || faceDown ? {} : swipeHandlers)}>
       {shellHeader ? null : (
       <div className="writing-top-banner">
         <button
@@ -379,7 +409,7 @@ export default function ModuleFrame({
 
       <div className="module-top-row">
         {resolvedTypeLabel ? <div className="module-card-type-badge">{resolvedTypeLabel}</div> : <span />}
-        {!isComplete && queue.length ? (
+        {!isComplete && !passEnd && queue.length ? (
           <div className="module-progress-counter">{position + 1}/{queue.length}</div>
         ) : null}
         <div className="writing-sound-controls">
@@ -397,7 +427,7 @@ export default function ModuleFrame({
         {audioSrc ? <audio ref={audioRef} src={audioSrc} preload="auto" /> : null}
       </div>
 
-      {!isComplete ? (
+      {!isComplete && !passEnd ? (
         <div className="module-read-modes" role="radiogroup" aria-label="Mode de la fiche">
           {READ_MODES.map((mode) => (
             <button
@@ -419,11 +449,34 @@ export default function ModuleFrame({
         </div>
       ) : null}
 
-      {isComplete ? (
+      {passEnd ? (
+        <div className="module-complete-screen wm-enter-fade" role="group" aria-label="Fin du tour">
+          <div className="module-complete-emoji" aria-hidden="true">👏</div>
+          <h2>Tour terminé</h2>
+          <p>
+            {passEnd.length === 1 ? 'Une fiche est encore « pas sûr ».' : `${passEnd.length} fiches sont encore « pas sûr ».`}
+          </p>
+          <div className="module-complete-actions">
+            <button type="button" className="button" onClick={continueUnsure}>
+              {passEnd.length === 1 ? 'Revoir la fiche pas sûre' : `Revoir les ${passEnd.length} pas sûres`}
+            </button>
+            <button type="button" className="button secondary" onClick={finishDeck}>
+              Terminer
+            </button>
+            <button type="button" className="button secondary" onClick={restartDeck}>
+              Recommencer
+            </button>
+          </div>
+        </div>
+      ) : isComplete ? (
         <div className="module-complete-screen wm-enter-fade">
           <div className="module-complete-emoji" aria-hidden="true">🎉</div>
           <h2>Bravo !</h2>
-          <p>Tu connais tous les mots de cette fiche.</p>
+          <p>
+            {leftUnsure
+              ? `Séance terminée. ${leftUnsure === 1 ? 'Une fiche' : `${leftUnsure} fiches`} à revoir une prochaine fois.`
+              : 'Tu connais tous les mots de cette fiche.'}
+          </p>
           <div className="module-complete-actions">
             {modes.includes('writing') ? (
               <button
@@ -449,6 +502,9 @@ export default function ModuleFrame({
                 Évaluation
               </button>
             ) : null}
+            <button type="button" className="button secondary" onClick={restartDeck}>
+              Recommencer
+            </button>
           </div>
         </div>
       ) : (
