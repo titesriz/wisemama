@@ -14,6 +14,11 @@ export default function LessonVocabWritingPage({
   onSuccess,
   onPrevWord,
   onNextWord,
+  // Where this word is in the whole series (the lesson's characters), so
+  // the counter and « Terminer » speak of the series, not of the word.
+  position = null,
+  total = null,
+  onFinish,
   shellHeader = false,
 }) {
   const [charPosition, setCharPosition] = useState(0);
@@ -37,8 +42,13 @@ export default function LessonVocabWritingPage({
   const targetChar = charQueue[charPosition] || charQueue[0] || '';
   const isLastChar = charPosition >= charQueue.length - 1;
 
+  const inSeries = total !== null && position !== null && charQueue.length === 1;
+  const lastOfSeries = inSeries && position + 1 >= total;
+
   const handleNext = () => {
-    if (isLastChar) {
+    if (isLastChar && lastOfSeries && onFinish) {
+      onFinish();
+    } else if (isLastChar) {
       onNextWord?.();
     } else {
       setCharPosition((prev) => prev + 1);
@@ -62,8 +72,8 @@ export default function LessonVocabWritingPage({
         lessonTitle={lessonTitle}
         writingDifficulty={writingDifficulty}
         profile={profile}
-        cardIndex={charPosition}
-        totalCards={charQueue.length}
+        cardIndex={inSeries ? position : charPosition}
+        totalCards={inSeries ? total : charQueue.length}
         onPrev={handlePrev}
         onNext={handleNext}
         onSwitchModule={onSwitchModule}

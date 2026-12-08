@@ -2308,6 +2308,12 @@ export default function App() {
         onSuccess={handleLessonVocabWritingSuccess}
         onPrevWord={() => goToWritingChar(-1)}
         onNextWord={() => goToWritingChar(1)}
+        position={writingCharIndex >= 0 ? writingCharIndexes.indexOf(writingCharIndex) : null}
+        total={writingCharIndexes.length || null}
+        onFinish={() => {
+          setStandaloneView(STANDALONE_VIEW.NONE);
+          setEnteredApp(false);
+        }}
       />,
       isDictee
         ? {
