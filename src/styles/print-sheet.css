@@ -1,0 +1,124 @@
+/* PrintSheet: an A4 preview on screen, only the paper when printed. */
+
+.print-sheet-root {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  background: var(--wm-color-surface-soft);
+}
+
+.print-sheet-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 10px 16px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--wm-color-border);
+}
+
+.print-sheet-toolbar-title {
+  display: grid;
+  gap: 2px;
+  margin-right: auto;
+  min-width: 0;
+}
+
+.print-sheet-toolbar-title strong {
+  font-size: 17px;
+  color: var(--wm-color-text-main);
+}
+
+.print-sheet-toolbar-title span {
+  font-size: 13px;
+  color: var(--wm-color-text-soft);
+}
+
+.print-sheet-toolbar-options,
+.print-sheet-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.print-sheet-btn {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--wm-color-border);
+  border-radius: var(--wm-radius-sm);
+  background: #ffffff;
+  color: var(--wm-color-text-main);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.print-sheet-btn.active {
+  border-color: var(--wm-color-accent-hover);
+  background: rgba(78, 205, 196, 0.14);
+}
+
+.print-sheet-btn-primary {
+  border-color: var(--wm-color-accent-hover);
+  background: var(--wm-color-accent-hover);
+  color: #ffffff;
+}
+
+.print-sheet-scroll {
+  flex: 1;
+  overflow: auto;
+  padding: 16px;
+}
+
+/* 210 mm wide with the 12 mm margins of @page below. */
+.print-sheet-paper {
+  box-sizing: border-box;
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 12mm;
+  background: #ffffff;
+  color: #000000;
+  box-shadow: var(--wm-shadow-card);
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body.print-sheet-open > *:not(.print-sheet-root) {
+    display: none !important;
+  }
+
+  body.print-sheet-open {
+    background: #ffffff !important;
+  }
+
+  .print-sheet-root {
+    position: static;
+    display: block;
+    background: none;
+  }
+
+  .print-sheet-toolbar {
+    display: none;
+  }
+
+  .print-sheet-scroll {
+    overflow: visible;
+    padding: 0;
+  }
+
+  .print-sheet-paper {
+    width: auto;
+    min-height: 0;
+    padding: 0;
+    box-shadow: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
