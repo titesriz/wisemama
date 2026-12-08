@@ -3613,10 +3613,14 @@ body {
    one's options on a full line below. */
 .lesson-text-top-row.lesson-text-floating-controls {
   gap: 8px;
+  flex-wrap: wrap;
 }
 
-.lesson-text-floating-options {
+/* The options of a small pill open on the line below, like the full capsule. */
+.lesson-text-floating-controls .pinyin-toggle.lesson-text-floating-options {
   flex: 1 1 100%;
+  width: 100%;
+  order: 2;
 }
 
 .pinyin-float-btn {

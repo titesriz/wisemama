@@ -142,6 +142,11 @@ export default function LessonTextView({
   // The word whose card is open over the page (the magnifier of a line).
   const [cardHanzi, setCardHanzi] = useState('');
   const [translationCapsuleExpanded, setTranslationCapsuleExpanded] = useState(false);
+  // The Traduction options only shrink once the page is scrolled past them
+  // (their row has reached the top), not as soon as the page moves
+  // (review of 2026-12-08). The marker sits just before that row.
+  const [translationScrolled, setTranslationScrolled] = useState(false);
+  const translationMarkerRef = useRef(null);
   const lessonPickerRef = useRef(null);
   const availableLessons = useMemo(() => {
     if (lessons.length) return getLessonsByOrder(lessons);
@@ -167,6 +172,11 @@ export default function LessonTextView({
     const handleScroll = () => {
       const scrolled = window.scrollY > SCROLL_THRESHOLD;
       setIsScrolled(scrolled);
+      const headerHeight = document.querySelector('.app-shell-header')?.offsetHeight || 0;
+      const markerTop = translationMarkerRef.current?.getBoundingClientRect().top;
+      const passed = markerTop !== undefined && markerTop <= headerHeight + 1;
+      setTranslationScrolled(passed);
+      if (!passed) setTranslationCapsuleExpanded(false);
       if (!scrolled) {
         setPinyinCapsuleExpanded(false);
         setTranslationCapsuleExpanded(false);
@@ -337,7 +347,7 @@ export default function LessonTextView({
   // alike (two sticky rows, one per part, with the same content). One opens
   // at a time; its options take the line below. `place` keeps the radio
   // names of the two rows apart.
-  const renderFloatingControls = (place) => (
+  const renderFloatingControls = (place, withTranslation = true) => (
     <>
       <button
         type="button"
@@ -351,7 +361,7 @@ export default function LessonTextView({
       >
         <span aria-hidden="true">🔤</span> Pinyin
       </button>
-      {hasVocabLists ? (
+      {hasVocabLists && withTranslation ? (
         <button
           type="button"
           className="pinyin-float-btn ui-pressable"
@@ -369,7 +379,7 @@ export default function LessonTextView({
         <div className="pinyin-toggle lesson-text-floating-options" role="radiogroup" aria-label="Mode pinyin">
           <label className="toggle-option">
             <input type="radio" name={`pinyinMode-${place}`} value="all" checked={pinyinMode === 'all'} onChange={() => setPinyinMode('all')} />
-            <span className="radio-label"><span className="radio-icon">🟢</span>Tous</span>
+            <span className="radio-label"><span className="radio-icon">🟢</span>Tous les pinyin</span>
           </label>
           <label className="toggle-option">
             <input type="radio" name={`pinyinMode-${place}`} value="new" checked={pinyinMode === 'new'} onChange={() => setPinyinMode('new')} />
@@ -377,7 +387,7 @@ export default function LessonTextView({
           </label>
           <label className="toggle-option">
             <input type="radio" name={`pinyinMode-${place}`} value="tone" checked={pinyinMode === 'tone'} onChange={() => setPinyinMode('tone')} />
-            <span className="radio-label"><span className="radio-icon">🎵</span>Tonalités</span>
+            <span className="radio-label"><span className="radio-icon">🎵</span>Aide tonalité</span>
           </label>
           <label className="toggle-option">
             <input type="radio" name={`pinyinMode-${place}`} value="none" checked={pinyinMode === 'none'} onChange={() => setPinyinMode('none')} />
@@ -385,15 +395,15 @@ export default function LessonTextView({
           </label>
         </div>
       ) : null}
-      {hasVocabLists && translationCapsuleExpanded ? (
+      {hasVocabLists && withTranslation && translationCapsuleExpanded ? (
         <div className="pinyin-toggle lesson-text-floating-options" role="radiogroup" aria-label="Mode traduction">
           <label className="toggle-option">
             <input type="radio" name={`vocabTranslationMode-${place}`} value="shown" checked={showVocabTranslation} onChange={() => setShowVocabTranslation(true)} />
-            <span className="radio-label"><span className="radio-icon">🟢</span>Afficher</span>
+            <span className="radio-label"><span className="radio-icon">🟢</span>Afficher la traduction</span>
           </label>
           <label className="toggle-option">
             <input type="radio" name={`vocabTranslationMode-${place}`} value="hidden" checked={!showVocabTranslation} onChange={() => setShowVocabTranslation(false)} />
-            <span className="radio-label"><span className="radio-icon">⚪</span>Masquer</span>
+            <span className="radio-label"><span className="radio-icon">⚪</span>Masquer la traduction</span>
           </label>
         </div>
       ) : null}
@@ -579,7 +589,7 @@ export default function LessonTextView({
             ) : null}
             {isScrolled ? (
               <div className="lesson-text-top-row lesson-text-sticky-instructions lesson-text-floating-controls">
-                {renderFloatingControls('text')}
+                {renderFloatingControls('text', translationScrolled)}
               </div>
             ) : (
               <div className="lesson-text-top-row lesson-text-sticky-instructions">
@@ -673,8 +683,9 @@ export default function LessonTextView({
               {/* Between the text and the lists: the translation options in
                   place at the top of the page; once scrolled, the same
                   Pinyin + Traduction pills as over the text. */}
-              <div className={`lesson-text-top-row lesson-text-sticky-instructions lesson-text-vocab-toggle-row${isScrolled ? ' lesson-text-floating-controls' : ''}`}>
-                {isScrolled ? renderFloatingControls('vocab') : (
+              <div ref={translationMarkerRef} aria-hidden="true" />
+              <div className={`lesson-text-top-row lesson-text-sticky-instructions lesson-text-vocab-toggle-row${translationScrolled ? ' lesson-text-floating-controls' : ''}`}>
+                {translationScrolled ? renderFloatingControls('vocab') : (
                   <div className="pinyin-toggle" role="radiogroup" aria-label="Mode traduction">
                     <label className="toggle-option">
                       <input type="radio" name="vocabTranslationMode" value="shown" checked={showVocabTranslation} onChange={() => setShowVocabTranslation(true)} />
