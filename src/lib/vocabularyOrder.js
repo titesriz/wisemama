@@ -79,6 +79,9 @@ export function buildLessonWordSet(lesson) {
   const unplacedVocab = [];
 
   vocabulary.forEach((word) => {
+    // A one-character word (a character added to a lesson whose text does
+    // not have it) is already its character's fiche (or hidden with it).
+    if (Array.from(word?.hanzi || '').length === 1) return;
     const charIndices = Array.from(word?.hanzi || '')
       .map((char) => cardOrderIndex.get(char))
       .filter((index) => index !== undefined);

@@ -4078,7 +4078,9 @@
     "images": [],
     "firstSeenLesson": "",
     "firstSeenDate": "2026-03-16T15:38:51.290Z",
-    "appearsInLessons": [],
+    "appearsInLessons": [
+      "lesson-1796205798682-bebb"
+    ],
     "relatedWords": [],
     "progress": {
       "status": "new",

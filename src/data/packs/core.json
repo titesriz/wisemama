@@ -4061,6 +4061,10 @@
       {
         "hanzi": "宠物",
         "supplementary": false
+      },
+      {
+        "hanzi": "鸟",
+        "supplementary": true
       }
     ],
     "notes": "",
@@ -4094,6 +4098,6 @@
     },
     "packId": "core",
     "createdDate": "2026-12-02T10:03:18.681Z",
-    "lastUpdated": "2026-12-02T10:03:18.681Z"
+    "lastUpdated": "2026-12-08T19:22:14.443Z"
   }
 ]

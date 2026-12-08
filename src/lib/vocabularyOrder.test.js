@@ -49,6 +49,18 @@ test('lesson fiches: words woven after their last character, the curated order f
   );
 });
 
+test('lesson fiches: a one-character word added to a lesson gives one fiche, not two', async () => {
+  const { buildLessonWordSet } = await import('./vocabularyOrder.js');
+  // 鸟 is not in the text: the lesson lists it as a supplementary word, which
+  // also brings its character card.
+  const lesson = {
+    cards: ['猫', '鱼', '鸟'].map((hanzi) => ({ hanzi })),
+    vocabulary: [{ hanzi: '鸟', supplementary: true }],
+  };
+  assert.deepEqual(buildLessonWordSet(lesson).map((e) => e.hanzi), ['猫', '鱼', '鸟']);
+  assert.deepEqual(buildLessonWordSet({ ...lesson, hiddenVocabulary: ['鸟'] }).map((e) => e.hanzi), ['猫', '鱼']);
+});
+
 test('lesson fiches: moving one fiche gives the whole new order', async () => {
   const { moveInLessonOrder } = await import('./vocabularyOrder.js');
   const lesson = { cards: ['一', '二', '三'].map((hanzi) => ({ hanzi })), vocabulary: [] };

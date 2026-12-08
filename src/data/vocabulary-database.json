@@ -5534,5 +5534,22 @@
     "sources": [
       "back-office"
     ]
+  },
+  {
+    "id": "鸟",
+    "hanzi": "鸟",
+    "pinyin": "niǎo",
+    "traditional": "鳥",
+    "french": "oiseau",
+    "english": "bird",
+    "appearsInLessons": [
+      "lesson-1796205798682-bebb"
+    ],
+    "hskLevel": null,
+    "hskOrder": null,
+    "decks": [],
+    "sources": [
+      "lesson:lesson-1796205798682-bebb"
+    ]
   }
 ]
