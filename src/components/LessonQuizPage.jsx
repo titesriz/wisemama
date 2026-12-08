@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import QuizSession from './QuizSession.jsx';
 import SeriesQuizSession from './SeriesQuizSession.jsx';
 import { knownWords } from './SentenceTilesSession.jsx';
@@ -44,7 +44,7 @@ function lessonContent(lesson, lessons, words) {
 // "Comprehension" (char/translation only) and "Ecouter" (sound only) test
 // modes reuse this same quiz with a narrower type set; then only the two
 // quiz modes are offered.
-export default function LessonQuizPage({ lessonId, lessonTitle, allowedTypes, lesson, lessons = [], onOpenExercise, ...props }) {
+export default function LessonQuizPage({ lessonId, lessonTitle, allowedTypes, lesson, lessons = [], onOpenExercise, onModeChange, ...props }) {
   const sounds = useUiSounds();
   const [mode, setMode] = useState(null);
   const deck = lessonDeck({ lessonId, lessonTitle, allowedTypes });
@@ -54,6 +54,13 @@ export default function LessonQuizPage({ lessonId, lessonTitle, allowedTypes, le
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [lesson, lessons, words, allowedTypes, onOpenExercise],
   );
+
+  // Tells the app which mode is running, for the path at the top.
+  useEffect(() => {
+    onModeChange?.(mode);
+    return () => onModeChange?.(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode]);
 
   if (mode === 'quiz') return <QuizSession deck={deck} {...props} />;
   if (mode === 'series') return <SeriesQuizSession deck={deck} {...props} />;

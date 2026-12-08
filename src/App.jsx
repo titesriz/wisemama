@@ -296,6 +296,13 @@ export default function App() {
   // only by the Test hub's Comprehension/Ecouter picks, and reset to null
   // by every other path into LESSON_QUIZ so it never leaks across sessions.
   const [quizAllowedTypes, setQuizAllowedTypes] = useState(null);
+  // The lesson whose « Évaluation » menu opened the current exercise: its
+  // path at the top then stays under the lesson (review of 2026-12-08).
+  const [lessonEvalFrom, setLessonEvalFrom] = useState('');
+  // The mode chosen in the lesson quiz (quiz | series), for the path; the
+  // reset key brings the lesson quiz back to its menu.
+  const [lessonQuizMode, setLessonQuizMode] = useState(null);
+  const [lessonQuizResetKey, setLessonQuizResetKey] = useState(0);
   // Which words the association exercise uses: 'lesson' (the active lesson)
   // or a theme deck ('hsk', 'colors', 'clothing', 'radicals').
   const [matchSource, setMatchSource] = useState('lesson');
@@ -971,6 +978,7 @@ export default function App() {
   }, [standaloneView, lessonTextLessonId, showParentSpace, showFtue, enteredApp, showDailyRituel, isParentMode, activeLessonId]);
 
   const navigateTo = (screen, lessonId = '') => {
+    setLessonEvalFrom('');
     pushScreen(screen, lessonId);
     applyScreenState(screen, lessonId);
   };
@@ -1264,6 +1272,7 @@ export default function App() {
   // decides what happens once a lesson is picked, `returnTo` decides what
   // "Retour" on the picker itself goes back to.
   const openLessonPicker = (intent, returnTo = STANDALONE_VIEW.NONE) => {
+    setLessonEvalFrom('');
     setLessonPickerIntent(intent);
     setLessonPickerReturnTo(returnTo);
     setShowDailyRituel(false);
@@ -2155,10 +2164,30 @@ export default function App() {
     );
   }
 
+  const fromLessonMenu = Boolean(lessonEvalFrom) && lessonEvalFrom === activeLesson?.id;
+  const openLessonEvalMenu = () => {
+    setQuizAllowedTypes(null);
+    setLessonQuizResetKey((prev) => prev + 1);
+    setStandaloneView(STANDALONE_VIEW.LESSON_QUIZ);
+    setEnteredApp(false);
+  };
+  // Leçons › the lesson › Évaluation (its menu) › what is open.
+  const lessonEvalShell = (...labels) => ({
+    crumbs: [
+      { label: 'Leçons', onClick: () => navigateTo(SCREEN.HUB_LESSONS) },
+      { label: activeLesson?.title || 'Leçon', onClick: () => navigateTo(SCREEN.LESSON_TEXT, activeLesson?.id) },
+      { label: 'Évaluation', onClick: openLessonEvalMenu },
+      ...labels.filter(Boolean).map((label) => ({ label })),
+    ],
+    scope: { type: 'lesson', lessonId: activeLesson?.id || '' },
+    activeHub: 'test',
+  });
+  const QUIZ_MODE_LABELS = { quiz: 'Quiz', series: 'Évaluation · 10 questions' };
+
   if (standaloneView === STANDALONE_VIEW.LESSON_QUIZ) {
     const quizPage = (
       <LessonQuizPage
-        key={`${activeLesson?.id || 'none'}:${quizAllowedTypes ? quizAllowedTypes.join(',') : 'all'}`}
+        key={`${activeLesson?.id || 'none'}:${quizAllowedTypes ? quizAllowedTypes.join(',') : 'all'}:${lessonQuizResetKey}`}
         shellHeader
         profile={activeProfile}
         lessonId={activeLesson?.id}
@@ -2167,7 +2196,11 @@ export default function App() {
         lessons={lessonOptions}
         words={lessonAllWords}
         allowedTypes={quizAllowedTypes || undefined}
-        onOpenExercise={(intent) => pickLessonFor(intent, activeLesson?.id)}
+        onOpenExercise={(intent) => {
+          setLessonEvalFrom(activeLesson?.id || '');
+          pickLessonFor(intent, activeLesson?.id);
+        }}
+        onModeChange={setLessonQuizMode}
         onBack={() => {
           setStandaloneView(quizAllowedTypes ? lessonPickerReturnTo : STANDALONE_VIEW.NONE);
           setEnteredApp(false);
@@ -2179,7 +2212,9 @@ export default function App() {
         }}
       />
     );
+    const modeLabel = QUIZ_MODE_LABELS[lessonQuizMode] || '';
     if (!quizAllowedTypes && lessonTextLessonId) {
+      if (modeLabel) return withShell(quizPage, lessonEvalShell(modeLabel));
       return withShell(quizPage, {
         crumbs: [
           { label: 'Leçons', onClick: () => navigateTo(SCREEN.HUB_LESSONS) },
@@ -2189,6 +2224,10 @@ export default function App() {
         scope: { type: 'lesson', lessonId: activeLesson?.id || '' },
         activeHub: 'test',
       });
+    }
+    if (quizAllowedTypes && fromLessonMenu) {
+      const typeLabel = quizAllowedTypes.includes('sound-to-char') ? 'Écouter' : 'Compréhension';
+      return withShell(quizPage, lessonEvalShell(typeLabel, modeLabel));
     }
     if (quizAllowedTypes) {
       const isListening = quizAllowedTypes.includes('sound-to-char');
@@ -2315,7 +2354,9 @@ export default function App() {
           setEnteredApp(false);
         }}
       />,
-      isDictee
+      isDictee && fromLessonMenu
+        ? lessonEvalShell('Dictée')
+        : isDictee
         ? {
             crumbs: [
               { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
@@ -3291,7 +3332,7 @@ export default function App() {
   }
 
   if (standaloneView === STANDALONE_VIEW.QUESTION_ANSWER) {
-    return withShell(<QuestionAnswerSession key={activeLesson?.id || 'none'} profile={activeProfile} lesson={activeLesson} lessons={lessonOptions} />, {
+    return withShell(<QuestionAnswerSession key={activeLesson?.id || 'none'} profile={activeProfile} lesson={activeLesson} lessons={lessonOptions} />, fromLessonMenu ? lessonEvalShell('Questions-réponses') : {
       crumbs: [
         { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
         { label: 'Questions-réponses', onClick: () => openLessonPicker('question-answer', STANDALONE_VIEW.TEST_HUB) },
@@ -3303,7 +3344,7 @@ export default function App() {
   }
 
   if (standaloneView === STANDALONE_VIEW.SENTENCE_TILES) {
-    return withShell(<SentenceTilesSession key={activeLesson?.id || 'none'} profile={activeProfile} lesson={activeLesson} />, {
+    return withShell(<SentenceTilesSession key={activeLesson?.id || 'none'} profile={activeProfile} lesson={activeLesson} />, fromLessonMenu ? lessonEvalShell('Construire des phrases') : {
       crumbs: [
         { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
         { label: 'Construire des phrases', onClick: () => openLessonPicker('sentence-tiles', STANDALONE_VIEW.TEST_HUB) },
@@ -3409,7 +3450,7 @@ export default function App() {
   }
 
   if (standaloneView === STANDALONE_VIEW.CLOZE) {
-    return withShell(<ClozeSession key={activeLesson?.id || 'none'} profile={activeProfile} lesson={activeLesson} lessons={lessonOptions} />, {
+    return withShell(<ClozeSession key={activeLesson?.id || 'none'} profile={activeProfile} lesson={activeLesson} lessons={lessonOptions} />, fromLessonMenu ? lessonEvalShell('Phrases à compléter') : {
       crumbs: [
         { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
         { label: 'Phrases à trous', onClick: () => openLessonPicker('cloze', STANDALONE_VIEW.TEST_HUB) },
@@ -3483,7 +3524,7 @@ export default function App() {
         kinds={deck.kinds}
         maxPairs={deck.maxPairs}
       />,
-      {
+      fromLessonMenu && matchSource === 'lesson' ? lessonEvalShell('Association') : {
         crumbs: [
           { label: 'Évaluation', onClick: () => navigateTo(SCREEN.HUB_TEST) },
           { label: 'Associer', onClick: () => setStandaloneView(STANDALONE_VIEW.MATCH_HUB) },
