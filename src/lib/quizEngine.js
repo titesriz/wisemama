@@ -43,9 +43,10 @@ export function optionDisplayKey(word, questionType) {
   return answerOf(questionType) === 'char' ? word.hanzi : String(word.french || '').trim().toLowerCase();
 }
 
-// The correct word and 3 distractors, shuffled. distinctOptions keeps two
+// The correct word and 3 distractors, shuffled. distinctOptions (on by
+// default, for every deck) keeps two
 // options from showing the same thing.
-export function buildRound(word, questionType, words, { distinctOptions = false } = {}) {
+export function buildRound(word, questionType, words, { distinctOptions = true } = {}) {
   let distractors;
   if (distinctOptions) {
     const correctKey = optionDisplayKey(word, questionType);
@@ -137,7 +138,7 @@ export function buildSessionRounds(words, types, {
   rounds = null,
   sampling = 'distinct',
   typeSplit = 'cycle',
-  distinctOptions = false,
+  distinctOptions = true,
   noAdjacentRepeats = false,
 } = {}) {
   if (!words.length || !types.length) return [];

@@ -47,6 +47,27 @@ test('quiz: distinct options never show the same answer twice', () => {
   }
 });
 
+test('quiz: every deck keeps options distinct by default (colors, clothing…)', () => {
+  const list = [
+    { id: 'red', hanzi: '红', french: 'rouge' },
+    { id: 'red2', hanzi: '红色', french: 'rouge' },
+    { id: 'blue', hanzi: '蓝', french: 'bleu' },
+    { id: 'green', hanzi: '绿', french: 'vert' },
+    { id: 'white', hanzi: '白', french: 'blanc' },
+  ];
+  for (let i = 0; i < 30; i += 1) {
+    const round = buildRound(list[0], 'char-to-swatch', list);
+    const shown = round.options.map((option) => option.french);
+    assert.equal(new Set(shown).size, shown.length);
+    assert.equal(round.options.length, 4);
+  }
+  const rounds = buildSessionRounds(list, ['char-to-translation'], { rounds: 5 });
+  rounds.forEach((round) => {
+    const shown = round.options.map((option) => option.french);
+    assert.equal(new Set(shown).size, shown.length);
+  });
+});
+
 test('quiz: word sequences', () => {
   const list = words(5);
   assert.deepEqual(buildWordSequence(list, 5).map((w) => w.id).sort(), list.map((w) => w.id).sort());
