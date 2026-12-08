@@ -8,6 +8,7 @@
 
 import { getCharacter } from '../utils/database/characterDB.js';
 import { extractToneAccent } from './pinyinDisplay.js';
+import { speechTextFor } from './speechText.js';
 
 const VOICE_RESOLVE_TIMEOUT_MS = 1000;
 const VOICE_POLL_INTERVAL_MS = 100;
@@ -160,10 +161,11 @@ function getVoiceFor(lang) {
 /**
  * Speak French or English text ('fr' / 'en') with the device's voice for
  * that language, at a normal pace. Silent when there is none, like
- * speakHanzi.
+ * speakHanzi. The text is first made readable (speechText.js: « ; »
+ * lists, the English « I »).
  */
 export async function speakText(text, lang = 'fr') {
-  const value = typeof text === 'string' ? text.trim() : '';
+  const value = typeof text === 'string' ? speechTextFor(text, lang) : '';
   if (!value) return;
   if (typeof window === 'undefined' || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') {
     return;
