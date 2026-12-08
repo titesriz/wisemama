@@ -1,17 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import HanziWriter from 'hanzi-writer';
 import { useUiSounds } from '../hooks/useUiSounds.js';
+import { speakHanzi } from '../lib/ttsFallback.js';
 import '../styles/practice-modal.css';
 import { useTianzigeGrid } from '../hooks/useTianzigeGrid.js';
 import TianzigeToggle from './TianzigeToggle.jsx';
 
 const SIZE = 260;
+// After the success chime, so the two do not overlap.
+const SAY_DELAY_MS = 450;
 
 /**
  * A quick practice from a card (the pencil of the fiche): the word's
  * characters traced one after the other over their outline (hanzi-writer
  * quiz, hint after 2 misses). Closes on "Revenir à la fiche", Escape or a
  * tap outside, back to the card. Practice only: nothing is logged.
+ * A traced character is said aloud (to tie the sound to the gesture); after
+ * the last character of a longer word, the whole word too.
  */
 export default function PracticeWritingModal({ hanzi, onClose }) {
   const [gridVisible, toggleGrid] = useTianzigeGrid();
@@ -38,6 +43,7 @@ export default function PracticeWritingModal({ hanzi, onClose }) {
     setDone(false);
     setFailed(false);
     let alive = true;
+    let sayTimer = 0;
     const writer = HanziWriter.create(element, char, {
       width: SIZE,
       height: SIZE,
@@ -55,10 +61,17 @@ export default function PracticeWritingModal({ hanzi, onClose }) {
         if (!alive) return;
         sounds.playSuccess();
         setDone(true);
+        const wholeWord = chars.length > 1 && index + 1 >= chars.length;
+        sayTimer = window.setTimeout(() => {
+          if (!alive) return;
+          speakHanzi(char);
+          if (wholeWord) sayTimer = window.setTimeout(() => alive && speakHanzi(chars.join('')), 900);
+        }, SAY_DELAY_MS);
       },
     });
     return () => {
       alive = false;
+      window.clearTimeout(sayTimer);
       element.innerHTML = '';
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
