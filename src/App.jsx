@@ -77,6 +77,7 @@ import { SCREEN } from './lib/screens.js';
 import AppShell, { AvatarEditorModal } from './components/AppShell.jsx';
 import ParentSpacePage from './components/ParentSpacePage.jsx';
 import { loadLastActivity, saveLastActivity } from './lib/lastActivity.js';
+import { useActiveTime } from './hooks/useActiveTime.js';
 
 const appTitle = 'WiseMama - Apprendre le chinois';
 const progressStorageKey = 'wisemama-progress-v1';
@@ -429,6 +430,13 @@ export default function App() {
     if (activeProfile.role === 'parent') switchToParent();
     else switchToChild();
   }, [activeProfile, switchToChild, switchToParent]);
+
+  // The child's active session time (hooks/useActiveTime.js), paused in the
+  // parent space and the lesson editor.
+  useActiveTime(
+    activeProfile?.role === 'child' ? activeProfile.id : null,
+    !showParentSpace && standaloneView !== STANDALONE_VIEW.LESSON_EDITOR,
+  );
 
   useEffect(() => {
     if (
