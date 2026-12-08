@@ -2150,12 +2150,16 @@ export default function App() {
   if (standaloneView === STANDALONE_VIEW.LESSON_QUIZ) {
     const quizPage = (
       <LessonQuizPage
+        key={`${activeLesson?.id || 'none'}:${quizAllowedTypes ? quizAllowedTypes.join(',') : 'all'}`}
         shellHeader
         profile={activeProfile}
         lessonId={activeLesson?.id}
         lessonTitle={activeLesson?.title}
+        lesson={activeLesson}
+        lessons={lessonOptions}
         words={lessonAllWords}
         allowedTypes={quizAllowedTypes || undefined}
+        onOpenExercise={(intent) => pickLessonFor(intent, activeLesson?.id)}
         onBack={() => {
           setStandaloneView(quizAllowedTypes ? lessonPickerReturnTo : STANDALONE_VIEW.NONE);
           setEnteredApp(false);

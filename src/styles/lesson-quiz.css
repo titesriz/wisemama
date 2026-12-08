@@ -416,3 +416,23 @@
   font-weight: 700;
   color: var(--wm-color-error, #e74c3c);
 }
+
+/* The lesson's evaluation menu, grouped by skill */
+.lesson-quiz-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lesson-quiz-group + .lesson-quiz-group {
+  margin-top: 8px;
+}
+
+.lesson-quiz-group-title {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
