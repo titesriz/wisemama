@@ -52,3 +52,23 @@ test('radical clue: the explanation depends on how the character is built', () =
   assert.equal(q('爷').phonetic, '', '耶 is not visible in 爷');
   assert.equal(explainRadical(q('爷'), { charMeaning: 'grand-père' }), 'Le radical de 爷 (grand-père) est 父 (père).');
 });
+
+test('radical clue: a radical with a meaning per side gets the one of the character', async () => {
+  const { radicalMeaningIn } = await import('./radicalSense.js');
+  const withFu = {
+    ...structures,
+    院: { radical: '阝', decomposition: '⿰阝完', components: ['阝', '完'], etymology: { type: 'pictophonetic' } },
+    都: { radical: '阝', decomposition: '⿰者阝', components: ['者', '阝'], etymology: { type: 'pictophonetic' } },
+  };
+  const all = { ...meanings, 阝: { french: 'colline (à gauche), ville (à droite)', bySide: { left: 'colline', right: 'ville' } } };
+  const session = buildRadicalClueSession({
+    cards: [{ hanzi: '院' }, { hanzi: '都' }, { hanzi: '妈' }, { hanzi: '家' }],
+    structureOf: (hanzi) => withFu[hanzi] || null,
+    meaningOf: (radical, structure) => (structure ? radicalMeaningIn(all[radical], radical, structure) : all[radical]?.french || ''),
+    allMeanings: all,
+  });
+  const byHanzi = Object.fromEntries(session.map((q) => [q.hanzi, q]));
+  assert.equal(byHanzi.院.meaning, 'colline');
+  assert.equal(byHanzi.都.meaning, 'ville');
+  assert.ok(byHanzi.院.meaningOptions.includes('colline'));
+});

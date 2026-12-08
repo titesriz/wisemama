@@ -12,7 +12,7 @@ import { displayRadical, findCharacterStructure, getCharacterStructureData } fro
 import { dictionaryPage, radicalTable } from '../lib/dictionaryGame.js';
 import { classifyStructure, STRUCTURE_KINDS } from '../lib/structureKinds.js';
 import { loadDictionary, searchDictionary, entriesOf, wordsWith } from '../lib/dictionary.js';
-import { getDictionaryHidden, getRadicalMeaning } from '../utils/database/publishedContent.js';
+import { getDictionaryHidden, getRadicalMeaning, getRadicalMeaningIn } from '../utils/database/publishedContent.js';
 import StructurePartsFigure, { describeParts } from './StructurePartsFigure.jsx';
 import '../styles/dictionary-lookup.css';
 
@@ -71,7 +71,7 @@ function CharacterDetails({ hanzi, onOpen, list, known, hidden }) {
   const { data } = useCharData([hanzi]);
   const classified = structure ? classifyStructure(hanzi, findCharacterStructure) : null;
   const kind = classified && !classified.uncertain ? STRUCTURE_KINDS.find((item) => item.id === classified.kind) : null;
-  const radicalMeaning = structure?.radical ? getRadicalMeaning(structure.radical) : '';
+  const radicalMeaning = structure?.radical ? getRadicalMeaningIn(structure.radical, structure) : '';
   const related = useMemo(() => wordsWith(list, hanzi, { known, hidden }), [list, hanzi, known, hidden]);
   return (
     <>

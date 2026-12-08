@@ -654,8 +654,11 @@ export function LessonsProvider({ children }) {
     return true;
   };
 
-  // Back office: the French meaning of a radical, saved as checked.
-  const saveRadicalMeaning = (radical, french) => writeToRepo({ radicals: { [radical]: { french, checked: true } } });
+  // Back office: the French meaning of a radical, saved as checked; bySide
+  // (optional) its meaning per side, see radicalSense.js.
+  const saveRadicalMeaning = (radical, french, bySide) => writeToRepo({
+    radicals: { [radical]: { french, checked: true, ...(bySide ? { bySide } : {}) } },
+  });
 
   // Back office: the texts of a basic stroke / an order rule, saved as checked.
   const saveStrokeText = (id, fields) => writeToRepo({ strokeTexts: { [id]: { ...fields, checked: true } } });

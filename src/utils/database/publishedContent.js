@@ -14,6 +14,7 @@ import bundledVocabularyDb from '../../data/vocabulary-database.json';
 import radicalMeanings from '../../data/radical-meanings.json';
 import strokesContent from '../../data/strokes-content.json';
 import dictionaryHidden from '../../data/dictionary-hidden.json';
+import { radicalMeaningIn } from '../../lib/radicalSense.js';
 import { enrichCharacterDatabase, enrichCharacterRecord } from '../../lib/characterStructure.js';
 import { applyChangeset } from '../../lib/backoffice/changeset.js';
 
@@ -111,6 +112,12 @@ export function getRadicalMeanings() {
 
 export function getRadicalMeaning(radical) {
   return content.radicals?.[radical]?.french || '';
+}
+
+// The meaning of a radical inside one character, given that character's
+// structure ({ decomposition }): 阝 is « colline » in 院, « ville » in 都.
+export function getRadicalMeaningIn(radical, structure) {
+  return radicalMeaningIn(content.radicals?.[radical], radical, structure);
 }
 
 // Words never shown in the dictionary (dictionary-hidden.json, back office).

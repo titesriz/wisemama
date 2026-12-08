@@ -6,7 +6,7 @@ import { speakHanzi } from '../lib/ttsFallback.js';
 import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 import { getCharacterStructureData } from '../lib/characterStructure.js';
 import { buildDictionarySearch, canLookUp } from '../lib/dictionaryGame.js';
-import { getRadicalMeaning } from '../utils/database/publishedContent.js';
+import { getRadicalMeaningIn } from '../utils/database/publishedContent.js';
 import { getCharacter } from '../utils/database/characterDB.js';
 import { createSessionId, logQuizEvent } from '../lib/quizLog.js';
 import '../styles/dictionary.css';
@@ -121,7 +121,7 @@ export default function DictionarySession({ profile, mode = 'search', lesson = n
   }
 
   const stepName = STEPS[step];
-  const radicalMeaning = getRadicalMeaning(search.radical);
+  const radicalMeaning = getRadicalMeaningIn(search.radical, structure[current]);
 
   const answer = (value, right, key) => {
     if (value !== right) {

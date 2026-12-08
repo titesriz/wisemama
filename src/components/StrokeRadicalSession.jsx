@@ -4,7 +4,7 @@ import { useUiSounds } from '../hooks/useUiSounds.js';
 import { useCharacterStructure } from '../hooks/useCharacterStructure.js';
 import { getCharacterStructureData } from '../lib/characterStructure.js';
 import { strokeCountCharacters, strokeCountOptions } from '../lib/strokeCount.js';
-import { getRadicalMeaning } from '../utils/database/publishedContent.js';
+import { getRadicalMeaningIn } from '../utils/database/publishedContent.js';
 import { createSessionId, logQuizEvent } from '../lib/quizLog.js';
 import '../styles/stroke-count.css';
 import { useTianzigeGrid } from '../hooks/useTianzigeGrid.js';
@@ -133,7 +133,7 @@ export default function StrokeRadicalSession({ profile, lesson }) {
     setTraceResult(null);
   };
 
-  const radicalMeaning = getRadicalMeaning(radical);
+  const radicalMeaning = getRadicalMeaningIn(radical, entry);
 
   return (
     <section className="strokes-screen" aria-label={`Traits et radical ${lesson?.title || ''}`}>

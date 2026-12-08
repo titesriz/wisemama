@@ -3,10 +3,13 @@ import { useLessons } from '../context/LessonsContext.jsx';
 import { useCharacterStructure } from '../hooks/useCharacterStructure.js';
 import { findCharacterStructure } from '../lib/characterStructure.js';
 import { getRadicalMeanings } from '../utils/database/publishedContent.js';
+import { RADICAL_SIDES, radicalSide } from '../lib/radicalSense.js';
 
 /**
  * Back office: the French meaning of each radical (src/data/radical-meanings.json),
  * with the lesson characters that use it, to check the drafts one by one.
+ * A radical with a meaning per side (阝) also shows its left and right
+ * meanings, with the lesson characters of each side.
  * Saving marks the meaning as checked; "Publier" in the pack workshop commits it.
  */
 export default function RadicalMeaningsEditor({ lessons = [] }) {
@@ -36,16 +39,22 @@ export default function RadicalMeaningsEditor({ lessons = [] }) {
   const rows = Object.entries(meanings).filter(([, entry]) => filter === 'all' || !entry.checked);
   const todoCount = Object.values(meanings).filter((entry) => !entry.checked).length;
 
+  const sideDraft = (radical, side) => drafts[`${radical}|${side}`] ?? meanings[radical]?.bySide?.[side] ?? '';
+
   const save = (radical) => {
     const french = String(drafts[radical] ?? meanings[radical]?.french ?? '').trim();
     if (!french) {
       setStatus(`Le radical ${radical} doit avoir un sens.`);
       return;
     }
-    if (saveRadicalMeaning(radical, french)) {
+    const bySide = meanings[radical]?.bySide
+      ? Object.fromEntries(Object.keys(RADICAL_SIDES).map((side) => [side, String(sideDraft(radical, side)).trim()]))
+      : undefined;
+    if (saveRadicalMeaning(radical, french, bySide)) {
       setDrafts((prev) => {
         const next = { ...prev };
         delete next[radical];
+        Object.keys(RADICAL_SIDES).forEach((side) => delete next[`${radical}|${side}`]);
         return next;
       });
       setStatus(`${radical} : « ${french} » enregistré et vérifié. « Publier (commit) » dans l’atelier de packs pour le valider.`);
@@ -111,6 +120,31 @@ export default function RadicalMeaningsEditor({ lessons = [] }) {
                 <button type="button" className="vocab-select-btn ui-pressable" onClick={() => save(radical)}>
                   Enregistrer
                 </button>
+                {entry.bySide ? (
+                  <div className="radical-meanings-sides">
+                    {Object.entries(RADICAL_SIDES).map(([side, label]) => {
+                      const sideChars = chars.filter(
+                        (char) => radicalSide(radical, findCharacterStructure(char)?.decomposition) === side,
+                      );
+                      return (
+                        <label key={side} className="radical-meanings-field radical-meanings-side">
+                          <span>
+                            {label}
+                            {sideChars.length ? ` (${sideChars.slice(0, 8).join(' ')})` : ''}
+                          </span>
+                          <input
+                            id={`radical-meaning-${radical}-${side}`}
+                            value={sideDraft(radical, side)}
+                            onChange={(event) => setDrafts((prev) => ({ ...prev, [`${radical}|${side}`]: event.target.value }))}
+                            onKeyDown={(event) => {
+                              if (event.key === 'Enter') save(radical);
+                            }}
+                          />
+                        </label>
+                      );
+                    })}
+                  </div>
+                ) : null}
               </div>
             );
           })}

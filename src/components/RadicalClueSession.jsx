@@ -5,7 +5,7 @@ import { speakHanzi } from '../lib/ttsFallback.js';
 import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 import { findCharacterStructure } from '../lib/characterStructure.js';
 import { buildRadicalClueSession, explainRadical } from '../lib/radicalClue.js';
-import { getRadicalMeanings, getRadicalMeaning } from '../utils/database/publishedContent.js';
+import { getRadicalMeanings, getRadicalMeaning, getRadicalMeaningIn } from '../utils/database/publishedContent.js';
 import { getCharacter } from '../utils/database/characterDB.js';
 import { pinyin as pinyinFromText } from 'pinyin-pro';
 import { createSessionId, logQuizEvent } from '../lib/quizLog.js';
@@ -31,7 +31,7 @@ export default function RadicalClueSession({ profile, lesson }) {
     questions: buildRadicalClueSession({
       cards: lesson?.cards || [],
       structureOf: findCharacterStructure,
-      meaningOf: getRadicalMeaning,
+      meaningOf: (radical, structure) => (structure ? getRadicalMeaningIn(radical, structure) : getRadicalMeaning(radical)),
       allMeanings: getRadicalMeanings(),
     }),
   });

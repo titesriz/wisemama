@@ -290,6 +290,24 @@
   overflow-wrap: anywhere;
 }
 
+/* 阝: its meaning on the left and on the right, under the general one. */
+.radical-meanings-sides {
+  grid-column: 2 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+.radical-meanings-side {
+  display: grid;
+  gap: 4px;
+}
+
+.radical-meanings-side span {
+  font-size: 13px;
+  color: var(--parent-text-soft);
+}
+
 .radical-meanings-todo {
   background: #fdebd0;
   color: #9c5700;

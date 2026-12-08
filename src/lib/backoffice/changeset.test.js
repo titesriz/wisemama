@@ -101,6 +101,18 @@ test('changeset: radical meanings are set, checked or not, and validated', () =>
   assert.equal(applyChangeset(base(), {}).touched.radicals, false);
 });
 
+test('changeset: a radical meaning per side is set, kept, or cleared', () => {
+  const content = { ...base(), radicals: { 阝: { french: 'colline, ville', checked: false } } };
+  const set = applyChangeset(content, {
+    radicals: { 阝: { french: 'colline, ville', checked: true, bySide: { left: ' colline ', right: 'ville', top: 'x' } } },
+  }).content;
+  assert.deepEqual(set.radicals.阝, { french: 'colline, ville', checked: true, bySide: { left: 'colline', right: 'ville' } });
+  const kept = applyChangeset(set, { radicals: { 阝: { french: 'colline ou ville', checked: true } } }).content;
+  assert.deepEqual(kept.radicals.阝.bySide, { left: 'colline', right: 'ville' }, 'kept when only the general meaning changes');
+  const cleared = applyChangeset(set, { radicals: { 阝: { french: 'colline, ville', checked: true, bySide: { left: '', right: ' ' } } } }).content;
+  assert.equal('bySide' in cleared.radicals.阝, false);
+});
+
 test('changeset: basic stroke and order rule texts are edited and validated', () => {
   const content = {
     ...base(),

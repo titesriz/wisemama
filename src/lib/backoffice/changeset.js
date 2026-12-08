@@ -9,7 +9,7 @@
  *             packs: { [packId]: lessonRecord[] },
  *             characters: { [hanzi]: characterRecord },
  *             words: wordRecord[],
- *             radicals: { [radical]: { french, checked } },
+ *             radicals: { [radical]: { french, checked, bySide?: { left?, right? } } },
  *             strokes: { strokes: [...], rules: [...] },
  *             dictionaryHidden: [hanzi] }
  * changeset { packs?: [{ id, name, description }]        add or rename a pack
@@ -17,7 +17,8 @@
  *             removeLessonIds?: string[]
  *             characters?: { [hanzi]: fields }            merged into the record
  *             words?: wordRecord[]                        merged, by hanzi
- *             radicals?: { [radical]: { french, checked } }  French meaning of a radical
+ *             radicals?: { [radical]: { french, checked, bySide? } }  French meaning of a radical
+ *                                                         (bySide: per side, see radicalSense.js)
  *             strokeTexts?: { [strokeId]: { name, description, checked } }
  *             ruleTexts?: { [ruleId]: { text, checked } }    basic strokes / order rules
  *             hideWords?: [hanzi], showWords?: [hanzi] }     words hidden from the dictionary
@@ -264,7 +265,17 @@ export function applyChangeset(content, changeset = {}) {
       if (Array.from(radical).length !== 1) throw new Error(`Radical invalide : « ${radical} ».`);
       const french = String(fields?.french || '').trim();
       if (!french) throw new Error(`Le radical ${radical} doit avoir un sens.`);
-      radicals[radical] = { french, checked: Boolean(fields?.checked) };
+      const next = { french, checked: Boolean(fields?.checked) };
+      // A meaning per side (阝: colline on the left, ville on the right),
+      // kept when a change only sends the general meaning.
+      const bySide = fields?.bySide !== undefined ? fields.bySide : radicals[radical]?.bySide;
+      const sides = Object.fromEntries(
+        ['left', 'right']
+          .map((side) => [side, String(bySide?.[side] || '').trim()])
+          .filter(([, meaning]) => meaning),
+      );
+      if (Object.keys(sides).length) next.bySide = sides;
+      radicals[radical] = next;
     });
     touched.radicals = true;
   }

@@ -65,7 +65,11 @@
   },
   "阝": {
     "french": "colline (à gauche), ville (à droite)",
-    "checked": false
+    "checked": false,
+    "bySide": {
+      "left": "colline",
+      "right": "ville"
+    }
   },
   "心": {
     "french": "cœur",

@@ -5,7 +5,7 @@
  * Math.random), tested with `node --test`. The screen is RadicalClueSession.jsx.
  *
  * structureOf(hanzi) -> { radical, components, etymology: { type, semantic, phonetic } } | null
- * meaningOf(radical) -> French meaning or ''
+ * meaningOf(radical, structure?) -> French meaning or '' (in that character when structure is given)
  */
 
 function shuffle(list) {
@@ -41,17 +41,17 @@ export function buildRadicalClueSession({ cards = [], structureOf, meaningOf, al
     if (questions.length >= count) return;
     const structure = structureOf(hanzi);
     const radical = structure?.radical;
-    const meaning = radical ? meaningOf(radical) : '';
+    const meaning = radical ? meaningOf(radical, structure) : '';
     if (!radical || !meaning) return;
     const parts = (structure.components || []).filter((part) => part !== radical);
     const findOptions = hanzi === radical
       ? null
       : pickOptions(radical, parts, lessonRadicals.concat(allRadicals).filter((other) => other !== radical));
-    const lessonMeanings = lessonRadicals.filter((other) => other !== radical).map(meaningOf);
+    const lessonMeanings = lessonRadicals.filter((other) => other !== radical).map((other) => meaningOf(other));
     const meaningOptions = pickOptions(
       meaning,
       lessonMeanings,
-      allRadicals.filter((other) => other !== radical).map(meaningOf),
+      allRadicals.filter((other) => other !== radical).map((other) => meaningOf(other)),
     );
     if ((hanzi !== radical && !findOptions) || !meaningOptions) return;
     const etymology = structure.etymology || {};
