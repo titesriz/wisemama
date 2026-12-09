@@ -35,6 +35,7 @@ import RadicalQuizPage from './components/RadicalQuizPage.jsx';
 import HskQuizPage from './components/HskQuizPage.jsx';
 import LessonQuizPage from './components/LessonQuizPage.jsx';
 import MatchSession from './components/MatchSession.jsx';
+import { SERIES_LENGTH } from './lib/seriesEval.js';
 import NumbersSession from './components/NumbersSession.jsx';
 import ClozeSession from './components/ClozeSession.jsx';
 import StrokeCountSession from './components/StrokeCountSession.jsx';
@@ -2182,7 +2183,7 @@ export default function App() {
     scope: { type: 'lesson', lessonId: activeLesson?.id || '' },
     activeHub: 'test',
   });
-  const QUIZ_MODE_LABELS = { quiz: 'Quiz', series: 'Évaluation · 10 questions' };
+  const QUIZ_MODE_LABELS = { quiz: 'Quiz', series: `Évaluation · ${SERIES_LENGTH} questions` };
 
   if (standaloneView === STANDALONE_VIEW.LESSON_QUIZ) {
     const quizPage = (

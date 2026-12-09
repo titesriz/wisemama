@@ -4,7 +4,9 @@
  * = adding a deck here; adding a kind of question = a type in QUESTION_KINDS.
  */
 
-export const LESSON_QUIZ_ROUNDS = 10;
+// Every quiz asks 5 questions (Anna, after testing with Eli on 2026-12-09).
+export const QUIZ_ROUNDS = 5;
+export const LESSON_QUIZ_ROUNDS = QUIZ_ROUNDS;
 
 const CHARACTER_TYPES = ['sound-to-char', 'char-to-translation', 'translation-to-char', 'sound-to-translation'];
 
@@ -26,7 +28,7 @@ const CHARACTER_SHORT_LABELS = {
 // sound was given.
 const CHARACTER_HINTS = { promptPinyin: CHARACTER_TYPES, promptHanzi: ['sound-to-translation'] };
 
-// The lesson quiz: 10 words of the lesson (fewer if the lesson has fewer),
+// The lesson quiz: 5 words of the lesson (fewer if the lesson has fewer),
 // each once; the next question comes by itself after the correction
 // (Anna's review of 2026-12-08). allowedTypes narrows it for the
 // "Comprehension" and "Ecouter" tests.
@@ -50,14 +52,14 @@ export function lessonDeck({ lessonId, lessonTitle, allowedTypes = CHARACTER_TYP
   };
 }
 
-// HSK1: ~500 words, so 20 words drawn at random (repeats near-impossible),
-// exactly 5 questions of each type.
+// HSK1: ~500 words, so 5 words drawn at random (repeats near-impossible),
+// the types in turn.
 export const HSK_DECK = {
   deckId: 'hsk1-deck',
   types: CHARACTER_TYPES,
   prompts: CHARACTER_PROMPTS,
   shortLabels: CHARACTER_SHORT_LABELS,
-  session: { rounds: 20, sampling: 'random', typeSplit: 'blocks', distinctOptions: true, noAdjacentRepeats: true },
+  session: { rounds: QUIZ_ROUNDS, sampling: 'random', distinctOptions: true, noAdjacentRepeats: true },
   classPrefix: 'hsk-quiz',
   ariaLabel: 'Quiz HSK1',
   resultsAriaLabel: 'Resultat quiz HSK1',
@@ -65,7 +67,7 @@ export const HSK_DECK = {
   hints: CHARACTER_HINTS,
 };
 
-// Colors: 10 of the 11 colors, never the same one twice.
+// Colors: 5 of the 11 colors, never the same one twice.
 export const COLORS_DECK = {
   deckId: 'colors-deck',
   types: ['swatch-to-char', 'char-to-swatch', 'sound-to-char', 'sound-to-swatch'],
@@ -81,7 +83,7 @@ export const COLORS_DECK = {
     'sound-to-char': 'Son -> caractere',
     'sound-to-swatch': 'Son -> couleur',
   },
-  session: { rounds: 10, noAdjacentRepeats: true },
+  session: { rounds: QUIZ_ROUNDS, noAdjacentRepeats: true },
   classPrefix: 'colors-quiz',
   ariaLabel: 'Quiz couleurs',
   resultsAriaLabel: 'Resultat quiz couleurs',
@@ -122,7 +124,7 @@ export function clothingDeck(words) {
       'icon-to-char': 'Image -> caractere',
       'char-to-icon': 'Caractere -> image',
     },
-    session: { rounds: 9, noAdjacentRepeats: true },
+    session: { rounds: QUIZ_ROUNDS, noAdjacentRepeats: true },
     classPrefix: 'colors-quiz',
     ariaLabel: 'Quiz vetements',
     resultsAriaLabel: 'Resultat quiz vetements',
@@ -147,7 +149,7 @@ export function radicalDeck(words) {
       'icon-to-char': 'Image -> radical',
       'char-to-icon': 'Radical -> image',
     },
-    session: { rounds: 10, noAdjacentRepeats: true },
+    session: { rounds: QUIZ_ROUNDS, noAdjacentRepeats: true },
     classPrefix: 'colors-quiz',
     ariaLabel: 'Quiz radicaux',
     resultsAriaLabel: 'Resultat quiz radicaux',

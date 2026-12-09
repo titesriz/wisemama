@@ -2,7 +2,7 @@
 // reread and change answers, and the correction only comes at the end.
 // Pure helpers; the screen is SeriesQuizSession.jsx.
 
-export const SERIES_LENGTH = 10;
+export const SERIES_LENGTH = 5;
 
 export function createSeriesAnswers() {
   return { chosen: {}, changes: {} };
