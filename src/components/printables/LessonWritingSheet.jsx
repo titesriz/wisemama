@@ -48,6 +48,7 @@ export default function LessonWritingSheet({ lesson, onClose }) {
       subtitle={`${title} · ${rows.length} caractère${rows.length > 1 ? 's' : ''}`}
       options={options}
       onClose={onClose}
+      fileName={`Feuille d'écriture - ${title}`}
     >
       <header className="ws-header">
         <h1>{title}</h1>
