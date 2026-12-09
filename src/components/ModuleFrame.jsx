@@ -134,6 +134,9 @@ export default function ModuleFrame({
   const wordById = useMemo(() => new Map(deck.map((word) => [word?.id, word])), [deck]);
   const currentId = queue[position];
   const currentWord = wordById.get(currentId) || null;
+  // A word's characters stay on one line: the size shrinks with their
+  // number (styles.css, .module-hanzi-large).
+  const hanziSizeStyle = { '--hanzi-count': Math.max(1, Array.from(currentWord?.hanzi || '').length) };
 
   // A new card always starts face down in the reading modes.
   useEffect(() => {
@@ -517,7 +520,7 @@ export default function ModuleFrame({
               {readMode === 'pinyin' && currentWord?.pinyin ? (
                 <div className="module-pinyin-large module-pinyin-alone">{formatPinyinDisplay(currentWord.pinyin)}</div>
               ) : (
-                <div className="module-hanzi-large">{resolvedHanziContent || currentWord?.hanzi}</div>
+                <div className="module-hanzi-large" style={hanziSizeStyle}>{resolvedHanziContent || currentWord?.hanzi}</div>
               )}
             </div>
           ) : (
@@ -530,16 +533,22 @@ export default function ModuleFrame({
                 ? wordPinyinInContext(currentWord.hanzi, currentWord.pinyin)
                 : formatPinyinDisplay(currentWord?.pinyin || '')}
             </button>
+            {/* The line is always there (empty when there is nothing to
+                say) so the fiche keeps the same size and its buttons stay in
+                place (Anna's test with Eli, 2026-12-09). */}
             {Array.from(currentWord?.hanzi || '').length === 1 && readingsIn(currentWord.hanzi, getAllWords()).length > 1 ? (
               <p className="module-other-readings">
                 Se lit aussi : {readingsIn(currentWord.hanzi, getAllWords()).filter((reading) => reading !== formatPinyinDisplay(currentWord.pinyin || '')).join(' · ')}
               </p>
-            ) : null}
+            ) : (
+              <p className="module-other-readings module-other-readings-empty" aria-hidden="true">&nbsp;</p>
+            )}
             {resolvedHanziContent ? (
-              <div className="module-hanzi-large">{resolvedHanziContent}</div>
+              <div className="module-hanzi-large" style={hanziSizeStyle}>{resolvedHanziContent}</div>
             ) : (
               <button
                 type="button"
+                style={hanziSizeStyle}
                 className="module-hanzi-large module-tap-sound"
                 onClick={playCardAudio}
                 aria-label={`${currentWord?.hanzi || ''}, écouter`}
@@ -547,7 +556,8 @@ export default function ModuleFrame({
                 {currentWord?.hanzi}
               </button>
             )}
-            {resolvedHanziHint}
+            {/* Always the same room, hint or not, so the buttons stay put. */}
+            <div className="module-hanzi-hint-slot">{resolvedHanziHint}</div>
             {currentWord?.hanzi ? (
               <button
                 type="button"

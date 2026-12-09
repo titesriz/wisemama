@@ -6350,3 +6350,36 @@ body {
   color: #d0d5db;
   cursor: default;
 }
+
+/* Fiche: a fixed size, so its buttons never move (Anna's test with Eli,
+   2026-12-09). The character area has one height; a word's characters stay
+   on one line, smaller the more there are (--hanzi-count, ModuleFrame). */
+.module-card-center {
+  container-type: inline-size;
+}
+
+.module-hanzi-large {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 420px;
+  white-space: nowrap;
+  font-size: min(440px, calc(96cqi / var(--hanzi-count, 1)));
+}
+
+.module-other-readings-empty {
+  visibility: hidden;
+}
+
+@media (max-width: 720px) {
+  .module-hanzi-large {
+    height: 305px;
+    font-size: min(320px, calc(96cqi / var(--hanzi-count, 1)));
+  }
+}
+
+.module-hanzi-hint-slot {
+  display: grid;
+  justify-items: center;
+  min-height: 20px;
+}
