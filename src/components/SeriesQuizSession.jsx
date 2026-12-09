@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useExerciseInProgress } from '../hooks/useExerciseInProgress.js';
 import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 import { useUiSounds } from '../hooks/useUiSounds.js';
@@ -39,6 +39,10 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
   const [answers, setAnswers] = useState(createSeriesAnswers);
   const [grade, setGrade] = useState(null);
   const [confirmMissing, setConfirmMissing] = useState(false);
+  // « As-tu relu ? » before the correction: Eli does well when she must
+  // reread (Anna's test, 2026-12-09).
+  const [askReread, setAskReread] = useState(false);
+  const listRef = useRef(null);
 
   const total = series.rounds.length;
   const answered = countAnswered(answers, total);
@@ -53,12 +57,18 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
     sounds.playTap();
     setAnswers((prev) => chooseSeriesAnswer(prev, index, optionId));
     setConfirmMissing(false);
+    setAskReread(false);
   };
 
   const validate = () => {
     if (missing > 0 && !confirmMissing) {
       sounds.playTap();
       setConfirmMissing(true);
+      return;
+    }
+    if (!askReread) {
+      sounds.playTap();
+      setAskReread(true);
       return;
     }
     const result = gradeSeries(series.rounds, answers);
@@ -89,6 +99,7 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
     setAnswers(createSeriesAnswers());
     setGrade(null);
     setConfirmMissing(false);
+    setAskReread(false);
     window.scrollTo?.({ top: 0 });
   };
 
@@ -162,7 +173,7 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
       <div className="series-body">
         <p className="series-title">Évaluation · {answered}/{total} répondues</p>
         <p className="series-intro">Réponds à toutes les questions. Tu peux changer d'avis avant de valider.</p>
-        <ol className="series-list">
+        <ol ref={listRef} className="series-list">
           {series.rounds.map((round, index) => {
             const type = round.questionType;
             const isText = answerOf(type) === 'translation';
@@ -198,9 +209,31 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
             {missing === 1 ? 'Il reste 1 question sans réponse.' : `Il reste ${missing} questions sans réponse.`}
           </p>
         ) : null}
-        <button type="button" className="button series-validate" onClick={validate}>
-          {confirmMissing ? 'Valider quand même' : 'Valider'}
-        </button>
+        {askReread ? (
+          <div className="series-reread" role="group" aria-labelledby="series-reread-title">
+            <p id="series-reread-title" className="series-reread-title">As-tu relu tes réponses ?</p>
+            <div className="series-reread-actions">
+              <button type="button" className="button series-validate" onClick={validate}>
+                Oui, corrige-moi
+              </button>
+              <button
+                type="button"
+                className="button secondary"
+                onClick={() => {
+                  sounds.playTap();
+                  setAskReread(false);
+                  listRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+                }}
+              >
+                Non, je relis
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button type="button" className="button series-validate" onClick={validate}>
+            {confirmMissing ? 'Valider quand même' : 'Valider'}
+          </button>
+        )}
       </div>
     </section>
   );
