@@ -1,8 +1,8 @@
 import AvatarRenderer from './AvatarRenderer.jsx';
 import AvatarEditor from './AvatarEditor.jsx';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SCREEN } from '../lib/screens.js';
-import { isExerciseInProgress } from '../lib/exitGuard.js';
+import { askToLeave, setLeaveAsker } from '../lib/exitGuard.js';
 import '../styles/app-shell.css';
 
 const FOOTER_BUTTONS = [
@@ -61,10 +61,8 @@ export default function AppShell({
   const hasHiddenCrumbs = crumbs.length > 2;
   // An exercise in progress: leaving asks first (exitGuard.js).
   const [pendingLeave, setPendingLeave] = useState(null);
-  const leave = (action) => {
-    if (isExerciseInProgress()) setPendingLeave(() => action);
-    else action();
-  };
+  useEffect(() => setLeaveAsker((action) => setPendingLeave(() => action)), []);
+  const leave = (action) => askToLeave(action);
 
   return (
     <div className="app-shell">

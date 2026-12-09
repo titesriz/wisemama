@@ -36,6 +36,7 @@ import HskQuizPage from './components/HskQuizPage.jsx';
 import LessonQuizPage from './components/LessonQuizPage.jsx';
 import MatchSession from './components/MatchSession.jsx';
 import { SERIES_LENGTH } from './lib/seriesEval.js';
+import { askToLeave, isExerciseInProgress } from './lib/exitGuard.js';
 import NumbersSession from './components/NumbersSession.jsx';
 import ClozeSession from './components/ClozeSession.jsx';
 import StrokeCountSession from './components/StrokeCountSession.jsx';
@@ -519,6 +520,7 @@ export default function App() {
     setLessonTextLessonId('');
     setEnteredApp(false);
     window.history.pushState({}, '', '/');
+    currentEntryRef.current = { state: {}, url: '/' };
   };
 
   const handleWritingSuccess = (mistakes) => {
@@ -823,6 +825,11 @@ export default function App() {
     setActiveModule(moduleId);
   };
 
+  // The history entry on screen now, to put it back when the browser's Back
+  // is refused (« Quitter l'exercice ? », exitGuard.js).
+  const currentEntryRef = useRef({ state: window.history.state, url: window.location.pathname });
+  const allowNextPopRef = useRef(false);
+
   // Pushes a history entry carrying a `screen` discriminator in
   // history.state while reusing one of only two URL shapes ("/" for
   // landing/hubs, "/lesson/:id/text" for a lesson and everything reached
@@ -833,6 +840,7 @@ export default function App() {
   const pushScreen = (screen, lessonId = '') => {
     const url = lessonId ? `/lesson/${encodeURIComponent(lessonId)}/text` : '/';
     window.history.pushState({ screen, lessonId }, '', url);
+    currentEntryRef.current = { state: { screen, lessonId }, url };
   };
 
   // Mirrors what each navigation action already sets, so popstate (browser
@@ -954,8 +962,23 @@ export default function App() {
         window.location.pathname,
       );
     }
+    currentEntryRef.current = { state: window.history.state, url: window.location.pathname };
 
     const onPopState = (event) => {
+      // An exercise in progress: Back cannot be cancelled, so the screen
+      // left is put back at once and the child is asked; « Quitter » then
+      // goes back for real (Anna's test with Eli, 2026-12-09).
+      if (isExerciseInProgress() && !allowNextPopRef.current) {
+        const { state: kept, url } = currentEntryRef.current;
+        window.history.pushState(kept, '', url);
+        askToLeave(() => {
+          allowNextPopRef.current = true;
+          window.history.back();
+        });
+        return;
+      }
+      allowNextPopRef.current = false;
+      currentEntryRef.current = { state: event.state, url: window.location.pathname };
       const state = event.state;
       if (state?.screen) {
         applyScreenStateRef.current(state.screen, state.lessonId || '');
@@ -1069,6 +1092,7 @@ export default function App() {
     setLessonJourneyPosition(0);
     if (getLessonTextRouteId(window.location.pathname)) {
       window.history.pushState({}, '', '/');
+      currentEntryRef.current = { state: {}, url: '/' };
     }
   };
 

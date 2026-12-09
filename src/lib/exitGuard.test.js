@@ -12,3 +12,20 @@ test('exit guard: on while any exercise is in progress, released once each', () 
   b();
   assert.equal(isExerciseInProgress(), false);
 });
+
+test('exit guard: asks through the registered asker only while in progress', async () => {
+  const { askToLeave, setLeaveAsker } = await import('./exitGuard.js');
+  const asked = [];
+  const unregister = setLeaveAsker((leave) => asked.push(leave));
+  let left = 0;
+  askToLeave(() => { left += 1; });
+  assert.equal(left, 1, 'nothing in progress: leaves at once');
+  const release = markExerciseInProgress();
+  askToLeave(() => { left += 1; });
+  assert.equal(left, 1);
+  assert.equal(asked.length, 1, 'in progress: asked first');
+  asked[0]();
+  assert.equal(left, 2, 'confirmed: leaves');
+  release();
+  unregister();
+});
