@@ -292,3 +292,51 @@
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
+
+/* The board fills the screen (Anna's test with Eli, 2026-12-09: « trop
+   petit »): wider columns, more room for the lines, bigger items. */
+.match-progress,
+.match-board {
+  max-width: min(100%, 960px);
+}
+
+.match-board {
+  column-gap: clamp(56px, 12vw, 160px);
+}
+
+.match-column {
+  gap: 14px;
+}
+
+.match-item {
+  min-height: clamp(60px, min(10vw, 9vh), 104px);
+  padding: 10px 14px;
+}
+
+.match-hanzi {
+  font-size: clamp(1.8rem, min(5vw, 5.5vh), 3rem);
+}
+
+.match-pinyin {
+  font-size: clamp(1.25rem, 3vw, 1.7rem);
+}
+
+.match-meaning {
+  font-size: clamp(1rem, 2.4vw, 1.35rem);
+}
+
+.match-sound {
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+}
+
+.match-swatch {
+  height: clamp(40px, 6vw, 60px);
+}
+
+.match-image {
+  max-height: clamp(52px, 8vw, 80px);
+}
+
+.match-prompt {
+  font-size: clamp(1rem, 2.2vw, 1.2rem);
+}

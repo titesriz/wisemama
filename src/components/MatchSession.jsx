@@ -18,15 +18,17 @@ const PROMPTS = {
 
 const MIX = 'mix';
 const FEEDBACK_MS = 700;
-// How the pairs are corrected, remembered on this device.
+// How the pairs are corrected, remembered on this device. « Valider à la
+// fin » by default: Eli prefers it, and corrected at once she taps until it
+// turns green (Anna's test, 2026-12-09).
 const CHECK_KEY = 'wisemama-match-check-v1';
 const CHECK = { NOW: 'now', END: 'end' };
 
 function readCheckMode() {
   try {
-    return window.localStorage.getItem(CHECK_KEY) === CHECK.END ? CHECK.END : CHECK.NOW;
+    return window.localStorage.getItem(CHECK_KEY) === CHECK.NOW ? CHECK.NOW : CHECK.END;
   } catch {
-    return CHECK.NOW;
+    return CHECK.END;
   }
 }
 
@@ -178,8 +180,8 @@ export default function MatchSession({
         <div className="match-check" role="radiogroup" aria-label="Correction">
           <span className="match-check-label">Correction</span>
           {[
-            [CHECK.NOW, 'Tout de suite'],
             [CHECK.END, 'Valider à la fin'],
+            [CHECK.NOW, 'Tout de suite'],
           ].map(([mode, label]) => (
             <button
               key={mode}
