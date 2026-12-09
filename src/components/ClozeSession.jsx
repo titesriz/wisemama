@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useExerciseInProgress } from '../hooks/useExerciseInProgress.js';
 import { pinyin as pinyinFromText } from 'pinyin-pro';
 import { useUiSounds } from '../hooks/useUiSounds.js';
 import { useCharacterStructure } from '../hooks/useCharacterStructure.js';
@@ -128,6 +129,8 @@ export default function ClozeSession({ profile, lesson, lessons = [] }) {
     setScore(0);
     setNotice('');
   };
+
+  useExerciseInProgress((index > 0 || answered != null) && index < session.questions.length);
 
   if (!session.questions.length) {
     return (

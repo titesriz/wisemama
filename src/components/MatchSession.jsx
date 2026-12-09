@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useExerciseInProgress } from '../hooks/useExerciseInProgress.js';
 import { useUiSounds } from '../hooks/useUiSounds.js';
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
 import { speakHanzi } from '../lib/ttsFallback.js';
@@ -148,6 +149,10 @@ export default function MatchSession({
       // Private mode: the choice lasts for this visit only.
     }
   };
+
+  useExerciseInProgress(
+    Boolean(choice) && screenIndex < screens.length && (results.length > 0 || matched.size > 0 || Object.keys(proposed).length > 0),
+  );
 
   if (offered.length === 0) {
     return <p className="empty">{emptyMessage}</p>;

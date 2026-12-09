@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useExerciseInProgress } from '../hooks/useExerciseInProgress.js';
 import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 import { useUiSounds } from '../hooks/useUiSounds.js';
 import { speakHanzi } from '../lib/ttsFallback.js';
@@ -41,6 +42,7 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
 
   const total = series.rounds.length;
   const answered = countAnswered(answers, total);
+  useExerciseInProgress(answered > 0 && !grade);
   const missing = total - answered;
 
   if (words.length < (deck.minWords || 1)) {

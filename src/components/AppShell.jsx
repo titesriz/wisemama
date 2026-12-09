@@ -1,6 +1,8 @@
 import AvatarRenderer from './AvatarRenderer.jsx';
 import AvatarEditor from './AvatarEditor.jsx';
+import { useState } from 'react';
 import { SCREEN } from '../lib/screens.js';
+import { isExerciseInProgress } from '../lib/exitGuard.js';
 import '../styles/app-shell.css';
 
 const FOOTER_BUTTONS = [
@@ -57,11 +59,17 @@ export default function AppShell({
   const footerTargets = FOOTER_TARGETS[scope.type === 'lesson' ? 'lesson' : 'global'];
   const lessonId = scope.type === 'lesson' ? scope.lessonId : '';
   const hasHiddenCrumbs = crumbs.length > 2;
+  // An exercise in progress: leaving asks first (exitGuard.js).
+  const [pendingLeave, setPendingLeave] = useState(null);
+  const leave = (action) => {
+    if (isExerciseInProgress()) setPendingLeave(() => action);
+    else action();
+  };
 
   return (
     <div className="app-shell">
       <header className="app-shell-header">
-        <button type="button" className="app-shell-logo ui-pressable" onClick={() => onGoHome?.()} aria-label="Retour à l'accueil">
+        <button type="button" className="app-shell-logo ui-pressable" onClick={() => leave(() => onGoHome?.())} aria-label="Retour à l'accueil">
           文
         </button>
 
@@ -77,7 +85,7 @@ export default function AppShell({
                 {isLast || !crumb.onClick ? (
                   <span aria-current={isLast ? 'page' : undefined}>{crumb.label}</span>
                 ) : (
-                  <button type="button" className="app-shell-crumb-link ui-pressable" onClick={crumb.onClick}>
+                  <button type="button" className="app-shell-crumb-link ui-pressable" onClick={() => leave(crumb.onClick)}>
                     {crumb.label}
                   </button>
                 )}
@@ -130,7 +138,7 @@ export default function AppShell({
               aria-current={isActive ? 'page' : undefined}
               onClick={() => {
                 const target = footerTargets[button.key];
-                if (target) onNavigate?.(target.screen, lessonId);
+                if (target) leave(() => onNavigate?.(target.screen, lessonId));
               }}
             >
               {button.label}
@@ -138,6 +146,31 @@ export default function AppShell({
           );
         })}
       </nav>
+
+      {pendingLeave ? (
+        <div className="app-shell-leave-overlay" role="dialog" aria-modal="true" aria-labelledby="app-shell-leave-title">
+          <div className="app-shell-leave-card">
+            <p id="app-shell-leave-title" className="app-shell-leave-title">Quitter l’exercice ?</p>
+            <p className="app-shell-leave-text">Ton travail sera perdu.</p>
+            <div className="app-shell-leave-actions">
+              <button type="button" className="button ui-pressable" onClick={() => setPendingLeave(null)} autoFocus>
+                Continuer l’exercice
+              </button>
+              <button
+                type="button"
+                className="button secondary ui-pressable"
+                onClick={() => {
+                  const action = pendingLeave;
+                  setPendingLeave(null);
+                  action?.();
+                }}
+              >
+                Quitter
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {avatarOpen ? <AvatarEditorModal onClose={() => onCloseAvatarEditor?.()} /> : null}
     </div>

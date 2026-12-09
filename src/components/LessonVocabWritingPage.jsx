@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useExerciseInProgress } from '../hooks/useExerciseInProgress.js';
 import WritingPractice from './WritingPractice.jsx';
 
 export default function LessonVocabWritingPage({
@@ -26,6 +27,9 @@ export default function LessonVocabWritingPage({
   useEffect(() => {
     setCharPosition(0);
   }, [word?.id]);
+
+  // Past the first character of the series, leaving asks first.
+  useExerciseInProgress((position || 0) > 0);
 
   if (!word) {
     return (

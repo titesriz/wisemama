@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useExerciseInProgress } from '../hooks/useExerciseInProgress.js';
 import { useUiSounds } from '../hooks/useUiSounds.js';
 import { speakHanzi } from '../lib/ttsFallback.js';
 import { levelTexts } from '../lib/lessonLevels.js';
@@ -63,6 +64,8 @@ export default function SentenceTilesSession({ profile, lesson }) {
     setSession(newSession());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useExerciseInProgress(Boolean(session) && (index > 0 || score.total > 0) && index < session.sentences.length);
 
   if (!session) return null;
   if (!session.sentences.length) return <p className="empty">Pas de phrase à construire dans cette leçon.</p>;

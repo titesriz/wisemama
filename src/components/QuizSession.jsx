@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useExerciseInProgress } from '../hooks/useExerciseInProgress.js';
 import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 import { useUiSounds } from '../hooks/useUiSounds.js';
 import { speakHanzi } from '../lib/ttsFallback.js';
@@ -64,6 +65,7 @@ export default function QuizSession({ deck, profile, words = [], onBack, onGoHom
 
   const totalRounds = session.rounds.length;
   const isSessionComplete = roundIndex >= totalRounds;
+  useExerciseInProgress((score.total > 0 || selectedId != null) && !isSessionComplete);
   const round = session.rounds[roundIndex];
 
   const answered = selectedId !== null;

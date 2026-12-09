@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useExerciseInProgress } from '../hooks/useExerciseInProgress.js';
 import { pinyin as pinyinFromText } from 'pinyin-pro';
 import { useUiSounds } from '../hooks/useUiSounds.js';
 import { speakHanzi } from '../lib/ttsFallback.js';
@@ -45,6 +46,8 @@ export default function QuestionAnswerSession({ profile, lesson, lessons = [] })
     setSession(newSession());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useExerciseInProgress(Boolean(session) && (index > 0 || score.total > 0 || choice != null) && index < session.questions.length);
 
   if (!session) return null;
   if (!session.questions.length) {
