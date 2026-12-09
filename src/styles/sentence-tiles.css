@@ -269,3 +269,49 @@
   border-color: var(--wm-color-error, #e74c3c);
   box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.3);
 }
+
+/* After 2 tries: the child's sentence above the lesson's (TileBuilder). */
+.sentence-tiles-compare {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  max-width: 600px;
+}
+
+.sentence-tiles-compare-row {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px 12px;
+  border: 2px solid var(--soft-border, #e8ecff);
+  border-radius: var(--wm-radius-md, 16px);
+  background: var(--card-bg, #fff);
+}
+
+.sentence-tiles-compare-row.mine {
+  border-color: var(--wm-color-error, #e74c3c);
+}
+
+.sentence-tiles-compare-row.lesson {
+  border-color: var(--wm-color-success, #00b894);
+  background: rgba(0, 184, 148, 0.06);
+}
+
+.sentence-tiles-compare-title {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-align: left;
+}
+
+.sentence-tiles-compare-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.sentence-tiles-compare-row.lesson .sentence-tiles-tile {
+  border-color: var(--wm-color-success, #00b894);
+}
