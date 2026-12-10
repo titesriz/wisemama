@@ -72,7 +72,9 @@ export function lessonTrack(lesson, options = {}) {
     track.push({
       level: index + 1,
       text,
-      pinyinMode: index === 0 ? 'all' : (somethingNew ? 'new' : 'none'),
+      // Text 1: the pinyin of what earlier lessons did not make readable
+      // (App passes knownBefore); lesson 1 shows them all.
+      pinyinMode: index === 0 || somethingNew ? 'new' : 'none',
       newCharacters,
       newWords,
       oral,

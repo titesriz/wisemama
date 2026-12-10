@@ -18,7 +18,7 @@ const lesson = {
 
 test('text 1 introduces the characters, with all the pinyin and every step', () => {
   const [text1] = lessonTrack(lesson, { recognizeOnly: ['三'] });
-  assert.equal(text1.pinyinMode, 'all');
+  assert.equal(text1.pinyinMode, 'new');
   assert.deepEqual(text1.newCharacters, ['一', '二', '三', '十']);
   assert.deepEqual(text1.toWrite, ['一', '二', '十']);
   assert.deepEqual(text1.recognizeOnly, ['三']);

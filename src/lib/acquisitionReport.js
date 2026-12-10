@@ -6,7 +6,7 @@
  * Pure functions, tested with `node --test`.
  */
 
-import { PROOFS_NEEDED, entryStatus, requiredFacets } from './acquisition.js';
+import { PROOFS_NEEDED, entryStatus, facetStatus, requiredFacets } from './acquisition.js';
 import { lessonTrack } from './lessonTrack.js';
 
 // Packs whose lessons follow the track (LessonTrackPage).
@@ -43,4 +43,26 @@ export function lessonAcquisition(lesson, proofs = [], options = {}) {
   });
   const counted = items.filter((item) => item.status !== 'oral');
   return { items, acquired: counted.filter((item) => item.status === 'acquis').length, total: counted.length };
+}
+
+/**
+ * The characters the child already reads, from the lessons before this one
+ * in its pack (Anna, 2026-12-10: text 1 of lesson X opens with the pinyin of
+ * what is new against lessons 1..X-1). A character counts when it, or a word
+ * holding it, has its « lire » facet acquired. Bonus items do not count.
+ */
+export function knownBefore(lesson, lessons = [], proofs = []) {
+  const order = Number(lesson?.order);
+  const earlier = lessons.filter(
+    (other) => other.id !== lesson?.id && (other.packId || '') === (lesson?.packId || '') && Number(other.order) < order,
+  );
+  const known = new Set();
+  earlier.forEach((other) => {
+    lessonTrack(other).forEach((text) => {
+      [...text.newCharacters, ...text.newWords].forEach((hanzi) => {
+        if (facetStatus(proofs, hanzi, 'lire') === 'acquis') Array.from(hanzi).forEach((char) => known.add(char));
+      });
+    });
+  });
+  return known;
 }

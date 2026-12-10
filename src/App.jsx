@@ -89,7 +89,7 @@ import { getDeckEvents, getProfileEvents, lastFlashcardMarks, logQuizEvent } fro
 import { getSeriesRecords } from './lib/seriesLog.js';
 // Packs whose lessons open on their track (LessonTrackPage) rather than
 // straight on the text.
-import { TRACK_PACK_IDS } from './lib/acquisitionReport.js';
+import { TRACK_PACK_IDS, knownBefore } from './lib/acquisitionReport.js';
 
 const appTitle = 'WiseMama - Apprendre le chinois';
 const progressStorageKey = 'wisemama-progress-v1';
@@ -1958,6 +1958,16 @@ export default function App() {
           initialLevel={onTrack ? trackText.level : 1}
           focusVocabulary={onTrack && trackText.vocabulary}
           initialPinyinMode={onTrack ? trackText.pinyinMode : 'all'}
+          pinyinKnown={onTrack && trackText.level === 1 ? (() => {
+            // Text 1: no pinyin on what the pack's earlier lessons made readable.
+            const profileId = activeProfile?.id;
+            const packLessons = lessonOptions.filter((lesson) => lesson.packId === lessonForText.packId);
+            const proofs = proofsFromEvents(getProfileEvents(profileId), {
+              idToHanzi: Object.fromEntries(packLessons.flatMap((lesson) => (lesson.cards || []).map((card) => [card.id, card.hanzi]))),
+              evaluationSessionIds: packLessons.flatMap((lesson) => getSeriesRecords(profileId, lesson.id).map((record) => record.sessionId)),
+            });
+            return [...knownBefore(lessonForText, packLessons, proofs)];
+          })() : null}
           vocabularyOnly={onTrack ? (() => {
             const entry = lessonTrack(lessonForText).find((item) => item.level === trackText.level);
             return entry ? [...entry.newCharacters, ...entry.newWords] : null;

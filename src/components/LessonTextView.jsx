@@ -108,6 +108,9 @@ export default function LessonTextView({
   focusVocabulary = false,
   // The pinyin the text opens with (the track sets it per text).
   initialPinyinMode = 'all',
+  // In « Nouveaux » mode, the characters already read (no pinyin) instead
+  // of the stars and earlier lessons ([hanzi]; null: the usual rule).
+  pinyinKnown = null,
   // The track's « Relire » step: the child says she reads the text without
   // pinyin (onConfirmReading, called once).
   onConfirmReading = null,
@@ -331,10 +334,12 @@ export default function LessonTextView({
     });
   };
 
+  const knownSet = pinyinKnown ? new Set(pinyinKnown) : null;
   const shouldShowPinyin = (card, status) => {
     if (!card || card.pinyinEnabled === false) return false;
     if (manuallyToggledIds.has(card.id)) return true;
     if (pinyinMode === 'all') return true;
+    if (pinyinMode === 'new' && knownSet) return !Array.from(String(card.hanzi || '')).every((char) => knownSet.has(char));
     if (pinyinMode === 'new') return status === 'new';
     return false;
   };

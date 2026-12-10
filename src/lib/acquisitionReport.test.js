@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { facetCount, lessonAcquisition } from './acquisitionReport.js';
+import { facetCount, knownBefore, lessonAcquisition } from './acquisitionReport.js';
 
 const lesson = {
   sourceText: '一二',
@@ -32,4 +32,15 @@ test('a word acquired counts in the lesson total', () => {
   const report = lessonAcquisition(lesson, proofs);
   assert.equal(report.items.find((item) => item.hanzi === '十二').status, 'acquis');
   assert.equal(report.acquired, 1);
+});
+
+test('knownBefore: what the earlier lessons of the pack made readable', () => {
+  const read = (hanzi) => ['evaluation', 'fiche', 'lecture'].map((exercise) => proof(hanzi, 'lire', exercise));
+  const lesson1 = { ...lesson, id: 'l1', packId: 'eli', order: 1 };
+  const lesson2 = { id: 'l2', packId: 'eli', order: 2, sourceText: '二十', characterRefs: ['十'] };
+  const otherPack = { ...lesson, id: 'h1', packId: 'hsk', order: 0, characterRefs: ['三'], sourceText: '三' };
+  const proofs = [...read('十二'), ...read('三'), proof('一', 'lire', 'fiche')];
+  // 十二 read (a word: its characters count), 一 not yet, 三 in another pack.
+  assert.deepEqual([...knownBefore(lesson2, [lesson1, lesson2, otherPack], proofs)].sort(), ['二', '十'].sort());
+  assert.equal(knownBefore(lesson1, [lesson1, lesson2], proofs).size, 0);
 });
