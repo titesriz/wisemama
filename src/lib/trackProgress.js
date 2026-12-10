@@ -63,3 +63,25 @@ export function trackProgress(track = [], data = {}) {
   }
   return { texts, current, next };
 }
+
+/**
+ * What each exercise of a text covers, opened from the track:
+ *   fiches      the text's new characters and words, plus those of the
+ *               earlier texts last marked « À revoir » (marks: hanzi ->
+ *               'known' | 'unsure', quizLog.lastFlashcardMarks)
+ *   ecriture    the text's characters to write, plus the earlier ones
+ *               marked « À revoir »
+ *   evaluation  everything learned so far in the lesson (never the 🗣️)
+ */
+export function stepScope(track = [], level = 1, marks = {}) {
+  const text = track.find((entry) => entry.level === level);
+  if (!text) return { fiches: [], ecriture: [], evaluation: [] };
+  const earlier = track.filter((entry) => entry.level < level);
+  const toReview = (list) => list.filter((hanzi) => marks[hanzi] === 'unsure');
+  const unique = (list) => [...new Set(list)];
+  return {
+    fiches: unique([...text.newCharacters, ...text.newWords, ...toReview(earlier.flatMap((entry) => [...entry.newCharacters, ...entry.newWords]))]),
+    ecriture: unique([...text.toWrite, ...toReview(earlier.flatMap((entry) => entry.toWrite))]),
+    evaluation: [...text.evaluation],
+  };
+}

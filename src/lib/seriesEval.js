@@ -46,9 +46,12 @@ export function gradeSeries(rounds, state) {
 // One short record per evaluation, kept small for the browser storage:
 // q = [hanzi, questionType, chosen hanzi (null: no answer), 1|0, changes]
 // per question.
-export function seriesRecord({ sessionId, grade, startedAt, endedAt }) {
+// level: the text of the lesson's track the Évaluation was started from
+// (trackProgress.js), absent otherwise.
+export function seriesRecord({ sessionId, grade, startedAt, endedAt, level }) {
   return {
     sessionId,
+    ...(level ? { level } : {}),
     at: endedAt,
     ms: Math.max(0, endedAt - startedAt),
     ok: grade.correct,

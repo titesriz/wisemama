@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { stepsDone, trackProgress } from './trackProgress.js';
+import { stepScope, stepsDone, trackProgress } from './trackProgress.js';
 import { withVisit } from './trackVisits.js';
 
 const ALL = ['lire', 'vocabulaire', 'fiches', 'ecriture', 'evaluation', 'relire'];
@@ -47,4 +47,14 @@ test('relire is the text-reading of this level only', () => {
   const reading = { questionType: 'text-reading', level: 2, correct: true };
   assert.equal(stepsDone(text1, { events: [reading] }).relire, false);
   assert.equal(stepsDone(text2, { events: [reading] }).relire, true);
+});
+
+test('scope: the new items, plus the earlier ones marked « À revoir »', () => {
+  const t1 = { ...text1, evaluation: ['一', '二'] };
+  const t2 = { ...text2, evaluation: ['一', '二', '二十'] };
+  const scope = stepScope([t1, t2], 2, { '一': 'known', '二': 'unsure' });
+  assert.deepEqual(scope.fiches, ['二十', '二']);
+  assert.deepEqual(scope.ecriture, ['二']);
+  assert.deepEqual(scope.evaluation, ['一', '二', '二十']);
+  assert.deepEqual(stepScope([t1, t2], 1, { '二': 'unsure' }).fiches, ['一', '二']);
 });

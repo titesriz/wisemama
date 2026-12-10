@@ -44,10 +44,12 @@ function lessonContent(lesson, lessons, words) {
 // "Comprehension" (char/translation only) and "Ecouter" (sound only) test
 // modes reuse this same quiz with a narrower type set; then only the two
 // quiz modes are offered.
-export default function LessonQuizPage({ lessonId, lessonTitle, allowedTypes, lesson, lessons = [], onOpenExercise, onModeChange, ...props }) {
+// trackLevel: opened on the « Évaluation » step of a lesson's track - the
+// series starts at once and its record says which text it was for.
+export default function LessonQuizPage({ lessonId, lessonTitle, allowedTypes, lesson, lessons = [], onOpenExercise, onModeChange, trackLevel = 0, ...props }) {
   const sounds = useUiSounds();
-  const [mode, setMode] = useState(null);
-  const deck = lessonDeck({ lessonId, lessonTitle, allowedTypes });
+  const [mode, setMode] = useState(trackLevel ? 'series' : null);
+  const deck = { ...lessonDeck({ lessonId, lessonTitle, allowedTypes }), ...(trackLevel ? { trackLevel } : {}) };
   const words = props.words || [];
   const groups = useMemo(
     () => availableLessonEvaluations(lessonContent(lesson, lessons, words), { onlyQuiz: Boolean(allowedTypes) || !onOpenExercise }),

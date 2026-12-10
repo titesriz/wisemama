@@ -82,10 +82,10 @@ import { loadLastActivity, saveLastActivity } from './lib/lastActivity.js';
 import { useActiveTime } from './hooks/useActiveTime.js';
 import LessonTrackPage from './components/LessonTrackPage.jsx';
 import { lessonTrack } from './lib/lessonTrack.js';
-import { trackProgress } from './lib/trackProgress.js';
+import { stepScope, trackProgress } from './lib/trackProgress.js';
 import { getTrackVisits, recordTrackVisit } from './lib/trackVisits.js';
 import { entryStatus, proofsFromEvents } from './lib/acquisition.js';
-import { getDeckEvents, getProfileEvents } from './lib/quizLog.js';
+import { getDeckEvents, getProfileEvents, lastFlashcardMarks } from './lib/quizLog.js';
 import { getSeriesRecords } from './lib/seriesLog.js';
 
 // Packs whose lessons open on their track (LessonTrackPage) rather than
@@ -284,6 +284,10 @@ export default function App() {
   // A track lesson's text opened from its track: { level, vocabulary }
   // (null: the track itself is shown).
   const [trackText, setTrackText] = useState(null);
+  // Writing or Évaluation opened from a track step: { lessonId, level,
+  // kind: 'ecriture' | 'evaluation', hanzi } - what it covers. Cleared by
+  // every other way into a lesson.
+  const [trackScope, setTrackScope] = useState(null);
   // Lifted out of LessonTextView so the AppShell header's folder icon
   // (outside LessonTextView's own DOM subtree) can toggle the same picker.
   const [showLessonTextPicker, setShowLessonTextPicker] = useState(false);
@@ -1090,6 +1094,7 @@ export default function App() {
     setActiveLesson(targetLessonId);
     setLessonTextLessonId(targetLessonId);
     setTrackText(null);
+    setTrackScope(null);
     pushScreen(SCREEN.LESSON_TEXT, targetLessonId);
     const targetLesson = lessonOptions.find((lesson) => lesson.id === targetLessonId);
     setLastActivity({
@@ -1312,6 +1317,7 @@ export default function App() {
   // decides what happens once a lesson is picked, `returnTo` decides what
   // "Retour" on the picker itself goes back to.
   const openLessonPicker = (intent, returnTo = STANDALONE_VIEW.NONE) => {
+    setTrackScope(null);
     setLessonEvalFrom('');
     setLessonPickerIntent(intent);
     setLessonPickerReturnTo(returnTo);
@@ -1327,6 +1333,7 @@ export default function App() {
     // Every activity recorded below can be replayed by picking again.
     const setLastActivity = (activity) => rememberActivity({ ...activity, replay: { kind: 'pick', intent, lessonId: id } });
     if (!id) return;
+    setTrackScope(null);
     const pickedTitle = lessonOptions.find((lesson) => lesson.id === id)?.title || 'Leçon';
     if (intent === 'vocab') {
       setActiveLesson(id);
@@ -1896,13 +1903,15 @@ export default function App() {
         const text = track.find((entry) => entry.level === level);
         if (!text) return;
         setActiveLesson(lessonForText.id);
+        const scope = stepScope(track, level, lastFlashcardMarks(getProfileEvents(profileId)));
         if (step === 'lire' || step === 'vocabulaire' || step === 'relire') {
           if (step !== 'relire') recordTrackVisit(profileId, lessonForText.id, level, step);
-          setTrackText({ level, vocabulary: step === 'vocabulaire' });
+          // Relire: the text read again without the pinyin.
+          setTrackText({ level, vocabulary: step === 'vocabulaire', pinyinMode: step === 'relire' ? 'none' : text.pinyinMode });
           return;
         }
         if (step === 'fiches') {
-          const fresh = new Set([...text.newCharacters, ...text.newWords]);
+          const fresh = new Set(scope.fiches);
           const subset = buildLessonWordSet(lessonForText).filter((word) => fresh.has(word.hanzi));
           setVocabWordSubset(subset.length ? subset : null);
           setVocabWordIndex(0);
@@ -1911,10 +1920,12 @@ export default function App() {
           return;
         }
         if (step === 'ecriture') {
+          setTrackScope({ lessonId: lessonForText.id, level, kind: 'ecriture', hanzi: scope.ecriture });
           setStandaloneView(STANDALONE_VIEW.LESSON_WRITING_SETUP);
           setEnteredApp(false);
           return;
         }
+        setTrackScope({ lessonId: lessonForText.id, level, kind: 'evaluation', hanzi: scope.evaluation });
         setLessonEvalFrom('');
         setQuizAllowedTypes(null);
         setLessonQuizResetKey((prev) => prev + 1);
@@ -1942,6 +1953,7 @@ export default function App() {
           shellHeader
           initialLevel={onTrack ? trackText.level : 1}
           focusVocabulary={onTrack && trackText.vocabulary}
+          initialPinyinMode={onTrack ? trackText.pinyinMode : 'all'}
           lesson={lessonForText}
           lessons={lessonOptions}
           profile={activeProfile}
@@ -2278,6 +2290,7 @@ export default function App() {
 
   const fromLessonMenu = Boolean(lessonEvalFrom) && lessonEvalFrom === activeLesson?.id;
   const openLessonEvalMenu = () => {
+    setTrackScope(null);
     setQuizAllowedTypes(null);
     setLessonQuizResetKey((prev) => prev + 1);
     setStandaloneView(STANDALONE_VIEW.LESSON_QUIZ);
@@ -2297,16 +2310,19 @@ export default function App() {
   const QUIZ_MODE_LABELS = { quiz: 'Quiz', series: `Évaluation · ${SERIES_LENGTH} questions` };
 
   if (standaloneView === STANDALONE_VIEW.LESSON_QUIZ) {
+    const quizScope = trackScope?.kind === 'evaluation' && trackScope.lessonId === activeLesson?.id ? trackScope : null;
+    const quizScopeSet = quizScope ? new Set(quizScope.hanzi) : null;
     const quizPage = (
       <LessonQuizPage
-        key={`${activeLesson?.id || 'none'}:${quizAllowedTypes ? quizAllowedTypes.join(',') : 'all'}:${lessonQuizResetKey}`}
+        key={`${activeLesson?.id || 'none'}:${quizAllowedTypes ? quizAllowedTypes.join(',') : 'all'}:${lessonQuizResetKey}:${quizScope?.level || 0}`}
+        trackLevel={quizScope?.level || 0}
         shellHeader
         profile={activeProfile}
         lessonId={activeLesson?.id}
         lessonTitle={activeLesson?.title}
         lesson={activeLesson}
         lessons={lessonOptions}
-        words={lessonAllWords}
+        words={quizScopeSet ? lessonAllWords.filter((word) => quizScopeSet.has(word.hanzi)) : lessonAllWords}
         allowedTypes={quizAllowedTypes || undefined}
         onOpenExercise={(intent) => {
           setLessonEvalFrom(activeLesson?.id || '');
@@ -2953,6 +2969,7 @@ export default function App() {
     return withShell(
       <LessonWritingSetupPage
         shellHeader
+        initialHanzi={trackScope?.kind === 'ecriture' && trackScope.lessonId === targetLesson?.id ? trackScope.hanzi : null}
         profile={activeProfile}
         lesson={targetLesson}
         lessons={lessonOptions}

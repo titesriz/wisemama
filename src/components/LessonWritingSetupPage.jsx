@@ -25,7 +25,12 @@ function unsureCardIdsOf(lesson, profileId) {
 
 // The page opens on "Sélection" when the child has "pas sûr" words in this
 // lesson, and on every card otherwise.
-function defaultSelection(lesson, profileId) {
+function defaultSelection(lesson, profileId, onlyHanzi) {
+  // Opened from a lesson's track: the characters of that text (trackProgress.js).
+  if (onlyHanzi?.length) {
+    const wanted = new Set(onlyHanzi);
+    return new Set((lesson?.cards || []).filter((card) => wanted.has(card?.hanzi)).map((card) => card.id));
+  }
   const unsure = unsureCardIdsOf(lesson, profileId);
   return new Set(unsure.length ? unsure : (lesson?.cards || []).map((card) => card.id));
 }
@@ -55,14 +60,16 @@ export default function LessonWritingSetupPage({
   onSelectLesson,
   onOpenAvatarEditor,
   shellHeader = false,
+  initialHanzi = null,
 }) {
-  const [selectedCardIds, setSelectedCardIds] = useState(() => defaultSelection(lesson, profile?.id));
+  const [selectedCardIds, setSelectedCardIds] = useState(() => defaultSelection(lesson, profile?.id, initialHanzi));
   const [showLessonPicker, setShowLessonPicker] = useState(false);
   const lessonPickerRef = useRef(null);
 
   useEffect(() => {
-    setSelectedCardIds(defaultSelection(lesson, profile?.id));
-  }, [lesson?.id, lesson?.cards, profile?.id]);
+    setSelectedCardIds(defaultSelection(lesson, profile?.id, initialHanzi));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lesson?.id, lesson?.cards, profile?.id, initialHanzi?.join('')]);
 
   useEffect(() => {
     if (!showLessonPicker) return undefined;

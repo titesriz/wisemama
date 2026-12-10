@@ -85,7 +85,7 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
     logSeriesRecord({
       profileId: profile?.id,
       deckId: deck.deckId,
-      record: seriesRecord({ sessionId: series.id, grade: result, startedAt: series.startedAt, endedAt: Date.now() }),
+      record: seriesRecord({ sessionId: series.id, grade: result, startedAt: series.startedAt, endedAt: Date.now(), level: deck.trackLevel }),
     });
     if (result.correct === result.total) sounds.playSuccess();
     else sounds.playTap();

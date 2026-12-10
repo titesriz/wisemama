@@ -105,6 +105,8 @@ export default function LessonTextView({
   initialLevel = 1,
   // Opened on the track's « Vocabulaire » step: scroll down to it.
   focusVocabulary = false,
+  // The pinyin the text opens with (the track sets it per text).
+  initialPinyinMode = 'all',
 }) {
   const { convert } = useScriptMode();
   // A lesson has 1 to 3 levels (texts on its theme, see lessonLevels.js);
@@ -116,7 +118,10 @@ export default function LessonTextView({
   }, [lesson?.id, initialLevel]);
   const currentLevel = levels.some((entry) => entry.level === activeLevel) ? activeLevel : 1;
   const currentLevelText = levels.find((entry) => entry.level === currentLevel)?.text || '';
-  const [pinyinMode, setPinyinMode] = useState('all');
+  const [pinyinMode, setPinyinMode] = useState(initialPinyinMode);
+  useEffect(() => {
+    setPinyinMode(initialPinyinMode);
+  }, [lesson?.id, initialLevel, initialPinyinMode]);
   useEffect(() => {
     if (!focusVocabulary) return;
     const timer = window.setTimeout(() => {
