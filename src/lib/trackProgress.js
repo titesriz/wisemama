@@ -42,12 +42,14 @@ export function evaluationCovered(entry, records = []) {
 
 /**
  * The words of the next Évaluation: those not covered yet first, then
- * covered ones to make up size questions. Returns hanzi.
+ * covered ones to make up size questions. Returns hanzi. shuffle (a list
+ * -> list) varies which uncovered ones come first from one series to the
+ * next; the default keeps the lesson order.
  */
-export function nextEvaluationItems(entry, records = [], size = 5) {
+export function nextEvaluationItems(entry, records = [], size = 5, shuffle = (list) => list) {
   const covered = new Set(evaluationCovered(entry, records));
   const all = entry?.evaluation || [];
-  const missing = all.filter((hanzi) => !covered.has(hanzi));
+  const missing = shuffle(all.filter((hanzi) => !covered.has(hanzi)));
   return [...missing.slice(0, size), ...all.filter((hanzi) => covered.has(hanzi))].slice(0, size);
 }
 

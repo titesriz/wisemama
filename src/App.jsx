@@ -1928,7 +1928,7 @@ export default function App() {
           return;
         }
         // As many Évaluations as it takes: each asks first what is not covered yet.
-        setTrackScope({ lessonId: lessonForText.id, level, kind: 'evaluation', hanzi: nextEvaluationItems(text, seriesRecords, SERIES_LENGTH) });
+        setTrackScope({ lessonId: lessonForText.id, level, kind: 'evaluation', hanzi: nextEvaluationItems(text, seriesRecords, SERIES_LENGTH, (list) => [...list].sort(() => Math.random() - 0.5)) });
         setLessonEvalFrom('');
         setQuizAllowedTypes(null);
         setLessonQuizResetKey((prev) => prev + 1);

@@ -72,3 +72,9 @@ test('scope: the new items, plus the earlier ones marked « À revoir »', () =>
   assert.deepEqual(scope.evaluation, ['一', '二', '二十']);
   assert.deepEqual(stepScope([t1, t2], 1, { '二': 'unsure' }).fiches, ['一', '二']);
 });
+
+test('the next Évaluation may shuffle the uncovered items, still asked first', () => {
+  const big = { level: 1, evaluation: ['a', 'b', 'c', 'd', 'e', 'f', 'g'] };
+  const first = series(1, [['a', 1], ['b', 1], ['c', 1], ['d', 1], ['e', 0]]);
+  assert.deepEqual(nextEvaluationItems(big, [first], 5, (list) => [...list].reverse()), ['g', 'f', 'e', 'a', 'b']);
+});
