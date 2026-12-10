@@ -30,6 +30,7 @@ export default function LessonVocabWordPage({
   onOpenAvatarEditor,
   onEditWord,
   shellHeader = false,
+  trackCard = false,
 }) {
   if (!word) {
     return <p className="empty">Aucun mot de vocabulaire disponible.</p>;
@@ -48,7 +49,8 @@ export default function LessonVocabWordPage({
       compoundLabel="Vocabulaire"
       hanziContent={renderCompoundHanzi}
       hanziHint={renderCompoundHint}
-      modes={['flashcards', 'writing', 'quiz']}
+      modes={trackCard ? [] : ['flashcards', 'writing', 'quiz']}
+      trackCard={trackCard}
       onBack={onBack}
       onGoHome={onGoHome}
       onSwitchModule={onSwitchModule}

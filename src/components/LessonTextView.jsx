@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import AvatarRenderer from './AvatarRenderer.jsx';
 import CharacterGlossChar from './CharacterGlossChar.jsx';
 import '../styles/radical-discovery.css';
+import '../styles/lesson-track.css';
 import { formatPinyinDisplay, extractToneAccent } from '../lib/pinyinDisplay.js';
 import { segmentLessonText } from '../lib/lessonTextSegmentation.js';
 import { getTraditionalChar } from '../lib/traditionalForm.js';
@@ -107,6 +108,9 @@ export default function LessonTextView({
   focusVocabulary = false,
   // The pinyin the text opens with (the track sets it per text).
   initialPinyinMode = 'all',
+  // The track's « Relire » step: the child says she reads the text without
+  // pinyin (onConfirmReading, called once).
+  onConfirmReading = null,
 }) {
   const { convert } = useScriptMode();
   // A lesson has 1 to 3 levels (texts on its theme, see lessonLevels.js);
@@ -689,6 +693,17 @@ export default function LessonTextView({
                 </div>
               ))}
             </div>
+            {onConfirmReading ? (
+              <div className="lesson-text-reading-check">
+                <button
+                  type="button"
+                  className="lesson-text-reading-check-btn ui-pressable"
+                  onClick={onConfirmReading}
+                >
+                  ✅ Je sais lire sans pinyin
+                </button>
+              </div>
+            ) : null}
           </section>
 
 

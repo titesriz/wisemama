@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { stepScope, stepsDone, trackProgress } from './trackProgress.js';
+import { evaluationCovered, nextEvaluationItems, stepScope, stepsDone, trackProgress } from './trackProgress.js';
 import { withVisit } from './trackVisits.js';
 
 const ALL = ['lire', 'vocabulaire', 'fiches', 'ecriture', 'evaluation', 'relire'];
-const text1 = { level: 1, newCharacters: ['一', '二'], newWords: [], toWrite: ['一', '二'], steps: ALL };
-const text2 = { level: 2, newCharacters: [], newWords: ['二十'], toWrite: [], steps: ['lire', 'vocabulaire', 'fiches', 'evaluation', 'relire'] };
+const text1 = { level: 1, newCharacters: ['一', '二'], newWords: [], toWrite: ['一', '二'], evaluation: ['一', '二'], steps: ALL };
+const text2 = { level: 2, newCharacters: [], newWords: ['二十'], toWrite: [], evaluation: ['一', '二', '二十'], steps: ['lire', 'vocabulaire', 'fiches', 'evaluation', 'relire'] };
 const mark = (hanzi) => ({ questionType: 'flashcard-mark', hanzi, mark: 'unsure', correct: false });
 
 test('nothing done: Continuer opens the first step of text 1', () => {
@@ -33,14 +33,28 @@ test('visits mark Lire and Vocabulaire; Continuer goes to the next step not done
   assert.deepEqual(next, { level: 1, step: 'fiches' });
 });
 
+// A series record: answers [hanzi, right].
+const series = (level, answers) => ({ level, ok: answers.filter(([, right]) => right).length, n: answers.length, q: answers.map(([h, right]) => [h, 't', h, right ? 1 : 0, 0]) });
+
 test('an Évaluation alone completes the text; a later one covers earlier texts', () => {
-  const one = trackProgress([text1, text2], { seriesRecords: [{ level: 1 }] });
+  const one = trackProgress([text1, text2], { seriesRecords: [series(1, [['一', 1], ['二', 1]])] });
   assert.equal(one.texts[0].complete, true);
   assert.deepEqual(one.next, { level: 2, step: 'lire' });
-  const two = trackProgress([text1, text2], { seriesRecords: [{ level: 2 }] });
+  const two = trackProgress([text1, text2], { seriesRecords: [series(2, [['一', 1], ['二', 1], ['二十', 1]])] });
   assert.equal(two.current, -1);
   assert.equal(two.next, null);
-  assert.equal(trackProgress([text1], { seriesRecords: [{}] }).texts[0].complete, false);
+  assert.equal(trackProgress([text1], { seriesRecords: [{ ok: 2, n: 2, q: [['一', 't', '', 1], ['二', 't', '', 1]] }] }).texts[0].complete, false);
+});
+
+test('an Évaluation under 4/5 does not count; several may be needed to cover everything', () => {
+  const big = { level: 1, evaluation: ['a', 'b', 'c', 'd', 'e', 'f', 'g'] };
+  const failed = series(1, [['a', 1], ['b', 1], ['c', 1], ['d', 0], ['e', 0]]);
+  assert.deepEqual(evaluationCovered(big, [failed]), []);
+  const first = series(1, [['a', 1], ['b', 1], ['c', 1], ['d', 1], ['e', 0]]);
+  assert.deepEqual(evaluationCovered(big, [first]), ['a', 'b', 'c', 'd']);
+  assert.deepEqual(nextEvaluationItems(big, [first]), ['e', 'f', 'g', 'a', 'b']);
+  const second = series(1, [['e', 1], ['f', 1], ['g', 1], ['a', 1], ['b', 0]]);
+  assert.equal(stepsDone(big, { seriesRecords: [first, second] }).evaluation, true);
 });
 
 test('relire is the text-reading of this level only', () => {

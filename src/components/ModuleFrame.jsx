@@ -62,6 +62,10 @@ export default function ModuleFrame({
   onOpenAvatarEditor,
   onEditWord,
   shellHeader = false,
+  // Opened on the « Fiches » step of a lesson's track: the card shows the
+  // character only; the child says its sound and meaning, flips it, then
+  // « Je le savais » / « À revoir ». No mode to choose.
+  trackCard = false,
   children,
 }) {
   const sounds = useUiSounds();
@@ -70,7 +74,7 @@ export default function ModuleFrame({
   const [showLessonPicker, setShowLessonPicker] = useState(false);
   const [autoPlay, setAutoPlay] = useState(false);
   const autoPlayRef = useRef(false);
-  const [readMode, setReadMode] = useState(loadReadMode);
+  const [readMode, setReadMode] = useState(() => (trackCard ? 'hanzi' : loadReadMode()));
   const [revealed, setRevealed] = useState(false);
   const readModeRef = useRef(readMode);
   const revealedRef = useRef(false);
@@ -146,6 +150,7 @@ export default function ModuleFrame({
 
   useEffect(() => {
     readModeRef.current = readMode;
+    if (trackCard) return;
     try {
       localStorage.setItem(READ_MODE_KEY, readMode);
     } catch {
@@ -430,7 +435,7 @@ export default function ModuleFrame({
         {audioSrc ? <audio ref={audioRef} src={audioSrc} preload="auto" /> : null}
       </div>
 
-      {!isComplete && !passEnd ? (
+      {!isComplete && !passEnd && !trackCard ? (
         <div className="module-read-modes" role="radiogroup" aria-label="Mode de la fiche">
           {READ_MODES.map((mode) => (
             <button
@@ -481,6 +486,11 @@ export default function ModuleFrame({
               : 'Tu connais tous les mots de cette fiche.'}
           </p>
           <div className="module-complete-actions">
+            {trackCard ? (
+              <button type="button" className="button" onClick={() => { sounds.playTap(); onBack?.(); }}>
+                Retour au parcours
+              </button>
+            ) : null}
             {modes.includes('writing') ? (
               <button
                 type="button"
@@ -515,7 +525,9 @@ export default function ModuleFrame({
           {faceDown ? (
             <div className="module-card-center module-card-face-down wm-enter-fade">
               <p className="module-read-instruction">
-                {readMode === 'pinyin' ? 'Lis ce pinyin à voix haute' : 'Lis à voix haute'}, puis dis ce que ça veut dire.
+                {trackCard
+                  ? 'Dis le son et le sens, puis retourne la carte.'
+                  : <>{readMode === 'pinyin' ? 'Lis ce pinyin à voix haute' : 'Lis à voix haute'}, puis dis ce que ça veut dire.</>}
               </p>
               {readMode === 'pinyin' && currentWord?.pinyin ? (
                 <div className="module-pinyin-large module-pinyin-alone">{formatPinyinDisplay(currentWord.pinyin)}</div>
@@ -632,10 +644,10 @@ export default function ModuleFrame({
           ) : (
             <div className="module-study-actions">
               <button type="button" className="module-study-btn module-study-btn-known ui-pressable" onClick={tapKnown}>
-                {reading ? 'Je savais' : 'Je connais'}
+                {trackCard ? 'Je le savais' : reading ? 'Je savais' : 'Je connais'}
               </button>
               <button type="button" className="module-study-btn module-study-btn-unsure ui-pressable" onClick={tapUnsure}>
-                Pas sûr
+                {trackCard ? 'À revoir' : 'Pas sûr'}
               </button>
             </div>
           )}

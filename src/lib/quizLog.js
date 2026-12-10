@@ -108,7 +108,8 @@ export function createSessionId() {
 }
 
 // hanzi, mistakes and mark are only set by the events that have them
-// (writing attempts, flashcard marks).
+// (writing attempts, flashcard marks); level and hanziList by « Je sais
+// lire sans pinyin » on a text of a lesson's track ('text-reading').
 export function logQuizEvent({
   profileId,
   deckId,
@@ -121,6 +122,8 @@ export function logQuizEvent({
   hanzi,
   mistakes,
   mark,
+  level,
+  hanziList,
 }) {
   if (!profileId || !deckId) return;
   const store = readStore();
@@ -130,6 +133,8 @@ export function logQuizEvent({
     ...(hanzi !== undefined ? { hanzi } : {}),
     ...(mistakes !== undefined ? { mistakes } : {}),
     ...(mark !== undefined ? { mark } : {}),
+    ...(level !== undefined ? { level } : {}),
+    ...(hanziList !== undefined ? { hanziList } : {}),
   };
   events.push({ sessionId, charId, questionType, correct, hintUsed, soundReplays, ...extra, timestamp: Date.now() });
   if (events.length > MAX_EVENTS_PER_DECK) {

@@ -24,7 +24,11 @@ function stepNote(text, step, skipped, index) {
   if (skipped) return somethingNew ? 'que des mots' : 'rien de nouveau';
   if (step === 'fiches') return plural(text.newCharacters.length + text.newWords.length, 'carte', 'cartes');
   if (step === 'ecriture') return plural(text.toWrite.length, 'caractère', 'caractères');
-  if (step === 'evaluation' && index > 0) return index === 1 ? 'textes 1 + 2' : 'toute la leçon';
+  if (step === 'evaluation') {
+    const progress = text.covered ? `${text.covered} / ${text.evaluation.length} réussis` : '';
+    const scope = index === 0 ? '' : index === 1 ? 'textes 1 + 2' : 'toute la leçon';
+    return progress || scope;
+  }
   if (step === 'relire') return 'sans pinyin';
   return '';
 }

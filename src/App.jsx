@@ -82,10 +82,10 @@ import { loadLastActivity, saveLastActivity } from './lib/lastActivity.js';
 import { useActiveTime } from './hooks/useActiveTime.js';
 import LessonTrackPage from './components/LessonTrackPage.jsx';
 import { lessonTrack } from './lib/lessonTrack.js';
-import { stepScope, trackProgress } from './lib/trackProgress.js';
+import { nextEvaluationItems, stepScope, trackProgress } from './lib/trackProgress.js';
 import { getTrackVisits, recordTrackVisit } from './lib/trackVisits.js';
 import { entryStatus, proofsFromEvents } from './lib/acquisition.js';
-import { getDeckEvents, getProfileEvents, lastFlashcardMarks } from './lib/quizLog.js';
+import { getDeckEvents, getProfileEvents, lastFlashcardMarks, logQuizEvent } from './lib/quizLog.js';
 import { getSeriesRecords } from './lib/seriesLog.js';
 
 // Packs whose lessons open on their track (LessonTrackPage) rather than
@@ -1198,6 +1198,7 @@ export default function App() {
           })
       : [];
 
+    setTrackScope(null);
     setActiveLesson(targetLesson.id);
     setVocabWordSubset([word, ...componentCards]);
     setVocabWordIndex(0);
@@ -1211,6 +1212,7 @@ export default function App() {
     if (!targetLesson) return;
     const combined = buildLessonWordSet(targetLesson);
     if (!combined.length) return;
+    setTrackScope(null);
     setActiveLesson(targetLesson.id);
     setVocabWordSubset(null);
     setVocabWordIndex(0);
@@ -1907,10 +1909,11 @@ export default function App() {
         if (step === 'lire' || step === 'vocabulaire' || step === 'relire') {
           if (step !== 'relire') recordTrackVisit(profileId, lessonForText.id, level, step);
           // Relire: the text read again without the pinyin.
-          setTrackText({ level, vocabulary: step === 'vocabulaire', pinyinMode: step === 'relire' ? 'none' : text.pinyinMode });
+          setTrackText({ level, step, vocabulary: step === 'vocabulaire', pinyinMode: step === 'relire' ? 'none' : text.pinyinMode });
           return;
         }
         if (step === 'fiches') {
+          setTrackScope({ lessonId: lessonForText.id, level, kind: 'fiches', hanzi: scope.fiches });
           const fresh = new Set(scope.fiches);
           const subset = buildLessonWordSet(lessonForText).filter((word) => fresh.has(word.hanzi));
           setVocabWordSubset(subset.length ? subset : null);
@@ -1925,7 +1928,8 @@ export default function App() {
           setEnteredApp(false);
           return;
         }
-        setTrackScope({ lessonId: lessonForText.id, level, kind: 'evaluation', hanzi: scope.evaluation });
+        // As many Évaluations as it takes: each asks first what is not covered yet.
+        setTrackScope({ lessonId: lessonForText.id, level, kind: 'evaluation', hanzi: nextEvaluationItems(text, seriesRecords, SERIES_LENGTH) });
         setLessonEvalFrom('');
         setQuizAllowedTypes(null);
         setLessonQuizResetKey((prev) => prev + 1);
@@ -1954,6 +1958,21 @@ export default function App() {
           initialLevel={onTrack ? trackText.level : 1}
           focusVocabulary={onTrack && trackText.vocabulary}
           initialPinyinMode={onTrack ? trackText.pinyinMode : 'all'}
+          onConfirmReading={onTrack && trackText.step === 'relire' ? () => {
+            // A proof of reading for what was learned up to this text and is
+            // in it (acquisition.js 'lecture'), never the 🗣️ entries.
+            const entry = lessonTrack(lessonForText).find((item) => item.level === trackText.level);
+            logQuizEvent({
+              profileId: activeProfile?.id,
+              deckId: lessonForText.id,
+              charId: `text-${trackText.level}`,
+              questionType: 'text-reading',
+              correct: true,
+              level: trackText.level,
+              hanziList: (entry?.evaluation || []).filter((hanzi) => entry.text.includes(hanzi)),
+            });
+            setTrackText(null);
+          } : null}
           lesson={lessonForText}
           lessons={lessonOptions}
           profile={activeProfile}
@@ -2391,6 +2410,7 @@ export default function App() {
     return withShell(
       <LessonVocabWordPage
         shellHeader
+        trackCard={trackScope?.kind === 'fiches' && trackScope.lessonId === activeLesson?.id}
         profile={activeProfile}
         lessonId={activeLesson?.id}
         lessonTitle={activeLesson?.title}

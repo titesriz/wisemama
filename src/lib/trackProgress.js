@@ -7,8 +7,10 @@
  *                       « Je le savais » or « À revoir » (flashcard-mark)
  *   ecriture            every character to write has been written once
  *                       (any writing mode, a passed attempt)
- *   evaluation          an Évaluation of this text, or of a later one (it
- *                       covers everything learned so far), was finished
+ *   evaluation          every item learned so far was answered right in
+ *                       an Évaluation passed (4/5 or better) of this text
+ *                       or a later one - as many as it takes, each one
+ *                       asking first what is not covered yet
  *   relire              « Je sais lire sans pinyin » for this text
  *                       ('text-reading' event with its level)
  *
@@ -19,6 +21,35 @@
  */
 
 const isWriting = (type) => String(type || '').startsWith('writing-') || type === 'dictee-writing';
+
+// An Évaluation counts when 4 answers out of 5 (80 %) are right.
+export const PASS_RATIO = 0.8;
+export const passed = (record) => Number(record?.n) > 0 && Number(record.ok) / Number(record.n) >= PASS_RATIO;
+
+/**
+ * The items an Évaluation of this text (or of a later one) has covered:
+ * answered right in a passed one. records: series records ({ level, ok,
+ * n, q: [[hanzi, type, chosen, correct01, changes]] }).
+ */
+export function evaluationCovered(entry, records = []) {
+  const level = entry?.level || 1;
+  const covered = new Set();
+  records
+    .filter((record) => Number(record?.level) >= level && passed(record))
+    .forEach((record) => (record.q || []).forEach((answer) => { if (answer?.[3]) covered.add(answer[0]); }));
+  return (entry?.evaluation || []).filter((hanzi) => covered.has(hanzi));
+}
+
+/**
+ * The words of the next Évaluation: those not covered yet first, then
+ * covered ones to make up size questions. Returns hanzi.
+ */
+export function nextEvaluationItems(entry, records = [], size = 5) {
+  const covered = new Set(evaluationCovered(entry, records));
+  const all = entry?.evaluation || [];
+  const missing = all.filter((hanzi) => !covered.has(hanzi));
+  return [...missing.slice(0, size), ...all.filter((hanzi) => covered.has(hanzi))].slice(0, size);
+}
 
 /**
  * { [step]: boolean } for one text of the track.
@@ -38,7 +69,8 @@ export function stepsDone(entry, data = {}) {
     vocabulaire: Boolean(visits.vocabulaire),
     fiches: cards.length > 0 && cards.every((hanzi) => marked.has(hanzi)),
     ecriture: (entry?.toWrite || []).length > 0 && entry.toWrite.every((hanzi) => written.has(hanzi)),
-    evaluation: (data.seriesRecords || []).some((record) => Number(record?.level) >= level),
+    evaluation: (entry?.evaluation || []).length > 0
+      && evaluationCovered(entry, data.seriesRecords).length === entry.evaluation.length,
     relire: events.some((event) => event?.questionType === 'text-reading' && Number(event.level) === level && event.correct),
   };
 }
@@ -52,7 +84,8 @@ export function stepsDone(entry, data = {}) {
 export function trackProgress(track = [], data = {}) {
   const texts = track.map((entry) => {
     const done = stepsDone(entry, { ...data, visits: data.visits?.[entry.level] });
-    return { ...entry, done, complete: done.evaluation };
+    const covered = evaluationCovered(entry, data.seriesRecords).length;
+    return { ...entry, done, covered, complete: done.evaluation };
   });
   const current = texts.findIndex((text) => !text.complete);
   let next = null;
