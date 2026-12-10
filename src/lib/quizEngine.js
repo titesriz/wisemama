@@ -147,11 +147,15 @@ export function buildSessionRounds(words, types, {
   typeSplit = 'cycle',
   distinctOptions = true,
   noAdjacentRepeats = false,
+  // The wrong answers' pool when it is wider than the words asked (an
+  // Évaluation of a few items draws them from the whole lesson).
+  pool = null,
 } = {}) {
   if (!words.length || !types.length) return [];
+  const options = pool?.length ? pool : words;
   const totalRounds = rounds === null ? words.length : sampling === 'random' ? rounds : Math.min(rounds, words.length);
   const wordSequence = buildWordSequence(words, totalRounds, sampling);
   const typeSequence = buildTypeSequence(totalRounds, types, typeSplit);
-  const built = wordSequence.map((word, i) => buildRound(word, typeSequence[i], words, { distinctOptions }));
+  const built = wordSequence.map((word, i) => buildRound(word, typeSequence[i], options, { distinctOptions }));
   return noAdjacentRepeats ? arrangeNoAdjacentRepeats(built, (round) => round.correctWord.id) : built;
 }

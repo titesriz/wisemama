@@ -2367,6 +2367,8 @@ export default function App() {
         lesson={activeLesson}
         lessons={lessonOptions}
         words={quizScopeSet ? lessonAllWords.filter((word) => quizScopeSet.has(word.hanzi)) : lessonAllWords}
+        // The wrong answers come from the whole lesson, not only the items asked.
+        distractorWords={quizScopeSet ? lessonAllWords : null}
         allowedTypes={quizAllowedTypes || undefined}
         onOpenExercise={(intent) => {
           setLessonEvalFrom(activeLesson?.id || '');

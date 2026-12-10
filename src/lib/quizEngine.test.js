@@ -123,3 +123,13 @@ test('quiz: session lengths per deck setting', () => {
   assert.deepEqual(rounds.map((round) => round.correctWord.id).sort(), words(6).map((w) => w.id).sort());
   rounds.forEach((round) => assert.ok(types.includes(round.questionType)));
 });
+
+test('a few items asked, the wrong answers drawn from a wider pool', () => {
+  const asked = words(2);
+  const pool = words(8);
+  const rounds = buildSessionRounds(asked, ['char-to-translation'], { rounds: 5, pool });
+  assert.equal(rounds.length, 2);
+  rounds.forEach((round) => assert.equal(round.options.length, 4));
+  // Without the pool: only the other item asked.
+  buildSessionRounds(asked, ['char-to-translation'], { rounds: 5 }).forEach((round) => assert.equal(round.options.length, 2));
+});
