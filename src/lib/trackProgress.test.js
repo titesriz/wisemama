@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluationCovered, nextEvaluationItems, stepScope, stepsDone, trackProgress } from './trackProgress.js';
+import { evaluationCovered, nextEvaluationItems, rewriteAfterFailure, stepScope, stepsDone, trackProgress } from './trackProgress.js';
 import { withVisit } from './trackVisits.js';
 
 const ALL = ['lire', 'vocabulaire', 'fiches', 'ecriture', 'evaluation', 'relire'];
@@ -77,4 +77,25 @@ test('the next Évaluation may shuffle the uncovered items, still asked first', 
   const big = { level: 1, evaluation: ['a', 'b', 'c', 'd', 'e', 'f', 'g'] };
   const first = series(1, [['a', 1], ['b', 1], ['c', 1], ['d', 1], ['e', 0]]);
   assert.deepEqual(nextEvaluationItems(big, [first], 5, (list) => [...list].reverse()), ['g', 'f', 'e', 'a', 'b']);
+});
+
+test('after a failed Évaluation, Écriture comes back on the missed characters', () => {
+  const t1 = { ...text1, evaluation: ['一', '二'] };
+  const t2 = { ...text2, evaluation: ['一', '二', '二十'] };
+  const written = (hanzi, at) => ({ questionType: 'writing-facile', hanzi, correct: true, timestamp: at });
+  const failed = { ...series(2, [['一', 1], ['二', 0], ['二十', 0]]), at: 100 };
+  // 二 missed, and 二十 brings its 二 (十 is not a character to write here)
+  assert.deepEqual(rewriteAfterFailure([t1, t2], 2, [failed], []), ['二']);
+  // a writing before the Évaluation does not count, one after does
+  assert.deepEqual(rewriteAfterFailure([t1, t2], 2, [failed], [written('二', 50)]), ['二']);
+  assert.deepEqual(rewriteAfterFailure([t1, t2], 2, [failed], [written('二', 150)]), []);
+  // text 2 has no writing step: it comes back, and Continuer goes there
+  const events = [written('一', 10), written('二', 10)];
+  const { texts, next } = trackProgress([t1, t2], { seriesRecords: [series(1, [['一', 1], ['二', 1]]), failed], events, visits: { 2: { lire: 1, vocabulaire: 1 } } });
+  assert.ok(texts[1].steps.includes('ecriture'));
+  assert.deepEqual(texts[1].rewrite, ['二']);
+  assert.deepEqual(next, { level: 2, step: 'ecriture' });
+  // a passed Évaluation after it: nothing to rewrite
+  const passedAfter = { ...series(2, [['一', 1], ['二', 1], ['二十', 1]]), at: 200 };
+  assert.deepEqual(rewriteAfterFailure([t1, t2], 2, [failed, passedAfter], []), []);
 });

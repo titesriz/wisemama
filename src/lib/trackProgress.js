@@ -11,6 +11,10 @@
  *                       an Évaluation passed (4/5 or better) of this text
  *                       or a later one - as many as it takes, each one
  *                       asking first what is not covered yet
+ *                       After a failed Évaluation (under 4/5), the
+ *                       characters it missed must be written again
+ *                       (rewriteAfterFailure): Écriture is not done until
+ *                       they are, even for a text with nothing to write.
  *   relire              « Je sais lire sans pinyin » for this text
  *                       ('text-reading' event with its level)
  *
@@ -19,6 +23,8 @@
  *
  * Pure functions, tested with `node --test`.
  */
+
+import { TRACK_STEPS as TRACK_STEP_ORDER } from './lessonTrack.js';
 
 const isWriting = (type) => String(type || '').startsWith('writing-') || type === 'dictee-writing';
 
@@ -54,10 +60,30 @@ export function nextEvaluationItems(entry, records = [], size = 5, shuffle = (li
 }
 
 /**
+ * The characters to write again after this text's last Évaluation, when it
+ * failed: those of the missed items that the lesson has to write (toWrite
+ * of this text and the earlier ones), not yet written right since.
+ */
+export function rewriteAfterFailure(track = [], level = 1, records = [], events = []) {
+  const mine = records.filter((record) => Number(record?.level) === level);
+  const last = mine[mine.length - 1];
+  if (!last || passed(last)) return [];
+  const writable = new Set(track.filter((entry) => entry.level <= level).flatMap((entry) => entry.toWrite || []));
+  const missed = [...new Set((last.q || []).filter((answer) => !answer?.[3]).flatMap((answer) => Array.from(String(answer?.[0] || ''))))]
+    .filter((char) => writable.has(char));
+  const since = Number(last.at) || 0;
+  const rewritten = new Set(events
+    .filter((event) => isWriting(event?.questionType) && event.correct && (Number(event.timestamp) || 0) > since)
+    .map((event) => event.hanzi));
+  return missed.filter((char) => !rewritten.has(char));
+}
+
+/**
  * { [step]: boolean } for one text of the track.
  * data.events: the lesson's journal events; data.seriesRecords: its
  * Évaluation records ({ level } when started from the track);
- * data.visits: { lire, vocabulaire } timestamps of this text.
+ * data.visits: { lire, vocabulaire } timestamps of this text;
+ * data.rewrite: rewriteAfterFailure() for this text.
  */
 export function stepsDone(entry, data = {}) {
   const events = data.events || [];
@@ -70,7 +96,9 @@ export function stepsDone(entry, data = {}) {
     lire: Boolean(visits.lire),
     vocabulaire: Boolean(visits.vocabulaire),
     fiches: cards.length > 0 && cards.every((hanzi) => marked.has(hanzi)),
-    ecriture: (entry?.toWrite || []).length > 0 && entry.toWrite.every((hanzi) => written.has(hanzi)),
+    ecriture: (data.rewrite || []).length === 0
+      && (entry?.toWrite || []).every((hanzi) => written.has(hanzi))
+      && ((entry?.toWrite || []).length > 0 || (entry?.steps || []).includes('ecriture')),
     evaluation: (entry?.evaluation || []).length > 0
       && evaluationCovered(entry, data.seriesRecords).length === entry.evaluation.length,
     relire: events.some((event) => event?.questionType === 'text-reading' && Number(event.level) === level && event.correct),
@@ -85,15 +113,22 @@ export function stepsDone(entry, data = {}) {
  */
 export function trackProgress(track = [], data = {}) {
   const texts = track.map((entry) => {
-    const done = stepsDone(entry, { ...data, visits: data.visits?.[entry.level] });
+    const rewrite = rewriteAfterFailure(track, entry.level, data.seriesRecords, data.events);
+    // A failed Évaluation brings Écriture back, even on a text without it.
+    const steps = rewrite.length && !entry.steps.includes('ecriture')
+      ? TRACK_STEP_ORDER.filter((step) => step === 'ecriture' || entry.steps.includes(step))
+      : entry.steps;
+    const withSteps = { ...entry, steps };
+    const done = stepsDone(withSteps, { ...data, visits: data.visits?.[entry.level], rewrite });
     const covered = evaluationCovered(entry, data.seriesRecords).length;
-    return { ...entry, done, covered, complete: done.evaluation };
+    return { ...withSteps, done, covered, rewrite, complete: done.evaluation };
   });
   const current = texts.findIndex((text) => !text.complete);
   let next = null;
   if (current >= 0) {
     const text = texts[current];
-    const step = text.steps.find((name) => !text.done[name]) || 'evaluation';
+    // After a failed Évaluation, straight to rewriting what it missed.
+    const step = text.rewrite.length ? 'ecriture' : (text.steps.find((name) => !text.done[name]) || 'evaluation');
     next = { level: text.level, step };
   }
   return { texts, current, next };
@@ -117,6 +152,8 @@ export function stepScope(track = [], level = 1, marks = {}) {
   return {
     fiches: unique([...text.newCharacters, ...text.newWords, ...toReview(earlier.flatMap((entry) => [...entry.newCharacters, ...entry.newWords]))]),
     ecriture: unique([...text.toWrite, ...toReview(earlier.flatMap((entry) => entry.toWrite))]),
+    // After a failed Évaluation, the Écriture step asks only what it missed
+    // (rewriteAfterFailure, passed by the caller as rewrite).
     evaluation: [...text.evaluation],
   };
 }

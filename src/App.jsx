@@ -82,7 +82,7 @@ import { loadLastActivity, saveLastActivity } from './lib/lastActivity.js';
 import { useActiveTime } from './hooks/useActiveTime.js';
 import LessonTrackPage from './components/LessonTrackPage.jsx';
 import { lessonTrack } from './lib/lessonTrack.js';
-import { nextEvaluationItems, stepScope, trackProgress } from './lib/trackProgress.js';
+import { nextEvaluationItems, rewriteAfterFailure, stepScope, trackProgress } from './lib/trackProgress.js';
 import { getTrackVisits, recordTrackVisit } from './lib/trackVisits.js';
 import { entryStatus, proofsFromEvents } from './lib/acquisition.js';
 import { getDeckEvents, getProfileEvents, lastFlashcardMarks, logQuizEvent } from './lib/quizLog.js';
@@ -1901,7 +1901,7 @@ export default function App() {
         text.newWords.forEach((hanzi) => { statuses[hanzi] = entryStatus(proofs, hanzi, { word: true }).status; });
       });
       const openTrackStep = (level, step) => {
-        const text = track.find((entry) => entry.level === level);
+        const text = progress.texts.find((entry) => entry.level === level);
         if (!text) return;
         setActiveLesson(lessonForText.id);
         const scope = stepScope(track, level, lastFlashcardMarks(getProfileEvents(profileId)));
@@ -1922,7 +1922,8 @@ export default function App() {
           return;
         }
         if (step === 'ecriture') {
-          setTrackScope({ lessonId: lessonForText.id, level, kind: 'ecriture', hanzi: scope.ecriture });
+          // After a failed Évaluation, only what it missed.
+          setTrackScope({ lessonId: lessonForText.id, level, kind: 'ecriture', hanzi: text.rewrite.length ? text.rewrite : scope.ecriture });
           setStandaloneView(STANDALONE_VIEW.LESSON_WRITING_SETUP);
           setEnteredApp(false);
           return;
@@ -2338,6 +2339,15 @@ export default function App() {
       <LessonQuizPage
         key={`${activeLesson?.id || 'none'}:${quizAllowedTypes ? quizAllowedTypes.join(',') : 'all'}:${lessonQuizResetKey}:${quizScope?.level || 0}`}
         trackLevel={quizScope?.level || 0}
+        onTrackRewrite={quizScope ? () => {
+          // Fresh from the journal: the Évaluation just failed was recorded.
+          const rewrite = rewriteAfterFailure(lessonTrack(activeLesson), quizScope.level, getSeriesRecords(activeProfile?.id, activeLesson.id), getDeckEvents(activeProfile?.id, activeLesson.id));
+          if (!rewrite.length) return;
+          setTrackScope({ lessonId: activeLesson.id, level: quizScope.level, kind: 'ecriture', hanzi: rewrite });
+          setLessonTextLessonId(activeLesson.id);
+          setStandaloneView(STANDALONE_VIEW.LESSON_WRITING_SETUP);
+          setEnteredApp(false);
+        } : null}
         shellHeader
         profile={activeProfile}
         lessonId={activeLesson?.id}

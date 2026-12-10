@@ -23,7 +23,10 @@ function stepNote(text, step, skipped, index) {
   const somethingNew = text.newCharacters.length + text.newWords.length > 0;
   if (skipped) return somethingNew ? 'que des mots' : 'rien de nouveau';
   if (step === 'fiches') return plural(text.newCharacters.length + text.newWords.length, 'carte', 'cartes');
-  if (step === 'ecriture') return plural(text.toWrite.length, 'caractère', 'caractères');
+  if (step === 'ecriture') {
+    if (text.rewrite?.length) return `à refaire : ${text.rewrite.join(' ')}`;
+    return plural(text.toWrite.length, 'caractère', 'caractères');
+  }
   if (step === 'evaluation') {
     const progress = text.covered ? `${text.covered} / ${text.evaluation.length} réussis` : '';
     const scope = index === 0 ? '' : index === 1 ? 'textes 1 + 2' : 'toute la leçon';
@@ -36,6 +39,7 @@ function stepNote(text, step, skipped, index) {
 function nextLabel(text, step) {
   if (!text) return '';
   if (step === 'fiches') return `Texte ${text.level} · ${plural(text.newCharacters.length + text.newWords.length, 'carte', 'cartes')}, son et sens`;
+  if (step === 'ecriture' && text.rewrite?.length) return `Texte ${text.level} · réécrire ${text.rewrite.join(' ')} (évaluation ratée)`;
   if (step === 'ecriture') return `Texte ${text.level} · ${plural(text.toWrite.length, 'caractère', 'caractères')}`;
   if (step === 'lire') return `Texte ${text.level} · ${PINYIN_LABELS[text.pinyinMode]}`;
   return `Texte ${text.level}`;

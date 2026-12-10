@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import '../styles/lesson-track.css';
 import { useExerciseInProgress } from '../hooks/useExerciseInProgress.js';
 import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 import { useUiSounds } from '../hooks/useUiSounds.js';
@@ -160,7 +161,17 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
               );
             })}
           </ol>
-          <button type="button" className="button" onClick={restart}>
+          {/* From a lesson's track, a failed Évaluation (under 4/5) sends
+              the child to write again what she missed (trackProgress.js). */}
+          {deck.onRewrite && grade.correct / grade.total < 0.8 ? (
+            <div className="series-rewrite">
+              <p className="series-rewrite-text">Pas encore 4 sur 5 : réécris les caractères ratés, puis refais une évaluation.</p>
+              <button type="button" className="button" onClick={() => { sounds.playTap(); deck.onRewrite(); }}>
+                ✏️ Réécrire les caractères ratés
+              </button>
+            </div>
+          ) : null}
+          <button type="button" className={deck.onRewrite && grade.correct / grade.total < 0.8 ? 'button secondary' : 'button'} onClick={restart}>
             Nouvelle évaluation
           </button>
         </div>
