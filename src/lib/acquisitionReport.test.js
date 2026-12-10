@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { facetCount, lessonAcquisition } from './acquisitionReport.js';
+
+const lesson = {
+  sourceText: '一二',
+  extraLevels: [{ sourceText: '十二。大家' }],
+  characterRefs: ['一', '二'],
+  vocabularyRefs: [{ hanzi: '十二' }, { hanzi: '大家' }],
+  oralVocabulary: ['大家'],
+};
+const proof = (hanzi, facet, exercise, correct = true) => ({ hanzi, facet, exercise, correct });
+
+test('each taught item with its facets; 🗣️ listed but not counted', () => {
+  const report = lessonAcquisition(lesson, []);
+  assert.deepEqual(report.items.map((item) => [item.hanzi, item.level, item.status]), [['一', 1, 'nouveau'], ['二', 1, 'nouveau'], ['十二', 2, 'nouveau'], ['大家', 2, 'oral']]);
+  assert.deepEqual(Object.keys(report.items[0].facets), ['lire', 'signification', 'ecrire']);
+  assert.deepEqual(Object.keys(report.items[2].facets), ['lire', 'signification']);
+  assert.equal(report.total, 3);
+});
+
+test('counts: distinct exercises, plain successes for writing, capped at 3', () => {
+  const proofs = [proof('一', 'lire', 'fiche'), proof('一', 'lire', 'fiche'), proof('一', 'lire', 'quiz'), proof('一', 'lire', 'evaluation', false)];
+  assert.equal(facetCount(proofs, '一', 'lire'), 2);
+  const writing = [1, 2, 3, 4].map(() => proof('一', 'ecrire', 'ecriture'));
+  assert.equal(facetCount(writing, '一', 'ecrire'), 3);
+});
+
+test('a word acquired counts in the lesson total', () => {
+  const proofs = ['evaluation', 'fiche', 'lecture'].map((exercise) => proof('十二', 'lire', exercise))
+    .concat(['evaluation', 'fiche', 'quiz'].map((exercise) => proof('十二', 'signification', exercise)));
+  const report = lessonAcquisition(lesson, proofs);
+  assert.equal(report.items.find((item) => item.hanzi === '十二').status, 'acquis');
+  assert.equal(report.acquired, 1);
+});

@@ -115,3 +115,22 @@
   box-shadow: 0 6px 16px rgba(0, 184, 148, 0.3);
 }
 .lesson-text-reading-check-btn:focus-visible { outline: 3px solid var(--wm-color-info); outline-offset: 2px; }
+
+/* Espace parent: « Caractères acquis » (AcquisitionPanel.jsx). */
+.acq-help { margin: 0 0 12px; font-size: 14px; color: var(--wm-color-text-soft); }
+.acq-lesson { border: 1px solid var(--wm-color-border); border-radius: 14px; margin-bottom: 10px; background: var(--wm-color-surface); }
+.acq-lesson summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; }
+.acq-count { font-size: 14px; color: var(--wm-color-text-soft); font-variant-numeric: tabular-nums; }
+.acq-table-wrap { overflow-x: auto; padding: 0 12px 12px; }
+.acq-table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.acq-table th { text-align: center; font-size: 13px; font-weight: 600; color: var(--wm-color-text-soft); padding: 6px; border-bottom: 1px solid var(--wm-color-border); }
+.acq-table td { text-align: center; padding: 6px; border-bottom: 1px solid #f1f2f6; }
+.acq-table .acq-hanzi { font-size: 22px; text-align: left; }
+.acq-level { color: var(--wm-color-text-soft); }
+.acq-cell.is-acquis { color: #1e8a5a; font-weight: 700; }
+.acq-cell.is-a-revoir { color: #b7791f; }
+.acq-cell.is-nouveau, .acq-cell.is-none { color: #b2bec3; }
+.acq-status { font-size: 13px; }
+.acq-status.is-acquis { color: #1e8a5a; font-weight: 700; }
+.acq-status.is-a-revoir { color: #b7791f; }
+.acq-status.is-nouveau, .acq-status.is-oral { color: var(--wm-color-text-soft); }

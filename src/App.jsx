@@ -87,10 +87,9 @@ import { getTrackVisits, recordTrackVisit } from './lib/trackVisits.js';
 import { entryStatus, proofsFromEvents } from './lib/acquisition.js';
 import { getDeckEvents, getProfileEvents, lastFlashcardMarks, logQuizEvent } from './lib/quizLog.js';
 import { getSeriesRecords } from './lib/seriesLog.js';
-
 // Packs whose lessons open on their track (LessonTrackPage) rather than
-// straight on the text: the lessons written for the track (Anna, 2026-12-10).
-const TRACK_PACK_IDS = new Set(['eli']);
+// straight on the text.
+import { TRACK_PACK_IDS } from './lib/acquisitionReport.js';
 
 const appTitle = 'WiseMama - Apprendre le chinois';
 const progressStorageKey = 'wisemama-progress-v1';

@@ -5,6 +5,7 @@ import { isDevMode } from '../config.js';
 import PackWorkshop from './PackWorkshop.jsx';
 import FamilyBackupPanel from './FamilyBackupPanel.jsx';
 import ActiveTimePanel from './ActiveTimePanel.jsx';
+import AcquisitionPanel from './AcquisitionPanel.jsx';
 import { describeBuild } from '../lib/buildInfo.js';
 import '../styles/choice-hub.css';
 import '../styles/parent-mode.css';
@@ -155,6 +156,8 @@ export default function ParentSpacePage({
       )}
 
       <ActiveTimePanel profile={childProfile} />
+
+      <AcquisitionPanel profile={childProfile} lessons={lessons} />
 
       <section className="parent-panel" aria-label="Progres par lecon">
         <div className="parent-panel-head">
