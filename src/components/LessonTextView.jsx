@@ -111,6 +111,9 @@ export default function LessonTextView({
   // The track's « Relire » step: the child says she reads the text without
   // pinyin (onConfirmReading, called once).
   onConfirmReading = null,
+  // Opened from a lesson's track: the lists show only what this text
+  // brings ([hanzi]; null: the whole lesson).
+  vocabularyOnly = null,
 }) {
   const { convert } = useScriptMode();
   // A lesson has 1 to 3 levels (texts on its theme, see lessonLevels.js);
@@ -279,13 +282,15 @@ export default function LessonTextView({
   // insertion/authoring order - matches the order the child actually
   // reads them in, and stays correct automatically as the text is edited.
   // Anna's order when the lesson has one (curated lessons), else the text order.
+  const onlySet = Array.isArray(vocabularyOnly) ? new Set(vocabularyOnly) : null;
+  const listed = [...characterEntries, ...lessonVocabWords].filter((word) => !onlySet || onlySet.has(word.hanzi));
   const coreVocabWords = sortVocabByLessonOrder(
-    [...characterEntries, ...lessonVocabWords].filter((word) => !word.supplementary),
+    listed.filter((word) => !word.supplementary),
     lesson?.vocabularyOrder,
     allLevelsSource,
   );
   const supplementaryVocabWords = sortVocabByLessonOrder(
-    [...characterEntries, ...lessonVocabWords].filter((word) => word.supplementary),
+    listed.filter((word) => word.supplementary),
     lesson?.vocabularyOrder,
     allLevelsSource,
   );

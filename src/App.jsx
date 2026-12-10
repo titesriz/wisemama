@@ -1958,6 +1958,10 @@ export default function App() {
           initialLevel={onTrack ? trackText.level : 1}
           focusVocabulary={onTrack && trackText.vocabulary}
           initialPinyinMode={onTrack ? trackText.pinyinMode : 'all'}
+          vocabularyOnly={onTrack ? (() => {
+            const entry = lessonTrack(lessonForText).find((item) => item.level === trackText.level);
+            return entry ? [...entry.newCharacters, ...entry.newWords] : null;
+          })() : null}
           onConfirmReading={onTrack && trackText.step === 'relire' ? () => {
             // A proof of reading for what was learned up to this text and is
             // in it (acquisition.js 'lecture'), never the 🗣️ entries.
