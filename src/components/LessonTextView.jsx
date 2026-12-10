@@ -103,6 +103,8 @@ export default function LessonTextView({
   showLessonPicker: showLessonPickerProp,
   onToggleLessonPicker,
   initialLevel = 1,
+  // Opened on the track's « Vocabulaire » step: scroll down to it.
+  focusVocabulary = false,
 }) {
   const { convert } = useScriptMode();
   // A lesson has 1 to 3 levels (texts on its theme, see lessonLevels.js);
@@ -115,6 +117,13 @@ export default function LessonTextView({
   const currentLevel = levels.some((entry) => entry.level === activeLevel) ? activeLevel : 1;
   const currentLevelText = levels.find((entry) => entry.level === currentLevel)?.text || '';
   const [pinyinMode, setPinyinMode] = useState('all');
+  useEffect(() => {
+    if (!focusVocabulary) return;
+    const timer = window.setTimeout(() => {
+      document.querySelector('.lesson-text-vocab')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [focusVocabulary, lesson?.id, initialLevel]);
   const [manuallyToggledIds, setManuallyToggledIds] = useState(() => new Set());
   const [playingSentenceIndex, setPlayingSentenceIndex] = useState(-1);
   const [showWritingSheet, setShowWritingSheet] = useState(false);

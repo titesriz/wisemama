@@ -80,6 +80,17 @@ import AppShell, { AvatarEditorModal } from './components/AppShell.jsx';
 import ParentSpacePage from './components/ParentSpacePage.jsx';
 import { loadLastActivity, saveLastActivity } from './lib/lastActivity.js';
 import { useActiveTime } from './hooks/useActiveTime.js';
+import LessonTrackPage from './components/LessonTrackPage.jsx';
+import { lessonTrack } from './lib/lessonTrack.js';
+import { trackProgress } from './lib/trackProgress.js';
+import { getTrackVisits, recordTrackVisit } from './lib/trackVisits.js';
+import { entryStatus, proofsFromEvents } from './lib/acquisition.js';
+import { getDeckEvents, getProfileEvents } from './lib/quizLog.js';
+import { getSeriesRecords } from './lib/seriesLog.js';
+
+// Packs whose lessons open on their track (LessonTrackPage) rather than
+// straight on the text: the lessons written for the track (Anna, 2026-12-10).
+const TRACK_PACK_IDS = new Set(['eli']);
 
 const appTitle = 'WiseMama - Apprendre le chinois';
 const progressStorageKey = 'wisemama-progress-v1';
@@ -270,6 +281,9 @@ export default function App() {
   const [lessonEditorInitialId, setLessonEditorInitialId] = useState('');
   const [showVocabularyEditor, setShowVocabularyEditor] = useState(false);
   const [lessonTextLessonId, setLessonTextLessonId] = useState(() => getLessonTextRouteId(window.location.pathname));
+  // A track lesson's text opened from its track: { level, vocabulary }
+  // (null: the track itself is shown).
+  const [trackText, setTrackText] = useState(null);
   // Lifted out of LessonTextView so the AppShell header's folder icon
   // (outside LessonTextView's own DOM subtree) can toggle the same picker.
   const [showLessonTextPicker, setShowLessonTextPicker] = useState(false);
@@ -1075,6 +1089,7 @@ export default function App() {
     setEnteredApp(false);
     setActiveLesson(targetLessonId);
     setLessonTextLessonId(targetLessonId);
+    setTrackText(null);
     pushScreen(SCREEN.LESSON_TEXT, targetLessonId);
     const targetLesson = lessonOptions.find((lesson) => lesson.id === targetLessonId);
     setLastActivity({
@@ -1857,10 +1872,76 @@ export default function App() {
 
   if (!showFtue && lessonTextLessonId && standaloneView === STANDALONE_VIEW.NONE) {
     const lessonForText = lessonOptions.find((lesson) => lesson.id === lessonTextLessonId);
+    const onTrack = Boolean(lessonForText) && TRACK_PACK_IDS.has(lessonForText.packId);
+    if (onTrack && !trackText) {
+      const profileId = activeProfile?.id;
+      const track = lessonTrack(lessonForText);
+      const seriesRecords = getSeriesRecords(profileId, lessonForText.id);
+      const progress = trackProgress(track, {
+        events: getDeckEvents(profileId, lessonForText.id),
+        seriesRecords,
+        visits: getTrackVisits(profileId, lessonForText.id),
+      });
+      const idToHanzi = Object.fromEntries((lessonForText.cards || []).map((card) => [card.id, card.hanzi]));
+      const proofs = proofsFromEvents(getProfileEvents(profileId), {
+        idToHanzi,
+        evaluationSessionIds: seriesRecords.map((record) => record.sessionId),
+      });
+      const statuses = {};
+      track.forEach((text) => {
+        text.newCharacters.forEach((hanzi) => { statuses[hanzi] = entryStatus(proofs, hanzi).status; });
+        text.newWords.forEach((hanzi) => { statuses[hanzi] = entryStatus(proofs, hanzi, { word: true }).status; });
+      });
+      const openTrackStep = (level, step) => {
+        const text = track.find((entry) => entry.level === level);
+        if (!text) return;
+        setActiveLesson(lessonForText.id);
+        if (step === 'lire' || step === 'vocabulaire' || step === 'relire') {
+          if (step !== 'relire') recordTrackVisit(profileId, lessonForText.id, level, step);
+          setTrackText({ level, vocabulary: step === 'vocabulaire' });
+          return;
+        }
+        if (step === 'fiches') {
+          const fresh = new Set([...text.newCharacters, ...text.newWords]);
+          const subset = buildLessonWordSet(lessonForText).filter((word) => fresh.has(word.hanzi));
+          setVocabWordSubset(subset.length ? subset : null);
+          setVocabWordIndex(0);
+          setStandaloneView(STANDALONE_VIEW.LESSON_VOCAB_WORDS);
+          setEnteredApp(false);
+          return;
+        }
+        if (step === 'ecriture') {
+          setStandaloneView(STANDALONE_VIEW.LESSON_WRITING_SETUP);
+          setEnteredApp(false);
+          return;
+        }
+        setLessonEvalFrom('');
+        setQuizAllowedTypes(null);
+        setLessonQuizResetKey((prev) => prev + 1);
+        setStandaloneView(STANDALONE_VIEW.LESSON_QUIZ);
+        setEnteredApp(false);
+      };
+      return withShell(
+        <LessonTrackPage
+          lesson={lessonForText}
+          packName={getPacks().find((pack) => pack.id === lessonForText.packId)?.name || ''}
+          progress={progress}
+          statuses={statuses}
+          onOpenStep={openTrackStep}
+        />,
+        {
+          crumbs: [{ label: 'Leçons', onClick: () => navigateTo(SCREEN.HUB_LESSONS) }, { label: lessonForText.title || 'Leçon' }],
+          scope: { type: 'lesson', lessonId: lessonForText.id },
+          activeHub: 'lessons',
+        },
+      );
+    }
     if (lessonForText) {
       return withShell(
         <LessonTextView
           shellHeader
+          initialLevel={onTrack ? trackText.level : 1}
+          focusVocabulary={onTrack && trackText.vocabulary}
           lesson={lessonForText}
           lessons={lessonOptions}
           profile={activeProfile}
@@ -1880,7 +1961,13 @@ export default function App() {
           onEditLesson={openLessonEditorForCurrentLesson}
         />,
         {
-          crumbs: [{ label: 'Leçons', onClick: () => navigateTo(SCREEN.HUB_LESSONS) }, { label: lessonForText.title || 'Leçon' }],
+          crumbs: onTrack
+            ? [
+              { label: 'Leçons', onClick: () => navigateTo(SCREEN.HUB_LESSONS) },
+              { label: lessonForText.title || 'Leçon', onClick: () => setTrackText(null) },
+              { label: `Texte ${trackText.level}` },
+            ]
+            : [{ label: 'Leçons', onClick: () => navigateTo(SCREEN.HUB_LESSONS) }, { label: lessonForText.title || 'Leçon' }],
           scope: { type: 'lesson', lessonId: lessonForText.id },
           activeHub: 'lessons',
           headerAction: {

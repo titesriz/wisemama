@@ -32,7 +32,9 @@ const charCount = (hanzi) => Array.from(String(hanzi || '')).filter((char) => HA
 // hidden as already taught) and its words, each once.
 function lessonEntries(lesson) {
   const hidden = new Set(lesson?.hiddenVocabulary || []);
-  const characters = (lesson?.characterRefs || []).filter((char) => !hidden.has(char));
+  // The stored lesson has characterRefs; once loaded (LessonsContext), cards.
+  const refs = lesson?.characterRefs?.length ? lesson.characterRefs : (lesson?.cards || []).map((card) => card?.hanzi);
+  const characters = refs.filter((char) => char && !hidden.has(char));
   const words = (lesson?.vocabularyRefs || []).map((ref) => (typeof ref === 'string' ? ref : ref?.hanzi)).filter(Boolean);
   const all = [...new Set([...characters, ...words])];
   const order = (lesson?.vocabularyOrder || []).filter((hanzi) => all.includes(hanzi));

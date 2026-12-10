@@ -49,3 +49,8 @@ test('hidden characters (taught in an earlier lesson) are never new', () => {
   assert.deepEqual(track[0].newCharacters, ['好']);
   assert.equal(track.length, 1);
 });
+
+test('a lesson as loaded by the app (cards, no characterRefs) has the same track', () => {
+  const loaded = { sourceText: '一二', cards: [{ hanzi: '一' }, { hanzi: '二' }], vocabularyRefs: [] };
+  assert.deepEqual(lessonTrack(loaded)[0].newCharacters, ['一', '二']);
+});

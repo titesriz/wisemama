@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { stepsDone, trackProgress } from './trackProgress.js';
+import { withVisit } from './trackVisits.js';
+
+const ALL = ['lire', 'vocabulaire', 'fiches', 'ecriture', 'evaluation', 'relire'];
+const text1 = { level: 1, newCharacters: ['一', '二'], newWords: [], toWrite: ['一', '二'], steps: ALL };
+const text2 = { level: 2, newCharacters: [], newWords: ['二十'], toWrite: [], steps: ['lire', 'vocabulaire', 'fiches', 'evaluation', 'relire'] };
+const mark = (hanzi) => ({ questionType: 'flashcard-mark', hanzi, mark: 'unsure', correct: false });
+
+test('nothing done: Continuer opens the first step of text 1', () => {
+  const { texts, current, next } = trackProgress([text1, text2]);
+  assert.equal(current, 0);
+  assert.deepEqual(next, { level: 1, step: 'lire' });
+  assert.equal(texts[0].complete, false);
+});
+
+test('fiches need a mark on every new item, « À revoir » included', () => {
+  assert.equal(stepsDone(text1, { events: [mark('一')] }).fiches, false);
+  assert.equal(stepsDone(text1, { events: [mark('一'), mark('二')] }).fiches, true);
+});
+
+test('writing needs each character written once, passed', () => {
+  const failed = { questionType: 'writing-facile', hanzi: '一', correct: false };
+  const passed = (hanzi) => ({ questionType: 'writing-dictee', hanzi, correct: true });
+  assert.equal(stepsDone(text1, { events: [failed, passed('二')] }).ecriture, false);
+  assert.equal(stepsDone(text1, { events: [passed('一'), passed('二')] }).ecriture, true);
+});
+
+test('visits mark Lire and Vocabulaire; Continuer goes to the next step not done', () => {
+  const visits = withVisit(withVisit({}, 'p', 'l', 1, 'lire', 5), 'p', 'l', 1, 'vocabulaire', 6).p.l;
+  const { next } = trackProgress([text1, text2], { visits });
+  assert.deepEqual(next, { level: 1, step: 'fiches' });
+});
+
+test('an Évaluation alone completes the text; a later one covers earlier texts', () => {
+  const one = trackProgress([text1, text2], { seriesRecords: [{ level: 1 }] });
+  assert.equal(one.texts[0].complete, true);
+  assert.deepEqual(one.next, { level: 2, step: 'lire' });
+  const two = trackProgress([text1, text2], { seriesRecords: [{ level: 2 }] });
+  assert.equal(two.current, -1);
+  assert.equal(two.next, null);
+  assert.equal(trackProgress([text1], { seriesRecords: [{}] }).texts[0].complete, false);
+});
+
+test('relire is the text-reading of this level only', () => {
+  const reading = { questionType: 'text-reading', level: 2, correct: true };
+  assert.equal(stepsDone(text1, { events: [reading] }).relire, false);
+  assert.equal(stepsDone(text2, { events: [reading] }).relire, true);
+});
