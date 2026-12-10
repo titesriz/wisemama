@@ -7,10 +7,14 @@
  * (decided by Anna, 2026-12-10: Notion wins, everywhere in the app).
  *
  *   node scripts/import-notion-lessons.mjs --pack eli --name "Leçons de Eli" --lessons 1,2,3,4
+ *   node scripts/import-notion-lessons.mjs --source hsk --pack hsk1-lessons
  *
  * --lessons: the « Ordre » of the Notion rows to import (default: every row
- * whose Statut is « Prête pour l'app »). Reads NOTION_API_KEY from .env.
- * Writes files only; review them with git diff, then commit.
+ * whose Statut is « Prête pour l'app »). --source hsk reads the database
+ * « Leçons HSK 1 — contenu à revoir » instead: its rows carry « Id app »,
+ * the id of the lesson already in the app, kept with its order. Reads
+ * NOTION_API_KEY from .env. Writes files only; review them with git diff,
+ * then commit.
  */
 
 import fs from 'node:fs';
@@ -19,7 +23,10 @@ import crypto from 'node:crypto';
 import { convert } from 'pinyin-pro';
 import { buildLesson, dictionaryGaps, parseLessonPage } from '../src/lib/notionLessonImport.js';
 
-const DATABASE_ID = '4313ae1f-2a6d-812d-b48a-c72d2e3f7412';
+const DATABASES = {
+  eli: { id: '4313ae1f-2a6d-812d-b48a-c72d2e3f7412', orderBase: 100 },
+  hsk: { id: '4323ae1f-2a6d-817a-98b9-fecb5a6f3d58', orderBase: 200 },
+};
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const file = (relative) => path.join(ROOT, relative);
 
@@ -84,8 +91,10 @@ const packId = arg('pack');
 const packName = arg('name');
 if (!packId) throw new Error('--pack is required');
 const wanted = arg('lessons') ? arg('lessons').split(',').map(Number) : null;
+const source = DATABASES[arg('source', 'eli')];
+if (!source) throw new Error(`--source: ${Object.keys(DATABASES).join(' or ')}`);
 
-const rows = (await notion('POST', `databases/${DATABASE_ID}/query`, { sorts: [{ property: 'Ordre', direction: 'ascending' }] })).results
+const rows = (await notion('POST', `databases/${source.id}/query`, { sorts: [{ property: 'Ordre', direction: 'ascending' }] })).results
   .filter((row) => (wanted ? wanted.includes(row.properties.Ordre.number) : row.properties.Statut.select?.name === "Prête pour l'app"));
 if (!rows.length) throw new Error('No Notion lesson to import');
 
@@ -102,13 +111,14 @@ let dictionariesChanged = false;
 for (const row of rows) {
   const ordre = row.properties.Ordre.number;
   const title = plain(row.properties['Leçon'].title);
-  const id = `lesson-${packId}-${ordre}`;
+  // The lesson already in the app keeps its id and order (« Id app »).
+  const id = plain(row.properties['Id app']?.rich_text) || `lesson-${packId}-${ordre}`;
   const parsed = parseLessonPage(await pageBlocks(row.id));
   const previous = existing.find((lesson) => lesson.id === id);
   const lesson = buildLesson(parsed, {
     id,
     globalLessonId: previous?.globalLessonId || stableUuid(id),
-    order: 100 + ordre,
+    order: previous?.order ?? source.orderBase + ordre,
     title,
     packId,
     now: previous?.createdDate || now,
