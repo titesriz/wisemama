@@ -1,0 +1,151 @@
+/**
+ * Notion lesson import: turns a lesson page of the Notion database
+ * « Leçons — contenu à revoir » into a pack lesson (src/data/packs/<id>.json).
+ * Anna writes the content in Notion; scripts/import-notion-lessons.mjs reads
+ * the pages and calls these pure functions, tested with `node --test`.
+ *
+ * A page is a list of sections, each opened by a heading:
+ *   « Texte 1 », « Texte 2 », « Texte 3 »  one paragraph = one line of text
+ *   « Vocabulaire »                        bullets « 字 · pinyin · français »
+ *   « Vocabulaire supplémentaire »         same, supplementary entries
+ * Other sections (Récapitulatif, Notes pour Claude) are ignored. A line or a
+ * vocabulary entry starting with 🗣️ is « à l'oral » only: kept in the
+ * lesson, out of what the child has to read, write or be evaluated on.
+ */
+
+export const ORAL_MARK = '🗣️';
+const HAN = /[㐀-鿿豈-﫿]/u;
+
+function hanChars(text) {
+  return Array.from(String(text || '')).filter((char) => HAN.test(char));
+}
+
+function unique(list) {
+  return [...new Set(list)];
+}
+
+function stripOral(text) {
+  const value = String(text || '').trim();
+  return value.startsWith(ORAL_MARK)
+    ? { oral: true, text: value.slice(ORAL_MARK.length).trim() }
+    : { oral: false, text: value };
+}
+
+/**
+ * blocks: [{ type: 'heading' | 'paragraph' | 'bullet', text }] in page order.
+ * Returns { texts: [t1, t2, t3], oralLines, entries }, entries being
+ * [{ hanzi, pinyin, french, supplementary, oral }] in Anna's order.
+ */
+export function parseLessonPage(blocks = []) {
+  const lines = [[], [], []];
+  const oralLines = [];
+  const entries = [];
+  let section = '';
+  for (const block of blocks) {
+    const raw = String(block?.text || '').trim();
+    if (block?.type === 'heading') {
+      section = raw;
+      continue;
+    }
+    if (!raw) continue;
+    const level = /^Texte ([123])$/.exec(section);
+    if (level && block.type === 'paragraph') {
+      const { oral, text } = stripOral(raw);
+      if (!text) continue;
+      lines[Number(level[1]) - 1].push(text);
+      if (oral) oralLines.push(text);
+      continue;
+    }
+    if (section.startsWith('Vocabulaire') && block.type === 'bullet') {
+      const { oral, text } = stripOral(raw);
+      const [hanzi = '', pinyin = '', ...rest] = text.split('·').map((part) => part.trim());
+      if (!hanChars(hanzi).length) continue;
+      if (entries.some((entry) => entry.hanzi === hanzi)) continue;
+      entries.push({
+        hanzi,
+        pinyin,
+        french: rest.join(' · ').trim(),
+        supplementary: section.startsWith('Vocabulaire supplémentaire'),
+        oral,
+      });
+    }
+  }
+  return { texts: lines.map((level) => level.join('\n')), oralLines, entries };
+}
+
+// Text level (1 to 3) where some hanzi first shows up; 1 when in none.
+function firstLevel(hanzi, texts) {
+  const index = texts.findIndex((text) => text.includes(hanzi));
+  return index >= 0 ? index + 1 : 1;
+}
+
+// A stable card id per character, independent of its position in the list.
+function cardId(lessonId, char) {
+  return `card-${lessonId}-u${char.codePointAt(0).toString(16)}`;
+}
+
+/**
+ * The pack lesson for a parsed page. meta: { id, globalLessonId, order,
+ * title, packId, now }.
+ *   characterRefs   the single-character entries (Anna's order), then the
+ *                   other characters of the words and texts (seen before)
+ *   hiddenVocabulary those other characters: in the texts and the cards,
+ *                   out of the lists, fiches, writing and dictation
+ *   vocabularyRefs  the words (2+ characters), with their text level
+ *   oralLines / oralVocabulary  the 🗣️ lines and entries
+ */
+export function buildLesson(parsed, meta) {
+  const { texts, oralLines, entries } = parsed;
+  const vocabChars = unique(entries.filter((entry) => hanChars(entry.hanzi).length === 1).map((entry) => entry.hanzi));
+  const allChars = unique([...entries.flatMap((entry) => hanChars(entry.hanzi)), ...texts.flatMap(hanChars)]);
+  const others = allChars.filter((char) => !vocabChars.includes(char));
+  const characterRefs = [...vocabChars, ...others];
+  const words = entries.filter((entry) => hanChars(entry.hanzi).length > 1);
+  return {
+    id: meta.id,
+    globalLessonId: meta.globalLessonId,
+    order: meta.order,
+    title: meta.title,
+    description: '',
+    sourceText: texts[0] || '',
+    extraLevels: texts.slice(1).map((sourceText) => ({ sourceText })).filter((_, i, all) => all.slice(i).some((level) => level.sourceText.trim())),
+    characterRefs,
+    vocabularyRefs: words.map((entry) => ({
+      hanzi: entry.hanzi,
+      supplementary: entry.supplementary,
+      level: firstLevel(entry.hanzi, texts),
+    })),
+    vocabularyOrder: entries.map((entry) => entry.hanzi),
+    hiddenVocabulary: others,
+    oralLines,
+    oralVocabulary: entries.filter((entry) => entry.oral).map((entry) => entry.hanzi),
+    notes: '',
+    sentenceAudios: [],
+    cardMap: Object.fromEntries(characterRefs.map((char) => [char, cardId(meta.id, char)])),
+    packId: meta.packId,
+    createdDate: meta.now,
+    lastUpdated: meta.now,
+  };
+}
+
+/**
+ * What the shared dictionaries are missing for these entries, and where
+ * Anna's meaning differs from theirs. characters: { hanzi: { french } },
+ * words: Map(hanzi -> { french }). Single characters are looked up in
+ * characters, words in words.
+ */
+export function dictionaryGaps(entries, characters, words) {
+  const missingCharacters = [];
+  const missingWords = [];
+  const differentMeanings = [];
+  for (const entry of entries) {
+    const single = hanChars(entry.hanzi).length === 1;
+    const known = single ? characters[entry.hanzi] : words.get(entry.hanzi);
+    if (!known) {
+      (single ? missingCharacters : missingWords).push(entry);
+    } else if (entry.french && String(known.french || '').trim() !== entry.french) {
+      differentMeanings.push({ hanzi: entry.hanzi, dictionary: known.french || '', notion: entry.french });
+    }
+  }
+  return { missingCharacters, missingWords, differentMeanings };
+}

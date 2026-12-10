@@ -232,6 +232,11 @@ function normalizeLesson(lesson, index = 0) {
     vocabularyOrder: Array.isArray(lesson?.vocabularyOrder) ? lesson.vocabularyOrder.filter((hanzi) => typeof hanzi === 'string') : [],
     // Characters Anna hid from the lists and fiches of this lesson ([hanzi]).
     hiddenVocabulary: Array.isArray(lesson?.hiddenVocabulary) ? lesson.hiddenVocabulary.filter((hanzi) => typeof hanzi === 'string') : [],
+    // « À l'oral » only (🗣️ in Notion): lines of the texts and vocabulary
+    // entries the child hears and repeats, out of what she must read,
+    // write or be evaluated on (scripts/import-notion-lessons.mjs).
+    oralLines: Array.isArray(lesson?.oralLines) ? lesson.oralLines.filter((line) => typeof line === 'string') : [],
+    oralVocabulary: Array.isArray(lesson?.oralVocabulary) ? lesson.oralVocabulary.filter((hanzi) => typeof hanzi === 'string') : [],
     packId: safeString(lesson?.packId, ''),
     published: Boolean(lesson?.published),
   };

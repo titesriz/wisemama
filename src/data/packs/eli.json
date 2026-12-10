@@ -1,0 +1,539 @@
+[
+  {
+    "id": "lesson-eli-1",
+    "globalLessonId": "570f345b-1e67-5ee2-a81a-3ef3e2bb5793",
+    "order": 101,
+    "title": "Leçon 1 - Les chiffres",
+    "description": "",
+    "sourceText": "一、二、三、 四、五、六、七、八、九、十。",
+    "extraLevels": [
+      {
+        "sourceText": "十一、十二、十三, 十四、十五、十六、十七、十八、十九、二十。\n十、二十、三十, 四十、五十、六十、七十、八十、九十。\n二十二、二十五。"
+      },
+      {
+        "sourceText": "一、二、三, 三、二、一。\n一、二、三、四、五、六、七。\n八、九、十,十、八、九。\n大家都来数一数。"
+      }
+    ],
+    "characterRefs": [
+      "一",
+      "二",
+      "三",
+      "四",
+      "五",
+      "六",
+      "七",
+      "八",
+      "九",
+      "十",
+      "大",
+      "家",
+      "都",
+      "来",
+      "数"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "十二",
+        "supplementary": true,
+        "level": 2
+      },
+      {
+        "hanzi": "十九",
+        "supplementary": true,
+        "level": 2
+      },
+      {
+        "hanzi": "二十",
+        "supplementary": true,
+        "level": 2
+      },
+      {
+        "hanzi": "三十",
+        "supplementary": true,
+        "level": 2
+      },
+      {
+        "hanzi": "二十二",
+        "supplementary": true,
+        "level": 2
+      },
+      {
+        "hanzi": "二十五",
+        "supplementary": true,
+        "level": 2
+      },
+      {
+        "hanzi": "大家",
+        "supplementary": true,
+        "level": 3
+      },
+      {
+        "hanzi": "数一数",
+        "supplementary": true,
+        "level": 3
+      }
+    ],
+    "vocabularyOrder": [
+      "一",
+      "二",
+      "三",
+      "四",
+      "五",
+      "六",
+      "七",
+      "八",
+      "九",
+      "十",
+      "十二",
+      "十九",
+      "二十",
+      "三十",
+      "二十二",
+      "二十五",
+      "大",
+      "家",
+      "大家",
+      "都",
+      "来",
+      "数",
+      "数一数"
+    ],
+    "hiddenVocabulary": [],
+    "oralLines": [
+      "大家都来数一数。"
+    ],
+    "oralVocabulary": [
+      "大",
+      "家",
+      "大家",
+      "都",
+      "来",
+      "数",
+      "数一数"
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "一": "card-lesson-eli-1-u4e00",
+      "二": "card-lesson-eli-1-u4e8c",
+      "三": "card-lesson-eli-1-u4e09",
+      "四": "card-lesson-eli-1-u56db",
+      "五": "card-lesson-eli-1-u4e94",
+      "六": "card-lesson-eli-1-u516d",
+      "七": "card-lesson-eli-1-u4e03",
+      "八": "card-lesson-eli-1-u516b",
+      "九": "card-lesson-eli-1-u4e5d",
+      "十": "card-lesson-eli-1-u5341",
+      "大": "card-lesson-eli-1-u5927",
+      "家": "card-lesson-eli-1-u5bb6",
+      "都": "card-lesson-eli-1-u90fd",
+      "来": "card-lesson-eli-1-u6765",
+      "数": "card-lesson-eli-1-u6570"
+    },
+    "packId": "eli",
+    "createdDate": "2026-12-10T06:55:42.425Z",
+    "lastUpdated": "2026-12-10T06:55:57.972Z"
+  },
+  {
+    "id": "lesson-eli-2",
+    "globalLessonId": "50ca4786-c95c-5237-a4f0-30601190aebc",
+    "order": 102,
+    "title": "Leçon 2 - Love language",
+    "description": "",
+    "sourceText": "我，你，他\n我，妳，她",
+    "extraLevels": [
+      {
+        "sourceText": "我爱你！\n我爱她！"
+      },
+      {
+        "sourceText": "我们，你们，他们, 她们"
+      }
+    ],
+    "characterRefs": [
+      "我",
+      "你",
+      "他",
+      "妳",
+      "她",
+      "爱",
+      "们"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "我爱你",
+        "supplementary": true,
+        "level": 2
+      },
+      {
+        "hanzi": "我们",
+        "supplementary": true,
+        "level": 3
+      },
+      {
+        "hanzi": "你们",
+        "supplementary": true,
+        "level": 3
+      },
+      {
+        "hanzi": "他们",
+        "supplementary": true,
+        "level": 3
+      },
+      {
+        "hanzi": "她们",
+        "supplementary": true,
+        "level": 3
+      }
+    ],
+    "vocabularyOrder": [
+      "我",
+      "你",
+      "他",
+      "妳",
+      "她",
+      "爱",
+      "我爱你",
+      "们",
+      "我们",
+      "你们",
+      "他们",
+      "她们"
+    ],
+    "hiddenVocabulary": [],
+    "oralLines": [],
+    "oralVocabulary": [],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "我": "card-lesson-eli-2-u6211",
+      "你": "card-lesson-eli-2-u4f60",
+      "他": "card-lesson-eli-2-u4ed6",
+      "妳": "card-lesson-eli-2-u59b3",
+      "她": "card-lesson-eli-2-u5979",
+      "爱": "card-lesson-eli-2-u7231",
+      "们": "card-lesson-eli-2-u4eec"
+    },
+    "packId": "eli",
+    "createdDate": "2026-12-10T06:55:42.425Z",
+    "lastUpdated": "2026-12-10T06:55:57.972Z"
+  },
+  {
+    "id": "lesson-eli-3",
+    "globalLessonId": "7cbbbcb5-f038-5a56-ad23-32682a1ba3e2",
+    "order": 103,
+    "title": "Leçon 3 - Bonjour",
+    "description": "",
+    "sourceText": "同学 : 老师您早!\n老师 : 你早!\n同学 : 老师您好!\n老师 : 你好!\n同学 : 老师再见!\n老师 : 再见!",
+    "extraLevels": [
+      {
+        "sourceText": "老师您早! 您早!\n老师您好! 您好!\n老师再见! 再见!\n同学你早! 你早!\n同学你好! 你好!\n同学再见! 再见!"
+      },
+      {
+        "sourceText": "老师早!\n学生早！\n小朋友们早！\n同学们早！"
+      }
+    ],
+    "characterRefs": [
+      "同",
+      "学",
+      "老",
+      "师",
+      "您",
+      "早",
+      "好",
+      "再",
+      "见",
+      "生",
+      "小",
+      "朋",
+      "友",
+      "你",
+      "们"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "同学",
+        "supplementary": false,
+        "level": 1
+      },
+      {
+        "hanzi": "老师",
+        "supplementary": false,
+        "level": 1
+      },
+      {
+        "hanzi": "您早",
+        "supplementary": false,
+        "level": 1
+      },
+      {
+        "hanzi": "你好",
+        "supplementary": false,
+        "level": 1
+      },
+      {
+        "hanzi": "再见",
+        "supplementary": false,
+        "level": 1
+      },
+      {
+        "hanzi": "学生",
+        "supplementary": true,
+        "level": 3
+      },
+      {
+        "hanzi": "小朋友",
+        "supplementary": true,
+        "level": 3
+      },
+      {
+        "hanzi": "同学们",
+        "supplementary": true,
+        "level": 3
+      }
+    ],
+    "vocabularyOrder": [
+      "同",
+      "学",
+      "同学",
+      "老",
+      "师",
+      "老师",
+      "您",
+      "早",
+      "您早",
+      "好",
+      "你好",
+      "再",
+      "见",
+      "再见",
+      "生",
+      "学生",
+      "小",
+      "朋",
+      "友",
+      "小朋友",
+      "同学们"
+    ],
+    "hiddenVocabulary": [
+      "你",
+      "们"
+    ],
+    "oralLines": [],
+    "oralVocabulary": [],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "同": "card-lesson-eli-3-u540c",
+      "学": "card-lesson-eli-3-u5b66",
+      "老": "card-lesson-eli-3-u8001",
+      "师": "card-lesson-eli-3-u5e08",
+      "您": "card-lesson-eli-3-u60a8",
+      "早": "card-lesson-eli-3-u65e9",
+      "好": "card-lesson-eli-3-u597d",
+      "再": "card-lesson-eli-3-u518d",
+      "见": "card-lesson-eli-3-u89c1",
+      "生": "card-lesson-eli-3-u751f",
+      "小": "card-lesson-eli-3-u5c0f",
+      "朋": "card-lesson-eli-3-u670b",
+      "友": "card-lesson-eli-3-u53cb",
+      "你": "card-lesson-eli-3-u4f60",
+      "们": "card-lesson-eli-3-u4eec"
+    },
+    "packId": "eli",
+    "createdDate": "2026-12-10T06:55:42.425Z",
+    "lastUpdated": "2026-12-10T06:55:57.972Z"
+  },
+  {
+    "id": "lesson-eli-4",
+    "globalLessonId": "a7bed521-7ef9-5dae-a1b3-8157eec2b358",
+    "order": 104,
+    "title": "Leçon 4 - La politesse",
+    "description": "",
+    "sourceText": "对不起！ 没关系。\n谢谢！ 不用谢。",
+    "extraLevels": [
+      {
+        "sourceText": "多谢，不用谢。"
+      },
+      {
+        "sourceText": "小朋友们有礼貌。\n时时刻刻要记牢。\n对不起，没关系。\n谢谢你，不客气。"
+      }
+    ],
+    "characterRefs": [
+      "对",
+      "不",
+      "起",
+      "没",
+      "关",
+      "系",
+      "谢",
+      "用",
+      "有",
+      "礼",
+      "貌",
+      "时",
+      "刻",
+      "要",
+      "记",
+      "牢",
+      "多",
+      "客",
+      "气",
+      "你",
+      "小",
+      "朋",
+      "友",
+      "们"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "对不起",
+        "supplementary": false,
+        "level": 1
+      },
+      {
+        "hanzi": "关系",
+        "supplementary": false,
+        "level": 1
+      },
+      {
+        "hanzi": "没关系",
+        "supplementary": false,
+        "level": 1
+      },
+      {
+        "hanzi": "不用",
+        "supplementary": false,
+        "level": 1
+      },
+      {
+        "hanzi": "不用谢",
+        "supplementary": false,
+        "level": 1
+      },
+      {
+        "hanzi": "礼貌",
+        "supplementary": true,
+        "level": 3
+      },
+      {
+        "hanzi": "时刻",
+        "supplementary": true,
+        "level": 3
+      },
+      {
+        "hanzi": "时时刻刻",
+        "supplementary": true,
+        "level": 3
+      },
+      {
+        "hanzi": "记牢",
+        "supplementary": true,
+        "level": 3
+      },
+      {
+        "hanzi": "多谢",
+        "supplementary": true,
+        "level": 2
+      },
+      {
+        "hanzi": "不客气",
+        "supplementary": true,
+        "level": 3
+      },
+      {
+        "hanzi": "谢谢你",
+        "supplementary": true,
+        "level": 3
+      }
+    ],
+    "vocabularyOrder": [
+      "对",
+      "不",
+      "起",
+      "对不起",
+      "没",
+      "关",
+      "系",
+      "关系",
+      "没关系",
+      "谢",
+      "用",
+      "不用",
+      "不用谢",
+      "有",
+      "礼",
+      "貌",
+      "礼貌",
+      "时",
+      "刻",
+      "时刻",
+      "时时刻刻",
+      "要",
+      "记",
+      "牢",
+      "记牢",
+      "多",
+      "多谢",
+      "客",
+      "气",
+      "不客气",
+      "谢谢你"
+    ],
+    "hiddenVocabulary": [
+      "你",
+      "小",
+      "朋",
+      "友",
+      "们"
+    ],
+    "oralLines": [
+      "小朋友们有礼貌。",
+      "时时刻刻要记牢。"
+    ],
+    "oralVocabulary": [
+      "有",
+      "礼",
+      "貌",
+      "礼貌",
+      "时",
+      "刻",
+      "时刻",
+      "时时刻刻",
+      "要",
+      "记",
+      "牢",
+      "记牢"
+    ],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "对": "card-lesson-eli-4-u5bf9",
+      "不": "card-lesson-eli-4-u4e0d",
+      "起": "card-lesson-eli-4-u8d77",
+      "没": "card-lesson-eli-4-u6ca1",
+      "关": "card-lesson-eli-4-u5173",
+      "系": "card-lesson-eli-4-u7cfb",
+      "谢": "card-lesson-eli-4-u8c22",
+      "用": "card-lesson-eli-4-u7528",
+      "有": "card-lesson-eli-4-u6709",
+      "礼": "card-lesson-eli-4-u793c",
+      "貌": "card-lesson-eli-4-u8c8c",
+      "时": "card-lesson-eli-4-u65f6",
+      "刻": "card-lesson-eli-4-u523b",
+      "要": "card-lesson-eli-4-u8981",
+      "记": "card-lesson-eli-4-u8bb0",
+      "牢": "card-lesson-eli-4-u7262",
+      "多": "card-lesson-eli-4-u591a",
+      "客": "card-lesson-eli-4-u5ba2",
+      "气": "card-lesson-eli-4-u6c14",
+      "你": "card-lesson-eli-4-u4f60",
+      "小": "card-lesson-eli-4-u5c0f",
+      "朋": "card-lesson-eli-4-u670b",
+      "友": "card-lesson-eli-4-u53cb",
+      "们": "card-lesson-eli-4-u4eec"
+    },
+    "packId": "eli",
+    "createdDate": "2026-12-10T06:55:42.425Z",
+    "lastUpdated": "2026-12-10T06:55:57.972Z"
+  }
+]
