@@ -8,9 +8,23 @@
 
 import { PROOFS_NEEDED, entryStatus, facetStatus, requiredFacets } from './acquisition.js';
 import { lessonTrack } from './lessonTrack.js';
+import { PACK_WRITING } from '../data/packWriting.js';
 
-// Packs whose lessons follow the track (LessonTrackPage).
-export const TRACK_PACK_IDS = new Set(['eli']);
+// Packs whose lessons follow the track (LessonTrackPage): manifest « track ».
+export const isTrackPack = (pack) => Boolean(pack?.track);
+
+/**
+ * lessonTrack / lessonAcquisition options for a lesson of its pack: when
+ * the pack has a writing list (manifest « writing », packWriting.js), the
+ * lesson's other characters are « à reconnaître ».
+ */
+export function trackOptions(lesson, pack) {
+  const list = PACK_WRITING[pack?.writing];
+  if (!list) return {};
+  const writable = new Set(list);
+  const refs = (lesson?.characterRefs || []).map((ref) => (typeof ref === 'string' ? ref : ref?.hanzi)).filter(Boolean);
+  return { recognizeOnly: [...new Set(refs)].filter((char) => !writable.has(char)) };
+}
 
 // How far a facet is: successes counted the way facetStatus counts them
 // (distinct exercises; plain successes for writing), at most PROOFS_NEEDED.

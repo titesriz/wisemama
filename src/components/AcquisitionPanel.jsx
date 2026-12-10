@@ -1,6 +1,7 @@
 import { Fragment, useMemo } from 'react';
 import { proofsFromEvents } from '../lib/acquisition.js';
-import { TRACK_PACK_IDS, lessonAcquisition } from '../lib/acquisitionReport.js';
+import { isTrackPack, lessonAcquisition, trackOptions } from '../lib/acquisitionReport.js';
+import { useLessons } from '../context/LessonsContext.jsx';
 import { getProfileEvents } from '../lib/quizLog.js';
 import { getSeriesRecords } from '../lib/seriesLog.js';
 import '../styles/lesson-track.css';
@@ -19,13 +20,16 @@ function facetCell(facet) {
 }
 
 export default function AcquisitionPanel({ profile, lessons = [] }) {
-  const trackLessons = lessons.filter((lesson) => TRACK_PACK_IDS.has(lesson.packId));
+  const { getPacks } = useLessons();
+  const packs = getPacks();
+  const packOf = (lesson) => packs.find((pack) => pack.id === lesson.packId);
+  const trackLessons = lessons.filter((lesson) => isTrackPack(packOf(lesson)));
   const reports = useMemo(() => {
     if (!profile?.id || !trackLessons.length) return [];
     const idToHanzi = Object.fromEntries(trackLessons.flatMap((lesson) => (lesson.cards || []).map((card) => [card.id, card.hanzi])));
     const evaluationSessionIds = trackLessons.flatMap((lesson) => getSeriesRecords(profile.id, lesson.id).map((record) => record.sessionId));
     const proofs = proofsFromEvents(getProfileEvents(profile.id), { idToHanzi, evaluationSessionIds });
-    return trackLessons.map((lesson) => ({ lesson, ...lessonAcquisition(lesson, proofs) }));
+    return trackLessons.map((lesson) => ({ lesson, ...lessonAcquisition(lesson, proofs, trackOptions(lesson, packOf(lesson))) }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile?.id, lessons]);
 

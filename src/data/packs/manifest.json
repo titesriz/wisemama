@@ -12,11 +12,13 @@
   {
     "id": "hsk1-lessons",
     "name": "HSK 1 – leçons",
-    "description": "Le nouveau HSK (2025), niveau 1 : ses caractères en 25 leçons, du plus simple au plus difficile."
+    "description": "Le nouveau HSK (2025), niveau 1 : ses caractères en 25 leçons, du plus simple au plus difficile.",
+    "writing": "hsk1-official"
   },
   {
     "id": "eli",
     "name": "Leçons de Eli",
-    "description": "Leçons écrites par Anna dans Notion."
+    "description": "Leçons écrites par Anna dans Notion.",
+    "track": true
   }
 ]

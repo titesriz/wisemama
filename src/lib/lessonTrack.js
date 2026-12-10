@@ -68,7 +68,7 @@ export function lessonTrack(lesson, options = {}) {
     const newWords = toLearn.filter((hanzi) => charCount(hanzi) > 1);
     learned.push(...toLearn);
     const somethingNew = toLearn.length > 0;
-    const writing = newCharacters.length > 0;
+    const writing = newCharacters.some((char) => !recognizeList.has(char));
     track.push({
       level: index + 1,
       text,

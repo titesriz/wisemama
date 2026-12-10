@@ -16,7 +16,7 @@ const lesson = {
   oralVocabulary: ['大', '家', '大家'],
 };
 
-test('text 1 introduces the characters, with all the pinyin and every step', () => {
+test('text 1 introduces the characters, in « Nouveaux » pinyin, with every step', () => {
   const [text1] = lessonTrack(lesson, { recognizeOnly: ['三'] });
   assert.equal(text1.pinyinMode, 'new');
   assert.deepEqual(text1.newCharacters, ['一', '二', '三', '十']);
@@ -53,4 +53,11 @@ test('hidden characters (taught in an earlier lesson) are never new', () => {
 test('a lesson as loaded by the app (cards, no characterRefs) has the same track', () => {
   const loaded = { sourceText: '一二', cards: [{ hanzi: '一' }, { hanzi: '二' }], vocabularyRefs: [] };
   assert.deepEqual(lessonTrack(loaded)[0].newCharacters, ['一', '二']);
+});
+
+test('a text whose new characters are all « à reconnaître » has no writing step', () => {
+  const [text1] = lessonTrack(lesson, { recognizeOnly: ['一', '二', '三', '十'] });
+  assert.deepEqual(text1.toWrite, []);
+  assert.equal(text1.steps.includes('ecriture'), false);
+  assert.equal(text1.steps.includes('fiches'), true);
 });

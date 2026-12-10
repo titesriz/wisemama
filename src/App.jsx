@@ -89,7 +89,7 @@ import { getDeckEvents, getProfileEvents, lastFlashcardMarks, logQuizEvent } fro
 import { getSeriesRecords } from './lib/seriesLog.js';
 // Packs whose lessons open on their track (LessonTrackPage) rather than
 // straight on the text.
-import { TRACK_PACK_IDS, knownBefore } from './lib/acquisitionReport.js';
+import { isTrackPack, knownBefore, trackOptions } from './lib/acquisitionReport.js';
 
 const appTitle = 'WiseMama - Apprendre le chinois';
 const progressStorageKey = 'wisemama-progress-v1';
@@ -1880,10 +1880,12 @@ export default function App() {
 
   if (!showFtue && lessonTextLessonId && standaloneView === STANDALONE_VIEW.NONE) {
     const lessonForText = lessonOptions.find((lesson) => lesson.id === lessonTextLessonId);
-    const onTrack = Boolean(lessonForText) && TRACK_PACK_IDS.has(lessonForText.packId);
+    const packForText = lessonForText ? getPacks().find((pack) => pack.id === lessonForText.packId) : null;
+    const onTrack = Boolean(lessonForText) && isTrackPack(packForText);
+    const trackOpts = trackOptions(lessonForText, packForText);
     if (onTrack && !trackText) {
       const profileId = activeProfile?.id;
-      const track = lessonTrack(lessonForText);
+      const track = lessonTrack(lessonForText, trackOpts);
       const seriesRecords = getSeriesRecords(profileId, lessonForText.id);
       const progress = trackProgress(track, {
         events: getDeckEvents(profileId, lessonForText.id),
@@ -1897,7 +1899,7 @@ export default function App() {
       });
       const statuses = {};
       track.forEach((text) => {
-        text.newCharacters.forEach((hanzi) => { statuses[hanzi] = entryStatus(proofs, hanzi).status; });
+        text.newCharacters.forEach((hanzi) => { statuses[hanzi] = entryStatus(proofs, hanzi, { recognizeOnly: text.recognizeOnly.includes(hanzi) }).status; });
         text.newWords.forEach((hanzi) => { statuses[hanzi] = entryStatus(proofs, hanzi, { word: true }).status; });
       });
       const openTrackStep = (level, step) => {
@@ -1939,7 +1941,7 @@ export default function App() {
       return withShell(
         <LessonTrackPage
           lesson={lessonForText}
-          packName={getPacks().find((pack) => pack.id === lessonForText.packId)?.name || ''}
+          packName={packForText?.name || ''}
           progress={progress}
           statuses={statuses}
           onOpenStep={openTrackStep}
@@ -1969,13 +1971,13 @@ export default function App() {
             return [...knownBefore(lessonForText, packLessons, proofs)];
           })() : null}
           vocabularyOnly={onTrack ? (() => {
-            const entry = lessonTrack(lessonForText).find((item) => item.level === trackText.level);
+            const entry = lessonTrack(lessonForText, trackOpts).find((item) => item.level === trackText.level);
             return entry ? [...entry.newCharacters, ...entry.newWords] : null;
           })() : null}
           onConfirmReading={onTrack && trackText.step === 'relire' ? () => {
             // A proof of reading for what was learned up to this text and is
             // in it (acquisition.js 'lecture'), never the 🗣️ entries.
-            const entry = lessonTrack(lessonForText).find((item) => item.level === trackText.level);
+            const entry = lessonTrack(lessonForText, trackOpts).find((item) => item.level === trackText.level);
             logQuizEvent({
               profileId: activeProfile?.id,
               deckId: lessonForText.id,
@@ -2351,7 +2353,7 @@ export default function App() {
         trackLevel={quizScope?.level || 0}
         onTrackRewrite={quizScope ? () => {
           // Fresh from the journal: the Évaluation just failed was recorded.
-          const rewrite = rewriteAfterFailure(lessonTrack(activeLesson), quizScope.level, getSeriesRecords(activeProfile?.id, activeLesson.id), getDeckEvents(activeProfile?.id, activeLesson.id));
+          const rewrite = rewriteAfterFailure(lessonTrack(activeLesson, trackOptions(activeLesson, getPacks().find((pack) => pack.id === activeLesson.packId))), quizScope.level, getSeriesRecords(activeProfile?.id, activeLesson.id), getDeckEvents(activeProfile?.id, activeLesson.id));
           if (!rewrite.length) return;
           setTrackScope({ lessonId: activeLesson.id, level: quizScope.level, kind: 'ecriture', hanzi: rewrite });
           setLessonTextLessonId(activeLesson.id);

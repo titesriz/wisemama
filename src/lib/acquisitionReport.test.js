@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { facetCount, knownBefore, lessonAcquisition } from './acquisitionReport.js';
+import { facetCount, isTrackPack, knownBefore, lessonAcquisition, trackOptions } from './acquisitionReport.js';
 
 const lesson = {
   sourceText: '一二',
@@ -43,4 +43,13 @@ test('knownBefore: what the earlier lessons of the pack made readable', () => {
   // 十二 read (a word: its characters count), 一 not yet, 三 in another pack.
   assert.deepEqual([...knownBefore(lesson2, [lesson1, lesson2, otherPack], proofs)].sort(), ['二', '十'].sort());
   assert.equal(knownBefore(lesson1, [lesson1, lesson2], proofs).size, 0);
+});
+
+test('pack rules: track flag, writing list makes the rest « à reconnaître »', () => {
+  assert.equal(isTrackPack({ id: 'eli', track: true }), true);
+  assert.equal(isTrackPack({ id: 'core' }), false);
+  const hskLesson = { characterRefs: ['爱', '吧', { hanzi: '八' }] };
+  // 爱 and 八 are 书写字 (hsk1-official), 吧 is not.
+  assert.deepEqual(trackOptions(hskLesson, { writing: 'hsk1-official' }), { recognizeOnly: ['吧'] });
+  assert.deepEqual(trackOptions(hskLesson, { id: 'eli', track: true }), {});
 });
