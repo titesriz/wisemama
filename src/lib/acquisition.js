@@ -16,8 +16,9 @@
  * don't count against it.
  *
  * What an item needs: a word, lire + signification (words are not
- * written); a character, the three, unless it is in the pack's Bonus list
- * (writing optional); an entry marked 🗣️, nothing (heard, not learned).
+ * written); a character, the three, unless it is « à reconnaître » in its
+ * pack (lire + signification, writing not required); a Bonus entry (🗣️ in
+ * Notion), nothing (shown, not required).
  *
  * Pure functions, tested with `node --test`.
  */
@@ -98,9 +99,9 @@ export function facetStatus(proofs, hanzi, facet) {
 }
 
 // The facets an entry needs: { word, bonus, oral } describe it.
-export function requiredFacets({ word = false, bonus = false, oral = false } = {}) {
+export function requiredFacets({ word = false, recognizeOnly = false, oral = false } = {}) {
   if (oral) return [];
-  if (word || bonus) return ['lire', 'signification'];
+  if (word || recognizeOnly) return ['lire', 'signification'];
   return FACETS;
 }
 

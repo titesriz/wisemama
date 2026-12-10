@@ -7,13 +7,15 @@
  *   vocabulaire   look at and listen to the new vocabulary
  *   fiches        sound + meaning of each new character and word
  *   ecriture      write and dictate the new characters (words are not
- *                 written; Bonus characters of the pack are optional)
+ *                 written; « à reconnaître » characters of the pack are
+ *                 optional to write)
  *   evaluation    on everything learned so far in the lesson
  *   relire        read the text again, then « Je sais lire sans pinyin »
  *
  * A text that brings nothing new skips vocabulaire, fiches and ecriture;
  * one that brings only words skips ecriture.
- * Entries marked 🗣️ (lesson.oralVocabulary) are heard, never learned:
+ * Bonus entries (marked 🗣️ in Notion, lesson.oralVocabulary / oralLines)
+ * are shown, never required:
  * out of fiches, writing and evaluation. Characters already taught in an
  * earlier lesson are not in the lesson's vocabulary (hiddenVocabulary).
  *
@@ -43,11 +45,13 @@ function lessonEntries(lesson) {
 
 /**
  * The track of one lesson: [{ level, text, pinyinMode, newCharacters,
- * newWords, oral, toWrite, bonus, evaluation, steps }], one per text.
- * options.bonus: the pack's Bonus characters (writing optional).
+ * newWords, oral (the Bonus entries), toWrite, recognizeOnly, evaluation,
+ * steps }], one per text.
+ * options.recognizeOnly: the pack's characters « à reconnaître » (read and
+ * understood, not required to write - e.g. HSK 认读字 outside 书写字).
  */
 export function lessonTrack(lesson, options = {}) {
-  const bonusList = new Set(options.bonus || []);
+  const recognizeList = new Set(options.recognizeOnly || []);
   const oralSet = new Set(lesson?.oralVocabulary || []);
   const texts = levelTexts(lesson);
   const entries = lessonEntries(lesson);
@@ -72,8 +76,8 @@ export function lessonTrack(lesson, options = {}) {
       newCharacters,
       newWords,
       oral,
-      toWrite: newCharacters.filter((char) => !bonusList.has(char)),
-      bonus: newCharacters.filter((char) => bonusList.has(char)),
+      toWrite: newCharacters.filter((char) => !recognizeList.has(char)),
+      recognizeOnly: newCharacters.filter((char) => recognizeList.has(char)),
       evaluation: [...learned],
       steps: TRACK_STEPS.filter((step) => (step === 'ecriture' ? writing : somethingNew || !LEARNING_STEPS.has(step))),
     });

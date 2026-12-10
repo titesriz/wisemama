@@ -53,7 +53,7 @@ test('writing: 3 successes without a model, failures in between do not matter', 
 test('what an entry needs, and its overall status', () => {
   assert.deepEqual(requiredFacets({}), ['lire', 'signification', 'ecrire']);
   assert.deepEqual(requiredFacets({ word: true }), ['lire', 'signification']);
-  assert.deepEqual(requiredFacets({ bonus: true }), ['lire', 'signification']);
+  assert.deepEqual(requiredFacets({ recognizeOnly: true }), ['lire', 'signification']);
   assert.deepEqual(requiredFacets({ oral: true }), []);
   assert.equal(entryStatus([], '狗').status, 'nouveau');
   assert.equal(entryStatus([], '大家', { oral: true }).status, 'oral');

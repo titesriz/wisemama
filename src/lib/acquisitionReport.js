@@ -22,11 +22,12 @@ export function facetCount(proofs, hanzi, facet) {
 
 /**
  * { items: [{ hanzi, level, kind, status, facets: { [facet]: { status,
- * count } } }], acquired, total } for one lesson. options.bonus: the
- * pack's Bonus characters. 🗣️ items are listed (status 'oral'), not counted.
+ * count } } }], acquired, total } for one lesson. options.recognizeOnly:
+ * the pack's characters « à reconnaître ». Bonus items (🗣️ in Notion) are
+ * listed (status 'oral'), not counted.
  */
 export function lessonAcquisition(lesson, proofs = [], options = {}) {
-  const bonus = new Set(options.bonus || []);
+  const recognizeOnly = new Set(options.recognizeOnly || []);
   const items = [];
   lessonTrack(lesson, options).forEach((text) => {
     const add = (hanzi, kind) => {
@@ -36,7 +37,7 @@ export function lessonAcquisition(lesson, proofs = [], options = {}) {
       );
       items.push({ hanzi, level: text.level, kind, status, facets: withCounts });
     };
-    text.newCharacters.forEach((hanzi) => add(hanzi, { bonus: bonus.has(hanzi) }));
+    text.newCharacters.forEach((hanzi) => add(hanzi, { recognizeOnly: recognizeOnly.has(hanzi) }));
     text.newWords.forEach((hanzi) => add(hanzi, { word: true }));
     text.oral.forEach((hanzi) => add(hanzi, { oral: true }));
   });

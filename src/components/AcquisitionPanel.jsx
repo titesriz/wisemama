@@ -10,7 +10,7 @@ import '../styles/lesson-track.css';
 // facets: Lire, Sens, Écrire, each « n/3 » or ✓.
 
 const FACET_LABELS = [['lire', 'Lire'], ['signification', 'Sens'], ['ecrire', 'Écrire']];
-const STATUS_LABELS = { acquis: 'acquis', 'a-revoir': 'à revoir', nouveau: 'nouveau', oral: '🗣️ oral' };
+const STATUS_LABELS = { acquis: 'acquis', 'a-revoir': 'à revoir', nouveau: 'nouveau', oral: '⭐ bonus' };
 
 function facetCell(facet) {
   if (!facet) return <td className="acq-cell is-none">—</td>;

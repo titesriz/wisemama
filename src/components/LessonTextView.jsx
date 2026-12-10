@@ -242,6 +242,15 @@ export default function LessonTextView({
     const baseText = currentLevelText || (currentLevel === 1 ? fallback : '');
     return segmentLessonText(baseText);
   }, [lesson?.cards, currentLevelText, currentLevel]);
+  // Bonus lines (🗣️ in Notion, lesson.oralLines): shown, never required -
+  // they keep their pinyin whatever the pinyin mode, so « Je sais lire sans
+  // pinyin » never asks for them.
+  const hanOnly = (text) => Array.from(String(text || '')).filter((char) => isChineseChar(char)).join('');
+  const bonusLines = useMemo(() => (lesson?.oralLines || []).map(hanOnly).filter(Boolean), [lesson?.oralLines]);
+  const isBonusSentence = (sentence) => {
+    const han = hanOnly(sentence);
+    return Boolean(han) && bonusLines.some((line) => line.includes(han));
+  };
   // The pinyin over each character, read in its sentence (不 bú before a
   // 4th tone, 长 in 长头发 cháng...), else the card's.
   const sentenceReadings = useMemo(
@@ -638,7 +647,8 @@ export default function LessonTextView({
             )}
             <div className="text-display">
               {sentences.map((sentence, sentenceIndex) => (
-                <div key={`${sentence}-${sentenceIndex}`} className="sentence-line">
+                <div key={`${sentence}-${sentenceIndex}`} className={`sentence-line${isBonusSentence(sentence) ? ' is-bonus' : ''}`}>
+                  {isBonusSentence(sentence) ? <span className="sentence-bonus-tag">⭐ Bonus</span> : null}
                   <div className="sentence-content">
                     {groupWithPunctuation(sentence).map((group) => (
                     <span key={`${sentenceIndex}-g${group.start}`} className="sentence-group">
@@ -659,7 +669,7 @@ export default function LessonTextView({
                       }
 
                       const status = getCharacterStatus(lesson.id, card, progressMap, seenCharsBeforeSet);
-                      const showPinyin = shouldShowPinyin(card, status);
+                      const showPinyin = isBonusSentence(sentence) || shouldShowPinyin(card, status);
                       const tooltip = [card?.french, card?.english].filter(Boolean).join(' · ');
 
                       let pinyinSlot = '\u00A0';

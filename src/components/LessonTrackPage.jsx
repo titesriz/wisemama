@@ -75,7 +75,7 @@ export default function LessonTrackPage({ lesson, packName = '', progress, statu
             </div>
             <p className="lesson-track-novel">
               {fresh.length ? <>Nouveau : <b lang="zh">{fresh.join(' ')}</b></> : 'Rien de nouveau à apprendre'}
-              {text.oral.length ? <> · 🗣️ à l'oral : <b lang="zh" className="is-oral">{text.oral.join(' ')}</b></> : null}
+              {text.oral.length ? <> · ⭐ Bonus : <b lang="zh" className="is-oral">{text.oral.join(' ')}</b></> : null}
             </p>
             <div className="lesson-track-steps">
               {STEP_ORDER.map((step) => {
