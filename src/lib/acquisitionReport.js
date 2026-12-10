@@ -60,6 +60,19 @@ export function lessonAcquisition(lesson, proofs = [], options = {}) {
 }
 
 /**
+ * What the earlier lessons of the pack taught (characters and words, not
+ * the Bonus), the previous lesson first: the review that tops up a short
+ * Évaluation (nextEvaluationItems). [{ lessonId, hanzi }]
+ */
+export function earlierLessonItems(lesson, lessons = []) {
+  const order = Number(lesson?.order);
+  return lessons
+    .filter((other) => other.id !== lesson?.id && (other.packId || '') === (lesson?.packId || '') && Number(other.order) < order)
+    .sort((a, b) => Number(b.order) - Number(a.order))
+    .flatMap((other) => lessonTrack(other).flatMap((text) => [...text.newCharacters, ...text.newWords]).map((hanzi) => ({ lessonId: other.id, hanzi })));
+}
+
+/**
  * The characters the child already reads, from the lessons before this one
  * in its pack (Anna, 2026-12-10: text 1 of lesson X opens with the pinyin of
  * what is new against lessons 1..X-1). A character counts when it, or a word

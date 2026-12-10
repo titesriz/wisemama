@@ -99,3 +99,14 @@ test('after a failed Évaluation, Écriture comes back on the missed characters'
   const passedAfter = { ...series(2, [['一', 1], ['二', 1], ['二十', 1]]), at: 200 };
   assert.deepEqual(rewriteAfterFailure([t1, t2], 2, [failed, passedAfter], []), []);
 });
+
+test('a short Évaluation is topped up with review, never with its own items twice', () => {
+  const short = { level: 1, evaluation: ['a', 'b', 'c'] };
+  assert.deepEqual(nextEvaluationItems(short, [], 5, (list) => list, ['x', 'a', 'y', 'z']), ['a', 'b', 'c', 'x', 'y']);
+  // Enough items of its own: no review.
+  const big = { level: 1, evaluation: ['a', 'b', 'c', 'd', 'e', 'f'] };
+  assert.deepEqual(nextEvaluationItems(big, [], 5, (list) => list, ['x']), ['a', 'b', 'c', 'd', 'e']);
+  // The review does not count for coverage.
+  const record = { level: 1, ok: 5, n: 5, q: ['a', 'b', 'c', 'x', 'y'].map((h) => [h, 't', h, 1, 0]) };
+  assert.deepEqual(evaluationCovered(short, [record]), ['a', 'b', 'c']);
+});

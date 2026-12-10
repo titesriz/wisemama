@@ -89,7 +89,7 @@ import { getDeckEvents, getProfileEvents, lastFlashcardMarks, logQuizEvent } fro
 import { getSeriesRecords } from './lib/seriesLog.js';
 // Packs whose lessons open on their track (LessonTrackPage) rather than
 // straight on the text.
-import { isTrackPack, knownBefore, trackOptions } from './lib/acquisitionReport.js';
+import { earlierLessonItems, isTrackPack, knownBefore, trackOptions } from './lib/acquisitionReport.js';
 
 const appTitle = 'WiseMama - Apprendre le chinois';
 const progressStorageKey = 'wisemama-progress-v1';
@@ -1931,7 +1931,14 @@ export default function App() {
           return;
         }
         // As many Évaluations as it takes: each asks first what is not covered yet.
-        setTrackScope({ lessonId: lessonForText.id, level, kind: 'evaluation', hanzi: nextEvaluationItems(text, seriesRecords, SERIES_LENGTH, (list) => [...list].sort(() => Math.random() - 0.5)) });
+        // A text with fewer than 5 items: topped up with the earlier lessons'
+        // (the previous one first, shuffled within each lesson).
+        const shuffle = (list) => [...list].sort(() => Math.random() - 0.5);
+        const earlier = earlierLessonItems(lessonForText, lessonOptions);
+        const lessonIds = [...new Set(earlier.map((item) => item.lessonId))];
+        const review = lessonIds.flatMap((id) => shuffle(earlier.filter((item) => item.lessonId === id).map((item) => item.hanzi)));
+        const hanzi = nextEvaluationItems(text, seriesRecords, SERIES_LENGTH, shuffle, review);
+        setTrackScope({ lessonId: lessonForText.id, level, kind: 'evaluation', hanzi, review: earlier.filter((item) => hanzi.includes(item.hanzi)) });
         setLessonEvalFrom('');
         setQuizAllowedTypes(null);
         setLessonQuizResetKey((prev) => prev + 1);
@@ -2366,7 +2373,16 @@ export default function App() {
         lessonTitle={activeLesson?.title}
         lesson={activeLesson}
         lessons={lessonOptions}
-        words={quizScopeSet ? lessonAllWords.filter((word) => quizScopeSet.has(word.hanzi)) : lessonAllWords}
+        words={quizScopeSet ? (() => {
+          const own = lessonAllWords.filter((word) => quizScopeSet.has(word.hanzi));
+          const ownHanzi = new Set(own.map((word) => word.hanzi));
+          // Review items from earlier lessons, with those lessons' cards.
+          const review = (quizScope.review || []).filter((item) => !ownHanzi.has(item.hanzi)).map((item) => {
+            const lesson = lessonOptions.find((entry) => entry.id === item.lessonId);
+            return lesson ? buildLessonWordSet(lesson).find((word) => word.hanzi === item.hanzi) : null;
+          }).filter(Boolean);
+          return [...own, ...review];
+        })() : lessonAllWords}
         // The wrong answers come from the whole lesson, not only the items asked.
         distractorWords={quizScopeSet ? lessonAllWords : null}
         allowedTypes={quizAllowedTypes || undefined}

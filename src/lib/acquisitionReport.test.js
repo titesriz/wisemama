@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { facetCount, isTrackPack, knownBefore, lessonAcquisition, trackOptions } from './acquisitionReport.js';
+import { earlierLessonItems, facetCount, isTrackPack, knownBefore, lessonAcquisition, trackOptions } from './acquisitionReport.js';
 
 const lesson = {
   sourceText: '一二',
@@ -52,4 +52,13 @@ test('pack rules: track flag, writing list makes the rest « à reconnaître »'
   // 爱 and 八 are 书写字 (hsk1-official), 吧 is not.
   assert.deepEqual(trackOptions(hskLesson, { writing: 'hsk1-official' }), { recognizeOnly: ['吧'] });
   assert.deepEqual(trackOptions(hskLesson, { id: 'eli', track: true }), {});
+});
+
+test('earlierLessonItems: earlier lessons of the pack, the previous one first, no Bonus', () => {
+  const l1 = { ...lesson, id: 'l1', packId: 'eli', order: 1 };
+  const l2 = { id: 'l2', packId: 'eli', order: 2, sourceText: '人', characterRefs: ['人'] };
+  const l3 = { id: 'l3', packId: 'eli', order: 3, sourceText: '大', characterRefs: ['大'] };
+  const items = earlierLessonItems(l3, [l1, l2, l3, { ...l2, id: 'other', packId: 'hsk' }]);
+  assert.deepEqual(items.map((item) => item.hanzi), ['人', '一', '二', '十二']);
+  assert.equal(items[0].lessonId, 'l2');
 });
