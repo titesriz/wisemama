@@ -135,8 +135,7 @@
 .acq-status.is-a-revoir { color: #b7791f; }
 .acq-status.is-nouveau, .acq-status.is-oral { color: var(--wm-color-text-soft); }
 
-/* A Bonus line of a lesson text (LessonTextView): shown with its pinyin,
-   never required. */
+/* A Bonus line of a lesson text (LessonTextView): shown, never required. */
 .sentence-line.is-bonus { position: relative; border-left: 3px solid var(--wm-color-secondary); padding-left: 10px; }
 .sentence-line.is-bonus .sentence-bonus-tag { grid-column: 1 / -1; }
 .sentence-bonus-tag { display: block; text-align: left; margin-bottom: 2px; font-size: 13px; font-weight: 600; color: #9a7b00; }

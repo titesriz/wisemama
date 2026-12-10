@@ -242,9 +242,8 @@ export default function LessonTextView({
     const baseText = currentLevelText || (currentLevel === 1 ? fallback : '');
     return segmentLessonText(baseText);
   }, [lesson?.cards, currentLevelText, currentLevel]);
-  // Bonus lines (🗣️ in Notion, lesson.oralLines): shown, never required -
-  // they keep their pinyin whatever the pinyin mode, so « Je sais lire sans
-  // pinyin » never asks for them.
+  // Bonus lines (🗣️ in Notion, lesson.oralLines): shown, never required;
+  // tagged « ⭐ Bonus » (their pinyin follows the text's mode).
   const hanOnly = (text) => Array.from(String(text || '')).filter((char) => isChineseChar(char)).join('');
   const bonusLines = useMemo(() => (lesson?.oralLines || []).map(hanOnly).filter(Boolean), [lesson?.oralLines]);
   const isBonusSentence = (sentence) => {
@@ -669,7 +668,7 @@ export default function LessonTextView({
                       }
 
                       const status = getCharacterStatus(lesson.id, card, progressMap, seenCharsBeforeSet);
-                      const showPinyin = isBonusSentence(sentence) || shouldShowPinyin(card, status);
+                      const showPinyin = shouldShowPinyin(card, status);
                       const tooltip = [card?.french, card?.english].filter(Boolean).join(' · ');
 
                       let pinyinSlot = '\u00A0';
