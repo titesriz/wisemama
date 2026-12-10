@@ -2,8 +2,9 @@
  * The learning track of a lesson, text by text (Anna, 2026-12-09/10).
  * For each of the lesson's texts (levels 1 to 3), the child goes through:
  *
- *   lire          read the text (pinyin: all for text 1; « Nouveaux » when
- *                 the text brings something new; none otherwise)
+ *   lire          read the text (pinyin « Nouveaux » for text 1 - against
+ *                 what earlier lessons made readable - and for a text that
+ *                 brings something new; none otherwise)
  *   vocabulaire   look at and listen to the new vocabulary
  *   fiches        sound + meaning of each new character and word
  *   ecriture      write and dictate the new characters (words are not
@@ -13,7 +14,8 @@
  *   relire        read the text again, then « Je sais lire sans pinyin »
  *
  * A text that brings nothing new skips vocabulaire, fiches and ecriture;
- * one that brings only words skips ecriture.
+ * one that brings only words skips ecriture; with nothing learned yet in
+ * the lesson (a text 1 of review only), there is no evaluation either.
  * Bonus entries (marked 🗣️ in Notion, lesson.oralVocabulary / oralLines)
  * are shown, never required:
  * out of fiches, writing and evaluation. Characters already taught in an
@@ -81,7 +83,11 @@ export function lessonTrack(lesson, options = {}) {
       toWrite: newCharacters.filter((char) => !recognizeList.has(char)),
       recognizeOnly: newCharacters.filter((char) => recognizeList.has(char)),
       evaluation: [...learned],
-      steps: TRACK_STEPS.filter((step) => (step === 'ecriture' ? writing : somethingNew || !LEARNING_STEPS.has(step))),
+      steps: TRACK_STEPS.filter((step) => {
+        if (step === 'ecriture') return writing;
+        if (step === 'evaluation') return learned.length > 0;
+        return somethingNew || !LEARNING_STEPS.has(step);
+      }),
     });
   });
   return track;

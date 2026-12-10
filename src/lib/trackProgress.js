@@ -19,7 +19,8 @@
  *                       ('text-reading' event with its level)
  *
  * The steps are free: the child may go straight to the Évaluation when she
- * already knows the text. So a text counts as done once its Évaluation is.
+ * already knows the text. So a text counts as done once its Évaluation is
+ * (once Relire is, for a text without Évaluation: nothing learned yet).
  *
  * Pure functions, tested with `node --test`.
  */
@@ -121,7 +122,8 @@ export function trackProgress(track = [], data = {}) {
     const withSteps = { ...entry, steps };
     const done = stepsDone(withSteps, { ...data, visits: data.visits?.[entry.level], rewrite });
     const covered = evaluationCovered(entry, data.seriesRecords).length;
-    return { ...withSteps, done, covered, rewrite, complete: done.evaluation };
+    const complete = steps.includes('evaluation') ? done.evaluation : done.relire;
+    return { ...withSteps, done, covered, rewrite, complete };
   });
   const current = texts.findIndex((text) => !text.complete);
   let next = null;
