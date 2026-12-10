@@ -2,8 +2,9 @@
  * Imports lessons Anna wrote in Notion (database « Leçons — contenu à
  * revoir ») into a pack file of the app (src/data/packs/<pack>.json), and
  * adds the pack to the manifest. Words and characters the shared
- * dictionaries don't have yet are added with Anna's pinyin and meaning;
- * meanings that differ from the dictionary are only reported.
+ * dictionaries don't have yet are added with Anna's pinyin and meaning,
+ * and where her meaning differs, hers replaces the dictionary's
+ * (decided by Anna, 2026-12-10: Notion wins, everywhere in the app).
  *
  *   node scripts/import-notion-lessons.mjs --pack eli --name "Leçons de Eli" --lessons 1,2,3,4
  *
@@ -117,7 +118,12 @@ for (const row of rows) {
   if (index >= 0) lessons[index] = lesson; else lessons.push(lesson);
 
   const gaps = dictionaryGaps(parsed.entries, characters, wordsByHanzi);
-  if (gaps.missingCharacters.length || gaps.missingWords.length) dictionariesChanged = true;
+  if (gaps.missingCharacters.length || gaps.missingWords.length || gaps.differentMeanings.length) dictionariesChanged = true;
+  for (const diff of gaps.differentMeanings) {
+    const target = characters[diff.hanzi] || wordsByHanzi.get(diff.hanzi);
+    target.french = diff.notion;
+    if (target.translation && typeof target.translation === 'object') target.translation.fr = diff.notion;
+  }
   for (const entry of gaps.missingCharacters) {
     characters[entry.hanzi] = { hanzi: entry.hanzi, pinyin: convert(entry.pinyin, { format: 'symbolToNum' }).replace(/\s+/g, ''), french: entry.french, english: '' };
   }
@@ -129,7 +135,7 @@ for (const row of rows) {
   report.push(`${title} → ${id}: ${lesson.characterRefs.length} caractères, ${lesson.vocabularyRefs.length} mots, ${lesson.oralVocabulary.length} à l'oral`);
   if (gaps.missingCharacters.length) report.push(`  caractères ajoutés au dictionnaire : ${gaps.missingCharacters.map((entry) => entry.hanzi).join(' ')}`);
   if (gaps.missingWords.length) report.push(`  mots ajoutés au dictionnaire : ${gaps.missingWords.map((entry) => entry.hanzi).join(' ')}`);
-  for (const diff of gaps.differentMeanings) report.push(`  sens différent ${diff.hanzi} : dictionnaire « ${diff.dictionary} » / Notion « ${diff.notion} »`);
+  for (const diff of gaps.differentMeanings) report.push(`  sens remplacé ${diff.hanzi} : « ${diff.dictionary} » → « ${diff.notion} »`);
 }
 
 lessons.sort((a, b) => a.order - b.order);
