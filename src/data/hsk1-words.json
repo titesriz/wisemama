@@ -1610,7 +1610,7 @@
   {
     "id": "那边",
     "hanzi": "那边",
-    "pinyin": "nà bian",
+    "pinyin": "nà biān",
     "english": "over there",
     "french": "là-bas",
     "hskLevel": 1
@@ -1626,7 +1626,7 @@
   {
     "id": "那里",
     "hanzi": "那里",
-    "pinyin": "nà li",
+    "pinyin": "nà lǐ",
     "english": "there; that place",
     "french": "là",
     "hskLevel": 1
@@ -2306,7 +2306,7 @@
   {
     "id": "多少",
     "hanzi": "多少",
-    "pinyin": "duō shǎo",
+    "pinyin": "duō shao",
     "english": "how many; how much",
     "french": "combien",
     "hskLevel": 1
@@ -2930,7 +2930,7 @@
   {
     "id": "东西",
     "hanzi": "东西",
-    "pinyin": "dōng xī",
+    "pinyin": "dōng xi",
     "english": "thing; object",
     "french": "chose; objet",
     "hskLevel": 1
@@ -3226,7 +3226,7 @@
   {
     "id": "学生",
     "hanzi": "学生",
-    "pinyin": "xué sheng",
+    "pinyin": "xué shēng",
     "english": "student",
     "french": "élève; étudiant",
     "hskLevel": 1
