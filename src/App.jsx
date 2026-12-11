@@ -1066,10 +1066,21 @@ export default function App() {
     </div>
   ) : null;
 
+  // « ▶ Parcours » in the header: the lesson shown (or the active one), when
+  // its pack has a track, from every screen but the track page itself.
+  const shellTrackAction = (shell) => {
+    if (shell?.onTrackPage) return null;
+    const lessonId = shell?.scope?.type === 'lesson' ? shell.scope.lessonId : activeLesson?.id;
+    const lesson = lessonOptions.find((entry) => entry.id === lessonId);
+    if (!lesson || !isTrackPack(getPacks().find((pack) => pack.id === lesson.packId))) return null;
+    return { label: `Parcours de ${lesson.title || 'la leçon'}`, onClick: () => openLessonTextView(lesson.id) };
+  };
+
   const withShell = (children, shell) => (
     <>
       <AppShell
         {...shell}
+        trackAction={shellTrackAction(shell)}
         onNavigate={navigateTo}
         onGoHome={goToLanding}
         profile={shellProfile}
@@ -1965,6 +1976,7 @@ export default function App() {
           onChangeLesson={() => navigateTo(SCREEN.HUB_LESSONS)}
         />,
         {
+          onTrackPage: true,
           crumbs: [{ label: 'Leçons', onClick: () => navigateTo(SCREEN.HUB_LESSONS) }, { label: lessonForText.title || 'Leçon' }],
           scope: { type: 'lesson', lessonId: lessonForText.id },
           activeHub: 'lessons',

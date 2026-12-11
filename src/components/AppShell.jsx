@@ -54,6 +54,9 @@ export default function AppShell({
   avatarOpen = false,
   onCloseAvatarEditor,
   headerAction = null,
+  // « ▶ Parcours »: back to the track of the lesson in progress, from
+  // anywhere (Anna's review of 2026-12-11). { label, onClick } or null.
+  trackAction = null,
   children,
 }) {
   const footerTargets = FOOTER_TARGETS[scope.type === 'lesson' ? 'lesson' : 'global'];
@@ -110,6 +113,17 @@ export default function AppShell({
             aria-label={headerAction.label}
           >
             {headerAction.icon}
+          </button>
+        ) : null}
+
+        {trackAction ? (
+          <button
+            type="button"
+            className="app-shell-track-btn ui-pressable"
+            onClick={() => leave(trackAction.onClick)}
+            title={trackAction.label}
+          >
+            ▶ Parcours
           </button>
         ) : null}
 

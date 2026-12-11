@@ -116,6 +116,22 @@
   cursor: pointer;
 }
 
+.app-shell-track-btn {
+  flex: 0 0 auto;
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--wm-radius-sm);
+  background: var(--wm-color-primary);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.app-shell-track-btn:focus-visible { outline: 3px solid var(--wm-color-info); outline-offset: 2px; }
+
 .app-shell-header-action {
   flex: 0 0 40px;
   width: 40px;
