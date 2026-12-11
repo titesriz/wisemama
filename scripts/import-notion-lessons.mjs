@@ -24,8 +24,10 @@ import { convert } from 'pinyin-pro';
 import { buildLesson, dictionaryGaps, parseLessonPage } from '../src/lib/notionLessonImport.js';
 
 const DATABASES = {
-  eli: { id: '4313ae1f-2a6d-812d-b48a-c72d2e3f7412', orderBase: 100 },
-  hsk: { id: '4323ae1f-2a6d-817a-98b9-fecb5a6f3d58', orderBase: 200 },
+  // eli: « Id app » there is the lesson of another pack it came from
+  // (core): never reused, the ids are lesson-eli-<Ordre>.
+  eli: { id: '4313ae1f-2a6d-812d-b48a-c72d2e3f7412', orderBase: 100, keepAppId: false },
+  hsk: { id: '4323ae1f-2a6d-817a-98b9-fecb5a6f3d58', orderBase: 200, keepAppId: true },
 };
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const file = (relative) => path.join(ROOT, relative);
@@ -112,7 +114,7 @@ for (const row of rows) {
   const ordre = row.properties.Ordre.number;
   const title = plain(row.properties['Leçon'].title);
   // The lesson already in the app keeps its id and order (« Id app »).
-  const id = plain(row.properties['Id app']?.rich_text) || `lesson-${packId}-${ordre}`;
+  const id = (source.keepAppId && plain(row.properties['Id app']?.rich_text)) || `lesson-${packId}-${ordre}`;
   const parsed = parseLessonPage(await pageBlocks(row.id));
   const previous = existing.find((lesson) => lesson.id === id);
   const lesson = buildLesson(parsed, {
