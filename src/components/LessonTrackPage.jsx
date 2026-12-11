@@ -3,7 +3,8 @@ import '../styles/lesson-track.css';
 // The track of a lesson, text by text (lessonTrack.js, trackProgress.js):
 // each text with what it brings, its six steps (done, next, to do, skipped)
 // and, for the text in progress, each new item with its status
-// (acquisition.js). The steps are free; « Continuer » opens the next one.
+// (acquisition.js). The steps are free; « Continuer » opens the next one,
+// and another lesson is always one tap away (Anna's review of 2026-12-11).
 
 const STEP_INFO = {
   lire: { icon: '📖', label: 'Lire' },
@@ -48,7 +49,7 @@ function nextLabel(text, step) {
   return `Texte ${text.level}`;
 }
 
-export default function LessonTrackPage({ lesson, packName = '', progress, statuses = {}, onOpenStep }) {
+export default function LessonTrackPage({ lesson, packName = '', progress, statuses = {}, onOpenStep, nextLesson = null, onOpenLesson, onChangeLesson }) {
   const { texts = [], current = -1, next = null } = progress || {};
   const nextText = next ? texts.find((text) => text.level === next.level) : null;
   return (
@@ -124,6 +125,19 @@ export default function LessonTrackPage({ lesson, packName = '', progress, statu
           </section>
         );
       })}
+
+      <div className="lesson-track-lessons">
+        {onChangeLesson ? (
+          <button type="button" className="lesson-track-lesson-btn ui-pressable" onClick={onChangeLesson}>
+            🗂️ Changer de leçon
+          </button>
+        ) : null}
+        {nextLesson && onOpenLesson ? (
+          <button type="button" className="lesson-track-lesson-btn ui-pressable" onClick={() => onOpenLesson(nextLesson.id)}>
+            Leçon suivante : {nextLesson.title || 'Leçon'} →
+          </button>
+        ) : null}
+      </div>
 
       {next ? (
         <button type="button" className="lesson-track-continue ui-pressable" onClick={() => onOpenStep?.(next.level, next.step)}>

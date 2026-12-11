@@ -119,6 +119,37 @@
 }
 .lesson-text-reading-check-btn:focus-visible { outline: 3px solid var(--wm-color-info); outline-offset: 2px; }
 
+/* Lire / Vocabulaire opened from the track: back, or on to the next step. */
+.lesson-text-track-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 20px 0 8px; }
+.lesson-text-track-back,
+.lesson-text-track-next {
+  border-radius: 16px;
+  padding: 14px 22px;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lesson-text-track-back { border: 2px solid var(--wm-color-border); background: var(--wm-color-surface); color: var(--wm-color-text-main); }
+.lesson-text-track-next { border: 0; background: var(--wm-color-primary); color: #fff; box-shadow: 0 6px 16px rgba(255, 107, 107, 0.3); }
+.lesson-text-track-back:focus-visible,
+.lesson-text-track-next:focus-visible { outline: 3px solid var(--wm-color-info); outline-offset: 2px; }
+
+/* The track page: another lesson, never blocked. */
+.lesson-track-lessons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 4px 0 16px; }
+.lesson-track-lesson-btn {
+  border: 2px solid var(--wm-color-border);
+  border-radius: 14px;
+  padding: 10px 18px;
+  background: var(--wm-color-surface);
+  color: var(--wm-color-text-main);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lesson-track-lesson-btn:focus-visible { outline: 3px solid var(--wm-color-info); outline-offset: 2px; }
+
 /* Espace parent: « Caractères acquis » (AcquisitionPanel.jsx). */
 .acq-help { margin: 0 0 12px; font-size: 14px; color: var(--wm-color-text-soft); }
 .acq-lesson { border: 1px solid var(--wm-color-border); border-radius: 14px; margin-bottom: 10px; background: var(--wm-color-surface); }
