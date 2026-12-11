@@ -6,6 +6,7 @@ import { useUiSounds } from '../hooks/useUiSounds.js';
 import { speakHanzi } from '../lib/ttsFallback.js';
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
 import { answerOf, buildSessionRounds, promptOf } from '../lib/quizEngine.js';
+import { promptFor } from '../lib/quizDecks.js';
 import { createSessionId, logQuizEvent } from '../lib/quizLog.js';
 import {
   SERIES_LENGTH,
@@ -144,7 +145,7 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
               return (
                 <li key={item.index} className={`series-item series-item-${item.correct ? 'ok' : 'ko'}`}>
                   <p className="series-question">
-                    <span className="series-number">{item.index + 1}.</span> {deck.prompts[type]}
+                    <span className="series-number">{item.index + 1}.</span> {promptFor(deck, type, word)}
                   </p>
                   <div className="series-prompt">{renderPrompt(item.round)}</div>
                   <p className="series-verdict">
@@ -191,7 +192,7 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
             return (
               <li key={index} className={`series-item ${answers.chosen[index] !== undefined ? 'series-item-done' : ''}`}>
                 <p className="series-question">
-                  <span className="series-number">{index + 1}.</span> {deck.prompts[type]}
+                  <span className="series-number">{index + 1}.</span> {promptFor(deck, type, round.correctWord)}
                 </p>
                 <div className="series-prompt">{renderPrompt(round)}</div>
                 <div className="series-options" role="radiogroup" aria-label={`Question ${index + 1}`}>

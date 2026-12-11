@@ -5,6 +5,7 @@ import { useUiSounds } from '../hooks/useUiSounds.js';
 import { speakHanzi } from '../lib/ttsFallback.js';
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
 import { answerOf, buildSessionRounds, promptOf } from '../lib/quizEngine.js';
+import { promptFor } from '../lib/quizDecks.js';
 import {
   createSessionId,
   filterBySession,
@@ -256,7 +257,7 @@ export default function QuizSession({ deck, profile, words = [], onBack, onGoHom
 
       <div className={`${p}-body`}>
         {shellHeader && deck.scoreInBody ? <div className={`${p}-score`}>{scoreLabel}</div> : null}
-        <p className={`${p}-prompt-label`}>{deck.prompts[type]}</p>
+        <p className={`${p}-prompt-label`}>{promptFor(deck, type, word)}</p>
 
         {prompt === 'translation' ? <div className={`${p}-translation-prompt`}>{word.french}</div> : null}
         {prompt === 'meaning' ? <div className={`${p}-hanzi-prompt`}>{word.french}</div> : null}

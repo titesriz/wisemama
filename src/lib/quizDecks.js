@@ -11,17 +11,33 @@ export const LESSON_QUIZ_ROUNDS = QUIZ_ROUNDS;
 const CHARACTER_TYPES = ['sound-to-char', 'char-to-translation', 'translation-to-char', 'sound-to-translation'];
 
 const CHARACTER_PROMPTS = {
-  'sound-to-char': 'Quel caractere correspond a ce son ?',
-  'char-to-translation': 'Quelle est la signification de ce caractere ?',
-  'translation-to-char': 'Quel caractere correspond a cette traduction ?',
+  'sound-to-char': 'Quel caractère correspond à ce son ?',
+  'char-to-translation': 'Quelle est la signification de ce caractère ?',
+  'translation-to-char': 'Quel caractère correspond à cette traduction ?',
   'sound-to-translation': 'Quelle est la signification de ce son ?',
 };
 
+// The same questions when the item asked is a word (2+ characters).
+const WORD_PROMPTS = {
+  'sound-to-char': 'Quel mot correspond à ce son ?',
+  'char-to-translation': 'Quelle est la signification de ce mot ?',
+  'translation-to-char': 'Quel mot correspond à cette traduction ?',
+};
+
+const HAN = /[㐀-鿿豈-﫿]/u;
+
+/** The question for one round: « ce mot » when the item asked is a word. */
+export function promptFor(deck, type, word) {
+  const isWord = Array.from(String(word?.hanzi || '')).filter((char) => HAN.test(char)).length > 1;
+  if (isWord && deck?.prompts === CHARACTER_PROMPTS && WORD_PROMPTS[type]) return WORD_PROMPTS[type];
+  return deck?.prompts?.[type] || '';
+}
+
 const CHARACTER_SHORT_LABELS = {
-  'sound-to-char': 'Son -> caractere',
-  'char-to-translation': 'Caractere -> traduction',
-  'translation-to-char': 'Traduction -> caractere',
-  'sound-to-translation': 'Son -> traduction',
+  'sound-to-char': 'Son → caractère',
+  'char-to-translation': 'Caractère → traduction',
+  'translation-to-char': 'Traduction → caractère',
+  'sound-to-translation': 'Son → traduction',
 };
 
 // Pinyin under the prompt for every type; the character too when only the
@@ -72,16 +88,16 @@ export const COLORS_DECK = {
   deckId: 'colors-deck',
   types: ['swatch-to-char', 'char-to-swatch', 'sound-to-char', 'sound-to-swatch'],
   prompts: {
-    'swatch-to-char': 'Quel caractere correspond a cette couleur ?',
-    'char-to-swatch': 'Quelle couleur correspond a ce caractere ?',
-    'sound-to-char': 'Quel caractere correspond a ce son ?',
-    'sound-to-swatch': 'Quelle couleur correspond a ce son ?',
+    'swatch-to-char': 'Quel caractère correspond à cette couleur ?',
+    'char-to-swatch': 'Quelle couleur correspond à ce caractère ?',
+    'sound-to-char': 'Quel caractère correspond à ce son ?',
+    'sound-to-swatch': 'Quelle couleur correspond à ce son ?',
   },
   shortLabels: {
-    'swatch-to-char': 'Couleur -> caractere',
-    'char-to-swatch': 'Caractere -> couleur',
-    'sound-to-char': 'Son -> caractere',
-    'sound-to-swatch': 'Son -> couleur',
+    'swatch-to-char': 'Couleur → caractère',
+    'char-to-swatch': 'Caractère → couleur',
+    'sound-to-char': 'Son → caractère',
+    'sound-to-swatch': 'Son → couleur',
   },
   session: { rounds: QUIZ_ROUNDS, noAdjacentRepeats: true },
   classPrefix: 'colors-quiz',
@@ -113,16 +129,16 @@ export function clothingDeck(words) {
     deckId: 'clothing-deck',
     types: iconDeckTypes(words),
     prompts: {
-      'sound-to-char': 'Quel caractere correspond a ce son ?',
-      'meaning-to-char': 'Quel caractere correspond a ce mot ?',
-      'icon-to-char': 'Quel caractere correspond a cette image ?',
-      'char-to-icon': 'Quelle image correspond a ce caractere ?',
+      'sound-to-char': 'Quel caractère correspond à ce son ?',
+      'meaning-to-char': 'Quel caractère correspond à ce mot ?',
+      'icon-to-char': 'Quel caractère correspond à cette image ?',
+      'char-to-icon': 'Quelle image correspond à ce caractère ?',
     },
     shortLabels: {
-      'sound-to-char': 'Son -> caractere',
-      'meaning-to-char': 'Sens -> caractere',
-      'icon-to-char': 'Image -> caractere',
-      'char-to-icon': 'Caractere -> image',
+      'sound-to-char': 'Son → caractère',
+      'meaning-to-char': 'Sens → caractère',
+      'icon-to-char': 'Image → caractère',
+      'char-to-icon': 'Caractère → image',
     },
     session: { rounds: QUIZ_ROUNDS, noAdjacentRepeats: true },
     classPrefix: 'colors-quiz',
@@ -138,16 +154,16 @@ export function radicalDeck(words) {
     deckId: 'radical-deck',
     types: iconDeckTypes(words),
     prompts: {
-      'sound-to-char': 'Quel radical correspond a ce son ?',
-      'meaning-to-char': 'Quel radical correspond a ce mot ?',
-      'icon-to-char': 'Quel radical correspond a cette image ?',
-      'char-to-icon': 'Quelle image correspond a ce radical ?',
+      'sound-to-char': 'Quel radical correspond à ce son ?',
+      'meaning-to-char': 'Quel radical correspond à ce mot ?',
+      'icon-to-char': 'Quel radical correspond à cette image ?',
+      'char-to-icon': 'Quelle image correspond à ce radical ?',
     },
     shortLabels: {
-      'sound-to-char': 'Son -> radical',
-      'meaning-to-char': 'Sens -> radical',
-      'icon-to-char': 'Image -> radical',
-      'char-to-icon': 'Radical -> image',
+      'sound-to-char': 'Son → radical',
+      'meaning-to-char': 'Sens → radical',
+      'icon-to-char': 'Image → radical',
+      'char-to-icon': 'Radical → image',
     },
     session: { rounds: QUIZ_ROUNDS, noAdjacentRepeats: true },
     classPrefix: 'colors-quiz',
