@@ -553,14 +553,14 @@
     ],
     "characterRefs": [
       "姓",
+      "什",
+      "么",
       "王",
       "天",
       "叫",
       "名",
       "字",
       "的",
-      "什",
-      "么",
       "几",
       "米",
       "老",
@@ -590,6 +590,8 @@
     ],
     "vocabularyOrder": [
       "姓",
+      "什",
+      "么",
       "什么",
       "王",
       "天",
@@ -601,8 +603,6 @@
       "几米"
     ],
     "hiddenVocabulary": [
-      "什",
-      "么",
       "几",
       "米",
       "老",
@@ -622,14 +622,14 @@
     "sentenceAudios": [],
     "cardMap": {
       "姓": "card-lesson-eli-5-u59d3",
+      "什": "card-lesson-eli-5-u4ec0",
+      "么": "card-lesson-eli-5-u4e48",
       "王": "card-lesson-eli-5-u738b",
       "天": "card-lesson-eli-5-u5929",
       "叫": "card-lesson-eli-5-u53eb",
       "名": "card-lesson-eli-5-u540d",
       "字": "card-lesson-eli-5-u5b57",
       "的": "card-lesson-eli-5-u7684",
-      "什": "card-lesson-eli-5-u4ec0",
-      "么": "card-lesson-eli-5-u4e48",
       "几": "card-lesson-eli-5-u51e0",
       "米": "card-lesson-eli-5-u7c73",
       "老": "card-lesson-eli-5-u8001",
@@ -642,7 +642,7 @@
     },
     "packId": "eli",
     "createdDate": "2026-12-11T02:06:59.414Z",
-    "lastUpdated": "2026-12-11T02:14:40.010Z"
+    "lastUpdated": "2026-12-11T02:49:06.371Z"
   },
   {
     "id": "lesson-eli-6",
