@@ -535,5 +535,104 @@
     "packId": "eli",
     "createdDate": "2026-12-10T06:55:42.425Z",
     "lastUpdated": "2026-12-10T07:25:47.309Z"
+  },
+  {
+    "id": "lesson-eli-5",
+    "globalLessonId": "68bf044f-923f-5dcc-a906-43656b745ec3",
+    "order": 105,
+    "title": "Leçon 5 - Se présenter",
+    "description": "",
+    "sourceText": "老师：你姓什么？\n王天一：我姓王。\n老师：你叫什么名字？\n王天一：我叫天一。",
+    "extraLevels": [
+      {
+        "sourceText": "你叫什么？ 我叫天一。\n他叫什么？ 他叫几米。\n我的名字叫天一。\n他的名字叫几米。"
+      },
+      {
+        "sourceText": "她姓什么？\n她姓王。\n她叫什么名字？\n她叫天一。"
+      }
+    ],
+    "characterRefs": [
+      "姓",
+      "王",
+      "天",
+      "叫",
+      "名",
+      "字",
+      "什",
+      "么",
+      "老",
+      "师",
+      "你",
+      "一",
+      "我",
+      "他",
+      "几",
+      "米",
+      "的",
+      "她"
+    ],
+    "vocabularyRefs": [
+      {
+        "hanzi": "什么",
+        "supplementary": false,
+        "level": 1
+      },
+      {
+        "hanzi": "名字",
+        "supplementary": false,
+        "level": 1
+      }
+    ],
+    "vocabularyOrder": [
+      "姓",
+      "什么",
+      "王",
+      "天",
+      "叫",
+      "名",
+      "字",
+      "名字"
+    ],
+    "hiddenVocabulary": [
+      "什",
+      "么",
+      "老",
+      "师",
+      "你",
+      "一",
+      "我",
+      "他",
+      "几",
+      "米",
+      "的",
+      "她"
+    ],
+    "oralLines": [],
+    "oralVocabulary": [],
+    "notes": "",
+    "sentenceAudios": [],
+    "cardMap": {
+      "姓": "card-lesson-eli-5-u59d3",
+      "王": "card-lesson-eli-5-u738b",
+      "天": "card-lesson-eli-5-u5929",
+      "叫": "card-lesson-eli-5-u53eb",
+      "名": "card-lesson-eli-5-u540d",
+      "字": "card-lesson-eli-5-u5b57",
+      "什": "card-lesson-eli-5-u4ec0",
+      "么": "card-lesson-eli-5-u4e48",
+      "老": "card-lesson-eli-5-u8001",
+      "师": "card-lesson-eli-5-u5e08",
+      "你": "card-lesson-eli-5-u4f60",
+      "一": "card-lesson-eli-5-u4e00",
+      "我": "card-lesson-eli-5-u6211",
+      "他": "card-lesson-eli-5-u4ed6",
+      "几": "card-lesson-eli-5-u51e0",
+      "米": "card-lesson-eli-5-u7c73",
+      "的": "card-lesson-eli-5-u7684",
+      "她": "card-lesson-eli-5-u5979"
+    },
+    "packId": "eli",
+    "createdDate": "2026-12-11T02:06:59.414Z",
+    "lastUpdated": "2026-12-11T02:06:59.414Z"
   }
 ]
