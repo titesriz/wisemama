@@ -3469,7 +3469,7 @@
     "hanzi": "几",
     "pinyin": "ji3",
     "pinyinNumbered": "ji3",
-    "french": "combien",
+    "french": "combien (petit nombre)",
     "english": "how many",
     "audioRecordings": [
       {
@@ -4224,7 +4224,7 @@
     "hanzi": "姐",
     "pinyin": "jie3",
     "pinyinNumbered": "jie3",
-    "french": "grande soeur",
+    "french": "grande sœur",
     "english": "big sister ",
     "audioRecordings": [],
     "images": [],
@@ -5221,7 +5221,7 @@
     "hanzi": "衬",
     "pinyin": "chen4",
     "pinyinNumbered": "chen4",
-    "french": "chemise (composant)",
+    "french": "doublure",
     "english": "shirt (component)",
     "audioRecordings": [],
     "images": [],
@@ -5245,7 +5245,7 @@
     "hanzi": "衫",
     "pinyin": "shan1",
     "pinyinNumbered": "shan1",
-    "french": "chemise; haut",
+    "french": "chemise, haut léger",
     "english": "shirt; top",
     "audioRecordings": [],
     "images": [],
@@ -7792,7 +7792,7 @@
     "hanzi": "还",
     "pinyin": "hái",
     "pinyinNumbered": "hái",
-    "french": "encore; aussi",
+    "french": "encore, aussi",
     "english": "still; also",
     "audioRecordings": [],
     "images": [],
@@ -9044,7 +9044,7 @@
     "hanzi": "两",
     "pinyin": "liǎng",
     "pinyinNumbered": "liǎng",
-    "french": "deux",
+    "french": "deux (devant un classificateur : 两岁, 两个)",
     "english": "two",
     "audioRecordings": [],
     "images": [],
@@ -14476,5 +14476,95 @@
     "decks": [],
     "traditional": "",
     "lastUpdated": "2026-12-02T21:38:42.741Z"
+  },
+  "胖": {
+    "hanzi": "胖",
+    "pinyin": "pang4",
+    "french": "gros",
+    "english": ""
+  },
+  "瘦": {
+    "hanzi": "瘦",
+    "pinyin": "shou4",
+    "french": "maigre",
+    "english": ""
+  },
+  "眼": {
+    "hanzi": "眼",
+    "pinyin": "yan3",
+    "french": "yeux",
+    "english": ""
+  },
+  "睛": {
+    "hanzi": "睛",
+    "pinyin": "jing1",
+    "french": "pupille",
+    "english": ""
+  },
+  "鼻": {
+    "hanzi": "鼻",
+    "pinyin": "bi2",
+    "french": "nez",
+    "english": ""
+  },
+  "嘴": {
+    "hanzi": "嘴",
+    "pinyin": "zui3",
+    "french": "bouche",
+    "english": ""
+  },
+  "巴": {
+    "hanzi": "巴",
+    "pinyin": "ba1",
+    "french": "joue",
+    "english": ""
+  },
+  "长": {
+    "hanzi": "长",
+    "pinyin": "chang2",
+    "french": "long",
+    "english": ""
+  },
+  "头": {
+    "hanzi": "头",
+    "pinyin": "tou2",
+    "french": "tete",
+    "english": ""
+  },
+  "发": {
+    "hanzi": "发",
+    "pinyin": "fa4",
+    "french": "cheveux (头发)",
+    "english": ""
+  },
+  "脸": {
+    "hanzi": "脸",
+    "pinyin": "lian3",
+    "french": "visage",
+    "english": ""
+  },
+  "短": {
+    "hanzi": "短",
+    "pinyin": "duan3",
+    "french": "court",
+    "english": ""
+  },
+  "圆": {
+    "hanzi": "圆",
+    "pinyin": "yuan2",
+    "french": "rond",
+    "english": ""
+  },
+  "脚": {
+    "hanzi": "脚",
+    "pinyin": "jiao3",
+    "french": "pied",
+    "english": ""
+  },
+  "尖": {
+    "hanzi": "尖",
+    "pinyin": "jian1",
+    "french": "pointu",
+    "english": ""
   }
 }

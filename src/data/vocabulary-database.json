@@ -1318,7 +1318,7 @@
     "hanzi": "奶奶",
     "pinyin": "nǎi nai",
     "traditional": "",
-    "french": "grand-mère (paternelle)",
+    "french": "grand-mère (côté papa)",
     "english": "(informal) grandma (paternal grandmother)",
     "appearsInLessons": [
       "lesson-1774430690827-wzys"
@@ -3472,7 +3472,7 @@
     "hanzi": "爷爷",
     "pinyin": "yé ye",
     "traditional": "爺爺",
-    "french": "grand-père (paternel)",
+    "french": "grand-père (côté papa)",
     "english": "(coll.) father's father",
     "appearsInLessons": [
       "lesson-1774430690827-wzys"
@@ -4893,7 +4893,7 @@
     "hanzi": "外婆",
     "pinyin": "wai4 po2",
     "traditional": "",
-    "french": "grand-mère maternelle",
+    "french": "grand-mère (côté maman)",
     "english": "maternal grandmother",
     "appearsInLessons": [
       "lesson-1774430690827-wzys"
@@ -4910,7 +4910,7 @@
     "hanzi": "外公",
     "pinyin": "wai4 gong1",
     "traditional": "",
-    "french": "grand-père maternel",
+    "french": "grand-père (côté maman)",
     "english": "maternal grandfather",
     "appearsInLessons": [
       "lesson-1774430690827-wzys"
@@ -5564,6 +5564,216 @@
     ],
     "sources": [
       "lesson:lesson-eli-5"
+    ]
+  },
+  {
+    "id": "橙色",
+    "hanzi": "橙色",
+    "pinyin": "chéng sè",
+    "traditional": "",
+    "french": "orange",
+    "english": "",
+    "appearsInLessons": [
+      "lesson-eli-8"
+    ],
+    "sources": [
+      "lesson:lesson-eli-8"
+    ]
+  },
+  {
+    "id": "紫色",
+    "hanzi": "紫色",
+    "pinyin": "zǐ sè",
+    "traditional": "",
+    "french": "violet",
+    "english": "",
+    "appearsInLessons": [
+      "lesson-eli-8"
+    ],
+    "sources": [
+      "lesson:lesson-eli-8"
+    ]
+  },
+  {
+    "id": "绿色",
+    "hanzi": "绿色",
+    "pinyin": "lǜ sè",
+    "traditional": "",
+    "french": "vert",
+    "english": "",
+    "appearsInLessons": [
+      "lesson-eli-8"
+    ],
+    "sources": [
+      "lesson:lesson-eli-8"
+    ]
+  },
+  {
+    "id": "灰色",
+    "hanzi": "灰色",
+    "pinyin": "huī sè",
+    "traditional": "",
+    "french": "gris",
+    "english": "",
+    "appearsInLessons": [
+      "lesson-eli-8"
+    ],
+    "sources": [
+      "lesson:lesson-eli-8"
+    ]
+  },
+  {
+    "id": "棕色",
+    "hanzi": "棕色",
+    "pinyin": "zōng sè",
+    "traditional": "",
+    "french": "brun, marron",
+    "english": "",
+    "appearsInLessons": [
+      "lesson-eli-8"
+    ],
+    "sources": [
+      "lesson:lesson-eli-8"
+    ]
+  },
+  {
+    "id": "石头",
+    "hanzi": "石头",
+    "pinyin": "shí tou",
+    "traditional": "",
+    "french": "pierre, caillou",
+    "english": "",
+    "appearsInLessons": [
+      "lesson-eli-8"
+    ],
+    "sources": [
+      "lesson:lesson-eli-8"
+    ]
+  },
+  {
+    "id": "眼睛",
+    "hanzi": "眼睛",
+    "pinyin": "yǎn jing",
+    "traditional": "",
+    "french": "yeux",
+    "english": "",
+    "appearsInLessons": [
+      "lesson-eli-10"
+    ],
+    "sources": [
+      "lesson:lesson-eli-10"
+    ]
+  },
+  {
+    "id": "鼻子",
+    "hanzi": "鼻子",
+    "pinyin": "bí zi",
+    "traditional": "",
+    "french": "nez",
+    "english": "",
+    "appearsInLessons": [
+      "lesson-eli-10"
+    ],
+    "sources": [
+      "lesson:lesson-eli-10"
+    ]
+  },
+  {
+    "id": "嘴巴",
+    "hanzi": "嘴巴",
+    "pinyin": "zuǐ ba",
+    "traditional": "",
+    "french": "bouche",
+    "english": "",
+    "appearsInLessons": [
+      "lesson-eli-10"
+    ],
+    "sources": [
+      "lesson:lesson-eli-10"
+    ]
+  },
+  {
+    "id": "头发",
+    "hanzi": "头发",
+    "pinyin": "tóu fa",
+    "traditional": "",
+    "french": "cheveux",
+    "english": "",
+    "appearsInLessons": [
+      "lesson-eli-10"
+    ],
+    "sources": [
+      "lesson:lesson-eli-10"
+    ]
+  },
+  {
+    "id": "耳朵",
+    "hanzi": "耳朵",
+    "pinyin": "ěr duo",
+    "traditional": "",
+    "french": "oreille",
+    "english": "",
+    "appearsInLessons": [
+      "lesson-eli-10"
+    ],
+    "sources": [
+      "lesson:lesson-eli-10"
+    ]
+  },
+  {
+    "id": "大象",
+    "hanzi": "大象",
+    "pinyin": "dà xiàng",
+    "traditional": "",
+    "french": "éléphant",
+    "english": "",
+    "appearsInLessons": [
+      "lesson-eli-11"
+    ],
+    "sources": [
+      "lesson:lesson-eli-11"
+    ]
+  },
+  {
+    "id": "老虎",
+    "hanzi": "老虎",
+    "pinyin": "lǎo hǔ",
+    "traditional": "",
+    "french": "tigre",
+    "english": "",
+    "appearsInLessons": [
+      "lesson-eli-11"
+    ],
+    "sources": [
+      "lesson:lesson-eli-11"
+    ]
+  },
+  {
+    "id": "狮子",
+    "hanzi": "狮子",
+    "pinyin": "shī zi",
+    "traditional": "",
+    "french": "lion",
+    "english": "",
+    "appearsInLessons": [
+      "lesson-eli-11"
+    ],
+    "sources": [
+      "lesson:lesson-eli-11"
+    ]
+  },
+  {
+    "id": "乌龟",
+    "hanzi": "乌龟",
+    "pinyin": "wū guī",
+    "traditional": "",
+    "french": "tortue",
+    "english": "",
+    "appearsInLessons": [
+      "lesson-eli-11"
+    ],
+    "sources": [
+      "lesson:lesson-eli-11"
     ]
   }
 ]
