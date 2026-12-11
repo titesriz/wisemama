@@ -545,7 +545,7 @@
     "sourceText": "老师：你姓什么？\n王天一：我姓王。\n老师：你叫什么名字？\n王天一：我叫天一。",
     "extraLevels": [
       {
-        "sourceText": "你叫什么？ 我叫天一。\n他叫什么？ 他叫几米。\n我的名字叫天一。\n他的名字叫几米。"
+        "sourceText": "你叫什么？我叫天一。\n他叫什么？他叫几米。\n我的名字叫天一。\n他的名字叫几米。"
       },
       {
         "sourceText": "她姓什么？\n她姓王。\n她叫什么名字？\n她叫天一。"
@@ -558,17 +558,17 @@
       "叫",
       "名",
       "字",
+      "的",
       "什",
       "么",
+      "几",
+      "米",
       "老",
       "师",
       "你",
       "一",
       "我",
       "他",
-      "几",
-      "米",
-      "的",
       "她"
     ],
     "vocabularyRefs": [
@@ -581,6 +581,11 @@
         "hanzi": "名字",
         "supplementary": false,
         "level": 1
+      },
+      {
+        "hanzi": "几米",
+        "supplementary": true,
+        "level": 2
       }
     ],
     "vocabularyOrder": [
@@ -591,24 +596,28 @@
       "叫",
       "名",
       "字",
-      "名字"
+      "名字",
+      "的",
+      "几米"
     ],
     "hiddenVocabulary": [
       "什",
       "么",
+      "几",
+      "米",
       "老",
       "师",
       "你",
       "一",
       "我",
       "他",
-      "几",
-      "米",
-      "的",
       "她"
     ],
     "oralLines": [],
-    "oralVocabulary": [],
+    "oralVocabulary": [
+      "的",
+      "几米"
+    ],
     "notes": "",
     "sentenceAudios": [],
     "cardMap": {
@@ -618,21 +627,21 @@
       "叫": "card-lesson-eli-5-u53eb",
       "名": "card-lesson-eli-5-u540d",
       "字": "card-lesson-eli-5-u5b57",
+      "的": "card-lesson-eli-5-u7684",
       "什": "card-lesson-eli-5-u4ec0",
       "么": "card-lesson-eli-5-u4e48",
+      "几": "card-lesson-eli-5-u51e0",
+      "米": "card-lesson-eli-5-u7c73",
       "老": "card-lesson-eli-5-u8001",
       "师": "card-lesson-eli-5-u5e08",
       "你": "card-lesson-eli-5-u4f60",
       "一": "card-lesson-eli-5-u4e00",
       "我": "card-lesson-eli-5-u6211",
       "他": "card-lesson-eli-5-u4ed6",
-      "几": "card-lesson-eli-5-u51e0",
-      "米": "card-lesson-eli-5-u7c73",
-      "的": "card-lesson-eli-5-u7684",
       "她": "card-lesson-eli-5-u5979"
     },
     "packId": "eli",
     "createdDate": "2026-12-11T02:06:59.414Z",
-    "lastUpdated": "2026-12-11T02:06:59.414Z"
+    "lastUpdated": "2026-12-11T02:14:40.010Z"
   }
 ]
