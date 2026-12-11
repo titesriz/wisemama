@@ -81,9 +81,12 @@
 
 .lesson-track-continue {
   position: fixed;
-  left: 50%;
+  /* Centered without transform: .ui-pressable's hover/press transform
+     would replace it (the button jumped right on each tap, iPad). */
+  left: 0;
+  right: 0;
+  margin-inline: auto;
   bottom: calc(var(--shell-footer-h, 72px) + env(safe-area-inset-bottom, 0px) + 14px);
-  transform: translateX(-50%);
   width: min(740px, calc(100% - 40px));
   border: 0;
   border-radius: 18px;
