@@ -81,6 +81,7 @@ import ParentSpacePage from './components/ParentSpacePage.jsx';
 import { loadLastActivity, saveLastActivity } from './lib/lastActivity.js';
 import { useActiveTime } from './hooks/useActiveTime.js';
 import LessonTrackPage from './components/LessonTrackPage.jsx';
+import { getLessonsByOrder } from './utils/lessons/lessonOrder.js';
 import { lessonTrack } from './lib/lessonTrack.js';
 import { nextEvaluationItems, rewriteAfterFailure, stepScope, trackProgress } from './lib/trackProgress.js';
 import { getTrackVisits, recordTrackVisit } from './lib/trackVisits.js';
@@ -1949,6 +1950,9 @@ export default function App() {
         setStandaloneView(STANDALONE_VIEW.LESSON_QUIZ);
         setEnteredApp(false);
       };
+      // Another lesson is always one tap away: the pack's next one, or the list.
+      const packLessons = getLessonsByOrder(lessonOptions.filter((lesson) => lesson.packId === lessonForText.packId));
+      const nextLesson = packLessons[packLessons.findIndex((lesson) => lesson.id === lessonForText.id) + 1] || null;
       return withShell(
         <LessonTrackPage
           lesson={lessonForText}
@@ -1956,6 +1960,9 @@ export default function App() {
           progress={progress}
           statuses={statuses}
           onOpenStep={openTrackStep}
+          nextLesson={nextLesson}
+          onOpenLesson={openLessonTextView}
+          onChangeLesson={() => navigateTo(SCREEN.HUB_LESSONS)}
         />,
         {
           crumbs: [{ label: 'Leçons', onClick: () => navigateTo(SCREEN.HUB_LESSONS) }, { label: lessonForText.title || 'Leçon' }],

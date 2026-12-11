@@ -4539,6 +4539,18 @@ body {
   font-size: 3rem;
 }
 
+.module-discover-step {
+  margin: 8px 0 0;
+  text-align: center;
+  color: #636e72;
+  font-size: 15px;
+}
+
+.module-study-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .module-study-actions.module-study-actions-single {
   grid-template-columns: 1fr;
 }
