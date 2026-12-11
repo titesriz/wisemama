@@ -10,10 +10,14 @@ export default function LessonSelectionPage({
   onBack,
   shellHeader = false,
 }) {
-  const [expandedPackIds, setExpandedPackIds] = useState([]);
   const sortedLessons = getLessonsByOrder(lessons);
   const resumeLesson = sortedLessons.find((lesson) => lesson.id === activeLessonId) || sortedLessons[0] || null;
-  const otherLessons = sortedLessons.filter((lesson) => lesson.id !== resumeLesson?.id);
+  // The lesson in progress stays in its pack too, marked « Reprendre »
+  // (Anna's review of 2026-12-11), and its pack opens already expanded.
+  const otherLessons = sortedLessons;
+  const [expandedPackIds, setExpandedPackIds] = useState(() => (
+    resumeLesson ? [resumeLesson.packId || '__unpacked'] : []
+  ));
 
   // Only packs the account currently has switched on in Espace parent show up
   // here - a disabled pack's lessons stay reachable from the editor, just not
@@ -96,9 +100,10 @@ export default function LessonSelectionPage({
                         <button
                           key={lesson.id}
                           type="button"
-                          className={`lesson-select-card ui-pressable ${activeLessonId === lesson.id ? 'active' : ''}`}
+                          className={`lesson-select-card ui-pressable ${resumeLesson?.id === lesson.id ? 'active' : ''}`}
                           onClick={() => onSelectLesson?.(lesson.id)}
                         >
+                          {resumeLesson?.id === lesson.id ? <span className="lesson-select-resume-tag">▶ Reprendre</span> : null}
                           <strong>{lesson.order ? `${lesson.order}. ` : ''}{lesson.title || 'Leçon sans titre'}</strong>
                           <span>{lesson.cards?.length || 0} fiches</span>
                         </button>
