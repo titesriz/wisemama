@@ -289,3 +289,17 @@
   gap: 8px;
   margin-top: 6px;
 }
+
+/* Writing inside the shell: the shell header and footer take ~136px, the
+   writing screen's own strip and Préc/Suiv bar ~230px more. On a short
+   screen (iPad in landscape) the 500px board pushed Préc/Suiv under the
+   footer; cap it to the height left. The page itself needs no full
+   viewport height here. */
+.app-shell-main .writing-canvas-container {
+  max-width: max(280px, calc(100vh - 400px));
+  max-width: max(280px, calc(100dvh - 400px));
+}
+
+.app-shell-main .writing-only-page {
+  min-height: 0;
+}
