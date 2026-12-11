@@ -59,3 +59,19 @@ test('dictionaryGaps lists what is missing and where meanings differ', () => {
   assert.deepEqual(gaps.missingWords.map((entry) => entry.hanzi), ['大家']);
   assert.deepEqual(gaps.differentMeanings, [{ hanzi: '二', dictionary: 'deux (2)', notion: 'deux' }]);
 });
+
+test('⭐ lines and the « Bonus » section are Bonus, like 🗣️', () => {
+  const parsed = parseLessonPage([
+    { type: 'heading', text: 'Texte 1' },
+    { type: 'paragraph', text: '我家有四口人。' },
+    { type: 'paragraph', text: '⭐妈妈的妈妈是外婆。' },
+    { type: 'heading', text: 'Vocabulaire' },
+    { type: 'bullet', text: '家 · jiā · famille' },
+    { type: 'heading', text: 'Bonus ' },
+    { type: 'bullet', text: '外婆 · wài pó · grand-mère' },
+    { type: 'bullet', text: '⭐气球 · qì qiú · ballon' },
+  ]);
+  assert.deepEqual(parsed.texts[0].split(String.fromCharCode(10)), ['我家有四口人。', '妈妈的妈妈是外婆。']);
+  assert.deepEqual(parsed.oralLines, ['妈妈的妈妈是外婆。']);
+  assert.deepEqual(parsed.entries.map((entry) => [entry.hanzi, entry.oral]), [['家', false], ['外婆', true], ['气球', true]]);
+});

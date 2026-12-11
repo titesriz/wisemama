@@ -8,12 +8,16 @@
  *   « Texte 1 », « Texte 2 », « Texte 3 »  one paragraph = one line of text
  *   « Vocabulaire »                        bullets « 字 · pinyin · français »
  *   « Vocabulaire supplémentaire »         same, supplementary entries
+ *   « Bonus »                              same, Bonus entries
  * Other sections (Récapitulatif, Notes pour Claude) are ignored. A line or a
- * vocabulary entry starting with 🗣️ is « à l'oral » only: kept in the
- * lesson, out of what the child has to read, write or be evaluated on.
+ * vocabulary entry starting with ⭐ or 🗣️, and every entry of « Bonus »,
+ * is Bonus: kept in the lesson (shown « ⭐ Bonus »), out of what the child
+ * has to read, write or be evaluated on. (Anna marks them ⭐ since
+ * 2026-12-11; 🗣️ still works.)
  */
 
 export const ORAL_MARK = '🗣️';
+const BONUS_MARKS = [ORAL_MARK, '⭐️', '⭐'];
 const HAN = /[㐀-鿿豈-﫿]/u;
 
 function hanChars(text) {
@@ -26,8 +30,9 @@ function unique(list) {
 
 function stripOral(text) {
   const value = String(text || '').trim();
-  return value.startsWith(ORAL_MARK)
-    ? { oral: true, text: value.slice(ORAL_MARK.length).trim() }
+  const mark = BONUS_MARKS.find((candidate) => value.startsWith(candidate));
+  return mark
+    ? { oral: true, text: value.slice(mark.length).trim() }
     : { oral: false, text: value };
 }
 
@@ -56,8 +61,11 @@ export function parseLessonPage(blocks = []) {
       if (oral) oralLines.push(text);
       continue;
     }
-    if (section.startsWith('Vocabulaire') && block.type === 'bullet') {
-      const { oral, text } = stripOral(raw);
+    const bonusSection = section === 'Bonus';
+    if ((section.startsWith('Vocabulaire') || bonusSection) && block.type === 'bullet') {
+      const stripped = stripOral(raw);
+      const text = stripped.text;
+      const oral = stripped.oral || bonusSection;
       const [hanzi = '', pinyin = '', ...rest] = text.split('·').map((part) => part.trim());
       if (!hanChars(hanzi).length) continue;
       if (entries.some((entry) => entry.hanzi === hanzi)) continue;
@@ -65,7 +73,7 @@ export function parseLessonPage(blocks = []) {
         hanzi,
         pinyin,
         french: rest.join(' · ').trim(),
-        supplementary: section.startsWith('Vocabulaire supplémentaire'),
+        supplementary: section.startsWith('Vocabulaire supplémentaire') || bonusSection,
         oral,
       });
     }
