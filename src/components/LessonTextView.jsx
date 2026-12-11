@@ -117,11 +117,6 @@ export default function LessonTextView({
   // Opened from a lesson's track: the lists show only what this text
   // brings ([hanzi]; null: the whole lesson).
   vocabularyOnly = null,
-  // Opened from a lesson's track (Anna's review of 2026-12-11): the step
-  // sets the pinyin, so no pinyin choice; two buttons instead, « Retour au
-  // parcours » and the next step ({ label, onNext, onBack, atEnd }: atEnd
-  // puts them under the vocabulary lists rather than under the text).
-  trackNav = null,
 }) {
   const { convert } = useScriptMode();
   // A lesson has 1 to 3 levels (texts on its theme, see lessonLevels.js);
@@ -390,7 +385,6 @@ export default function LessonTextView({
   // names of the two rows apart.
   const renderFloatingControls = (place, withTranslation = true) => (
     <>
-      {trackNav ? null : (
       <button
         type="button"
         className="pinyin-float-btn ui-pressable"
@@ -403,7 +397,6 @@ export default function LessonTextView({
       >
         <span aria-hidden="true">🔤</span> Pinyin
       </button>
-      )}
       {hasVocabLists && withTranslation ? (
         <button
           type="button"
@@ -418,7 +411,7 @@ export default function LessonTextView({
           <span aria-hidden="true">🌐</span> Traduction
         </button>
       ) : null}
-      {pinyinCapsuleExpanded && !trackNav ? (
+      {pinyinCapsuleExpanded ? (
         <div className="pinyin-toggle lesson-text-floating-options" role="radiogroup" aria-label="Mode pinyin">
           <label className="toggle-option">
             <input type="radio" name={`pinyinMode-${place}`} value="all" checked={pinyinMode === 'all'} onChange={() => setPinyinMode('all')} />
@@ -515,19 +508,6 @@ export default function LessonTextView({
       </div>
     );
   };
-
-  const renderTrackNav = () => (trackNav ? (
-    <div className="lesson-text-track-nav">
-      <button type="button" className="lesson-text-track-back ui-pressable" onClick={trackNav.onBack}>
-        Retour au parcours
-      </button>
-      {trackNav.onNext ? (
-        <button type="button" className="lesson-text-track-next ui-pressable" onClick={trackNav.onNext}>
-          {trackNav.label}
-        </button>
-      ) : null}
-    </div>
-  ) : null);
 
   return (
     <section className="lesson-text-page">
@@ -647,7 +627,7 @@ export default function LessonTextView({
               <div className="lesson-text-top-row lesson-text-sticky-instructions lesson-text-floating-controls">
                 {renderFloatingControls('text', translationScrolled)}
               </div>
-            ) : trackNav ? null : (
+            ) : (
               <div className="lesson-text-top-row lesson-text-sticky-instructions">
                 <div className="pinyin-toggle" role="radiogroup" aria-label="Mode pinyin">
                   <label className="toggle-option">
@@ -743,7 +723,6 @@ export default function LessonTextView({
                 </button>
               </div>
             ) : null}
-            {trackNav && !trackNav.atEnd ? renderTrackNav() : null}
           </section>
 
 
@@ -793,7 +772,6 @@ export default function LessonTextView({
               ) : null}
             </>
           ) : null}
-          {trackNav?.atEnd ? renderTrackNav() : null}
           </div>
         </article>
       </div>

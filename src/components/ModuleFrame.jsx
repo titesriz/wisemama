@@ -62,11 +62,9 @@ export default function ModuleFrame({
   onOpenAvatarEditor,
   onEditWord,
   shellHeader = false,
-  // Opened on the « Fiches » step of a lesson's track, in two passes
-  // (Anna's review of 2026-12-11): « Découvrir », every card face up with
-  // Précédent / Suivant and nothing recorded; then « Le sens », the card
-  // shows the character only, the child says its sound and meaning, flips
-  // it, then « Je le savais » / « À revoir ». No mode to choose.
+  // Opened on the « Fiches » step of a lesson's track: the card shows the
+  // character only; the child says its sound and meaning, flips it, then
+  // « Je le savais » / « À revoir ». No mode to choose.
   trackCard = false,
   children,
 }) {
@@ -103,7 +101,6 @@ export default function ModuleFrame({
   // with them, stop, or start over - no endless loop (review of 2026-12-08).
   const [passEnd, setPassEnd] = useState(null);
   const [leftUnsure, setLeftUnsure] = useState(0);
-  const [discovering, setDiscovering] = useState(trackCard);
   const deckKey = deck.map((word) => word?.id).join('|');
   const lastDeckKeyRef = useRef(deckKey);
 
@@ -116,7 +113,6 @@ export default function ModuleFrame({
     setIsComplete(false);
     setPassEnd(null);
     setLeftUnsure(0);
-    setDiscovering(trackCard);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deckKey]);
 
@@ -163,7 +159,7 @@ export default function ModuleFrame({
   }, [readMode]);
 
   const reading = readMode !== 'off';
-  const faceDown = reading && !revealed && !discovering;
+  const faceDown = reading && !revealed;
 
   // These slots depend on whichever word is actually showing right now -
   // which lives in this component's own queue state, not in whatever the
@@ -236,27 +232,6 @@ export default function ModuleFrame({
   // no "previous" concept left once Prec/Suiv are gone (see markKnown).
   // Not while a card is face down: it has to be read and flipped first.
   const swipeHandlers = useSwipeNav(markKnown, markKnown);
-
-  // « Découvrir »: free browsing, back and forth, nothing recorded.
-  const discoverPrev = () => {
-    if (position === 0) return;
-    sounds.playTap();
-    setPosition(position - 1);
-  };
-  const discoverNext = () => {
-    if (position + 1 >= queue.length) return;
-    sounds.playTap();
-    setPosition(position + 1);
-  };
-  const discoverSwipe = useSwipeNav(discoverPrev, discoverNext);
-  // From « Découvrir » to « Le sens »: the whole deck again, from the start.
-  const startMeaning = () => {
-    sounds.playTap();
-    setQueue(idsOf(deck));
-    setPosition(0);
-    setReviewIds([]);
-    setDiscovering(false);
-  };
 
   // Only a tap on the buttons is remembered (studyMarks.js, used by the
   // writing selection): swiping through the deck must not clear a "pas sur".
@@ -353,7 +328,7 @@ export default function ModuleFrame({
   }, [lessonId, currentWord?.id, currentWord?.audioUrl]);
 
   return (
-    <section className="writing-screen module-screen" aria-label="Module harmonise" {...(isComplete || passEnd || faceDown ? {} : discovering ? discoverSwipe : swipeHandlers)}>
+    <section className="writing-screen module-screen" aria-label="Module harmonise" {...(isComplete || passEnd || faceDown ? {} : swipeHandlers)}>
       {shellHeader ? null : (
       <div className="writing-top-banner">
         <button
@@ -652,27 +627,7 @@ export default function ModuleFrame({
 
           {children && !faceDown ? <div className="module-content-area">{children}</div> : null}
 
-          {discovering ? (
-            <>
-              <p className="module-discover-step">
-                Découvre les fiches · {position + 1} / {queue.length}
-              </p>
-              <div className="module-study-actions">
-                <button type="button" className="module-study-btn module-study-btn-unsure ui-pressable" onClick={discoverPrev} disabled={position === 0}>
-                  ← Précédent
-                </button>
-                {position + 1 < queue.length ? (
-                  <button type="button" className="module-study-btn module-study-btn-known ui-pressable" onClick={discoverNext}>
-                    Suivant →
-                  </button>
-                ) : (
-                  <button type="button" className="module-study-btn module-study-btn-known ui-pressable" onClick={startMeaning}>
-                    Maintenant, le sens →
-                  </button>
-                )}
-              </div>
-            </>
-          ) : faceDown ? (
+          {faceDown ? (
             <div className="module-study-actions module-study-actions-single">
               <button
                 type="button"

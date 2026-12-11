@@ -81,7 +81,6 @@ import ParentSpacePage from './components/ParentSpacePage.jsx';
 import { loadLastActivity, saveLastActivity } from './lib/lastActivity.js';
 import { useActiveTime } from './hooks/useActiveTime.js';
 import LessonTrackPage from './components/LessonTrackPage.jsx';
-import { getLessonsByOrder } from './utils/lessons/lessonOrder.js';
 import { lessonTrack } from './lib/lessonTrack.js';
 import { nextEvaluationItems, rewriteAfterFailure, stepScope, trackProgress } from './lib/trackProgress.js';
 import { getTrackVisits, recordTrackVisit } from './lib/trackVisits.js';
@@ -107,9 +106,6 @@ const MODULES = {
   LEARNING_FLOW: 'learning-flow',
   EMOTIONAL_DUO: 'emotional-duo',
 };
-
-// The track's step names, for the « Suivant : … » button after Lire.
-const TRACK_STEP_LABELS = { fiches: 'Fiches', ecriture: 'Écriture', evaluation: 'Évaluation', relire: 'Relire' };
 
 const STANDALONE_VIEW = {
   NONE: 'none',
@@ -1887,13 +1883,7 @@ export default function App() {
     const packForText = lessonForText ? getPacks().find((pack) => pack.id === lessonForText.packId) : null;
     const onTrack = Boolean(lessonForText) && isTrackPack(packForText);
     const trackOpts = trackOptions(lessonForText, packForText);
-    // The track's state and step opener: the track page and the steps
-    // opened from it (Lire / Vocabulaire's « → Fiches ») share them.
-    let openTrackStep = null;
-    let trackAfterReading = null;
-    let trackProgressNow = null;
-    let trackStatuses = {};
-    if (onTrack) {
+    if (onTrack && !trackText) {
       const profileId = activeProfile?.id;
       const track = lessonTrack(lessonForText, trackOpts);
       const seriesRecords = getSeriesRecords(profileId, lessonForText.id);
@@ -1911,9 +1901,7 @@ export default function App() {
       track.forEach((text) => {
         [...text.newCharacters, ...text.newWords].forEach((hanzi) => { statuses[hanzi] = entryStatus(proofs, hanzi, { level: text.levels[hanzi] }).status; });
       });
-      trackProgressNow = progress;
-      trackStatuses = statuses;
-      const openStep = (level, step) => {
+      const openTrackStep = (level, step) => {
         const text = progress.texts.find((entry) => entry.level === level);
         if (!text) return;
         setActiveLesson(lessonForText.id);
@@ -1961,29 +1949,13 @@ export default function App() {
         setStandaloneView(STANDALONE_VIEW.LESSON_QUIZ);
         setEnteredApp(false);
       };
-      openTrackStep = openStep;
-      // After Lire / Vocabulaire: Fiches, or the text's next step when it
-      // has none (Anna's review of 2026-12-11).
-      if (trackText && (trackText.step === 'lire' || trackText.step === 'vocabulaire')) {
-        const text = progress.texts.find((entry) => entry.level === trackText.level);
-        const after = (text?.steps || []).slice((text?.steps || []).indexOf(trackText.step) + 1).filter((step) => step !== 'vocabulaire');
-        trackAfterReading = after[0] || null;
-      }
-    }
-    if (onTrack && !trackText) {
-      // Another lesson is always one tap away: the pack's next one, or the list.
-      const packLessons = getLessonsByOrder(lessonOptions.filter((lesson) => lesson.packId === lessonForText.packId));
-      const nextLesson = packLessons[packLessons.findIndex((lesson) => lesson.id === lessonForText.id) + 1] || null;
       return withShell(
         <LessonTrackPage
           lesson={lessonForText}
           packName={packForText?.name || ''}
-          progress={trackProgressNow}
-          statuses={trackStatuses}
+          progress={progress}
+          statuses={statuses}
           onOpenStep={openTrackStep}
-          nextLesson={nextLesson}
-          onOpenLesson={openLessonTextView}
-          onChangeLesson={() => navigateTo(SCREEN.HUB_LESSONS)}
         />,
         {
           crumbs: [{ label: 'Leçons', onClick: () => navigateTo(SCREEN.HUB_LESSONS) }, { label: lessonForText.title || 'Leçon' }],
@@ -2009,17 +1981,6 @@ export default function App() {
             });
             return [...knownBefore(lessonForText, packLessons, proofs)];
           })() : null}
-          trackNav={onTrack && trackText.step !== 'relire' ? {
-            atEnd: trackText.step === 'vocabulaire',
-            onBack: () => setTrackText(null),
-            label: trackAfterReading === 'fiches'
-              ? `${trackText.step === 'vocabulaire' ? "J'ai vu le vocabulaire" : "J'ai lu la leçon"} → Fiches`
-              : trackAfterReading ? `Suivant : ${TRACK_STEP_LABELS[trackAfterReading]} →` : '',
-            onNext: trackAfterReading ? () => {
-              setTrackText(null);
-              openTrackStep(trackText.level, trackAfterReading);
-            } : null,
-          } : null}
           vocabularyOnly={onTrack ? (() => {
             const entry = lessonTrack(lessonForText, trackOpts).find((item) => item.level === trackText.level);
             return entry ? [...entry.newCharacters, ...entry.newWords] : null;
