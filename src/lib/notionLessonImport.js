@@ -20,6 +20,11 @@
  * only), with ⭐ Bonus; without a sign it is « à lire » (read, meaning).
  * A page with no ✏️ nor 👁️ keeps the earlier rule (characters to write,
  * words to read): the lesson then has no vocabularyLevels.
+ *
+ * Level sections (Anna's model of Leçon 1, 2026-12-11): a heading (or a
+ * paragraph holding only the sign) « ✏️ », « 📖 », « 👁️ » or « ⭐ »
+ * opens the list of that level, bullets « 字 · pinyin · français ». A sign
+ * on a bullet still wins over its section's.
  */
 
 export const ORAL_MARK = '🗣️';
@@ -37,6 +42,22 @@ function stripLevel(text) {
   return { level: null, text: value };
 }
 const HAN = /[㐀-鿿豈-﫿]/u;
+
+const SECTION_MARKS = [['ecrire', WRITE_MARKS], ['lire', ['📖']], ['reconnaitre', RECOGNIZE_MARKS], ['bonus', BONUS_MARKS]];
+
+// The level a section title opens (« ✏️ », « 📖 à lire », « ⭐ Bonus »...),
+// null for any other. A paragraph opens one only when it is the sign alone
+// (or with a few words, no Chinese).
+function sectionLevel(text, isHeading) {
+  const value = String(text || '').trim();
+  for (const [level, marks] of SECTION_MARKS) {
+    const mark = marks.find((candidate) => value.startsWith(candidate));
+    if (!mark) continue;
+    const rest = value.slice(mark.length).trim();
+    if (isHeading || (!HAN.test(rest) && rest.length <= 20)) return level;
+  }
+  return null;
+}
 
 function hanChars(text) {
   return Array.from(String(text || '')).filter((char) => HAN.test(char));
@@ -66,13 +87,21 @@ export function parseLessonPage(blocks = []) {
   const oralLines = [];
   const entries = [];
   let section = '';
+  let sectionLevelOf = null;
   for (const block of blocks) {
     const raw = String(block?.text || '').trim();
     if (block?.type === 'heading') {
       section = raw;
+      sectionLevelOf = sectionLevel(raw, true);
       continue;
     }
     if (!raw) continue;
+    const inVocabulary = Boolean(sectionLevelOf) || section.startsWith('Vocabulaire') || section === 'Bonus';
+    if (block.type === 'paragraph' && inVocabulary && sectionLevel(raw, false)) {
+      sectionLevelOf = sectionLevel(raw, false);
+      section = raw;
+      continue;
+    }
     const level = /^Texte ([123])$/.exec(section);
     if (level && block.type === 'paragraph') {
       const { oral, text } = stripOral(raw);
@@ -81,12 +110,13 @@ export function parseLessonPage(blocks = []) {
       if (oral) oralLines.push(text);
       continue;
     }
-    const bonusSection = section === 'Bonus';
-    if ((section.startsWith('Vocabulaire') || bonusSection) && block.type === 'bullet') {
-      const marked = stripLevel(raw);
+    const bonusSection = section === 'Bonus' || sectionLevelOf === 'bonus';
+    if (inVocabulary && block.type === 'bullet') {
+      const own = stripLevel(raw);
+      const marked = own.level || !sectionLevelOf || sectionLevelOf === 'bonus' ? own : { ...own, level: sectionLevelOf };
       const stripped = stripOral(marked.text);
       const text = stripped.text;
-      const oral = stripped.oral || bonusSection;
+      const oral = stripped.oral || (bonusSection && !own.level);
       const [hanzi = '', pinyin = '', ...rest] = text.split('·').map((part) => part.trim());
       if (!hanChars(hanzi).length) continue;
       if (entries.some((entry) => entry.hanzi === hanzi)) continue;

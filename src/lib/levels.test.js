@@ -126,3 +126,38 @@ test('levels: « à reconnaître » words get only meaning questions', () => {
     assert.ok(MEANING_TYPES.includes(lion.questionType), lion.questionType);
   }
 });
+
+test('levels: sections ✏️ / 📖 / 👁️ / ⭐ (model of Leçon 1), a sign on a bullet still wins', () => {
+  const parsed = parseLessonPage([
+    { type: 'heading', text: 'Texte 1' },
+    { type: 'paragraph', text: '一二十二大家' },
+    { type: 'heading', text: ' ✏️ ' },
+    { type: 'bullet', text: '一 · yī · un' },
+    { type: 'heading', text: '📖' },
+    { type: 'bullet', text: '十二 · shí èr · douze' },
+    { type: 'bullet', text: '✏️ 二 · èr · deux' },
+    { type: 'heading', text: '👁️ à reconnaître' },
+    { type: 'bullet', text: '十 · shí · dix' },
+    { type: 'paragraph', text: '⭐ ' },
+    { type: 'bullet', text: '大家 · dà jiā · tout le monde' },
+    { type: 'heading', text: 'Récapitulatif (calculé par Claude, pour information)' },
+    { type: 'bullet', text: 'Texte 1 — caractères nouveaux (1) : 一' },
+  ]);
+  assert.deepEqual(parsed.entries.map((entry) => [entry.hanzi, entry.level]), [
+    ['一', 'ecrire'], ['十二', 'lire'], ['二', 'ecrire'], ['十', 'reconnaitre'], ['大家', 'bonus'],
+  ]);
+  const lesson = buildLesson(parsed, { id: 'l1', globalLessonId: 'g', order: 101, title: 'L1', packId: 'eli', now: '' });
+  assert.deepEqual(lesson.vocabularyLevels, { ecrire: ['一', '二'], reconnaitre: ['十'] });
+  assert.deepEqual(lesson.oralVocabulary, ['大家']);
+});
+
+test('levels: a page with only 📖 and ⭐ sections writes nothing', () => {
+  const parsed = parseLessonPage([
+    { type: 'heading', text: 'Texte 1' }, { type: 'paragraph', text: '名字' },
+    { type: 'heading', text: '📖' }, { type: 'bullet', text: '名 · míng · nom' }, { type: 'bullet', text: '名字 · míng zi · nom' },
+  ]);
+  const lesson = buildLesson(parsed, { id: 'l2', globalLessonId: 'g', order: 102, title: 'L2', packId: 'eli', now: '' });
+  const [text] = lessonTrack(lesson);
+  assert.deepEqual(text.toWrite, []);
+  assert.equal(entryLevel(lesson, '名'), 'lire');
+});
