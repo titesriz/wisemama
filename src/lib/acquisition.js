@@ -15,10 +15,12 @@
  * yet) or 'acquis'. Once acquired, it stays acquired: failures after that
  * don't count against it.
  *
- * What an item needs: a word, lire + signification (words are not
- * written); a character, the three, unless it is « à reconnaître » in its
- * pack (lire + signification, writing not required); a Bonus entry (🗣️ in
- * Notion), nothing (shown, not required).
+ * What an item needs, by its level (lessonTrack.entryLevel, Anna
+ * 2026-12-11): « à écrire » the three; « à lire » lire + signification;
+ * « à reconnaître » signification only (proved from the character or from
+ * the sound, always shown with its pinyin); Bonus nothing (shown, not
+ * required). A word « à écrire » is written when each of its characters
+ * is (its ecrire facet comes from theirs).
  *
  * Pure functions, tested with `node --test`.
  */
@@ -88,6 +90,12 @@ export function proofsFromEvents(events = [], options = {}) {
 
 // 'nouveau' | 'a-revoir' | 'acquis' for one facet of one hanzi.
 export function facetStatus(proofs, hanzi, facet) {
+  const chars = Array.from(String(hanzi || '')).filter((char) => HAN.test(char));
+  if (facet === 'ecrire' && chars.length > 1) {
+    const each = chars.map((char) => facetStatus(proofs, char, 'ecrire'));
+    if (each.every((status) => status === 'acquis')) return 'acquis';
+    return each.every((status) => status === 'nouveau') ? 'nouveau' : 'a-revoir';
+  }
   const mine = proofs.filter((proof) => proof.hanzi === hanzi && proof.facet === facet);
   if (!mine.length) return 'nouveau';
   const successes = mine.filter((proof) => proof.correct);
@@ -98,8 +106,12 @@ export function facetStatus(proofs, hanzi, facet) {
   return acquired ? 'acquis' : 'a-revoir';
 }
 
-// The facets an entry needs: { word, bonus, oral } describe it.
-export function requiredFacets({ word = false, recognizeOnly = false, oral = false } = {}) {
+const LEVEL_FACETS = { ecrire: FACETS, lire: ['lire', 'signification'], reconnaitre: ['signification'], bonus: [] };
+
+// The facets an entry needs: its level, else { word, recognizeOnly, oral }
+// (the rule before the levels).
+export function requiredFacets({ level = '', word = false, recognizeOnly = false, oral = false } = {}) {
+  if (LEVEL_FACETS[level]) return LEVEL_FACETS[level];
   if (oral) return [];
   if (word || recognizeOnly) return ['lire', 'signification'];
   return FACETS;

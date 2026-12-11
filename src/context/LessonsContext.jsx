@@ -237,6 +237,14 @@ function normalizeLesson(lesson, index = 0) {
     // write or be evaluated on (scripts/import-notion-lessons.mjs).
     oralLines: Array.isArray(lesson?.oralLines) ? lesson.oralLines.filter((line) => typeof line === 'string') : [],
     oralVocabulary: Array.isArray(lesson?.oralVocabulary) ? lesson.oralVocabulary.filter((hanzi) => typeof hanzi === 'string') : [],
+    // ✏️ / 👁️ of the Notion page (lessonTrack.entryLevel); absent: the
+    // earlier rule (characters to write, words to read).
+    ...(lesson?.vocabularyLevels && typeof lesson.vocabularyLevels === 'object' ? {
+      vocabularyLevels: {
+        ecrire: (lesson.vocabularyLevels.ecrire || []).filter((hanzi) => typeof hanzi === 'string'),
+        reconnaitre: (lesson.vocabularyLevels.reconnaitre || []).filter((hanzi) => typeof hanzi === 'string'),
+      },
+    } : {}),
     packId: safeString(lesson?.packId, ''),
     published: Boolean(lesson?.published),
   };

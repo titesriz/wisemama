@@ -69,11 +69,15 @@ export function nextEvaluationItems(entry, records = [], size = 5, shuffle = (li
  * failed: those of the missed items that the lesson has to write (toWrite
  * of this text and the earlier ones), not yet written right since.
  */
+// The characters of what is « à écrire »: a word is written character by
+// character.
+const charsOf = (list = []) => [...new Set(list.flatMap((hanzi) => Array.from(String(hanzi || '')).filter((char) => /[㐀-鿿豈-﫿]/u.test(char))))];
+
 export function rewriteAfterFailure(track = [], level = 1, records = [], events = []) {
   const mine = records.filter((record) => Number(record?.level) === level);
   const last = mine[mine.length - 1];
   if (!last || passed(last)) return [];
-  const writable = new Set(track.filter((entry) => entry.level <= level).flatMap((entry) => entry.toWrite || []));
+  const writable = new Set(charsOf(track.filter((entry) => entry.level <= level).flatMap((entry) => entry.toWrite || [])));
   const missed = [...new Set((last.q || []).filter((answer) => !answer?.[3]).flatMap((answer) => Array.from(String(answer?.[0] || ''))))]
     .filter((char) => writable.has(char));
   const since = Number(last.at) || 0;
@@ -102,7 +106,7 @@ export function stepsDone(entry, data = {}) {
     vocabulaire: Boolean(visits.vocabulaire),
     fiches: cards.length > 0 && cards.every((hanzi) => marked.has(hanzi)),
     ecriture: (data.rewrite || []).length === 0
-      && (entry?.toWrite || []).every((hanzi) => written.has(hanzi))
+      && charsOf(entry?.toWrite).every((hanzi) => written.has(hanzi))
       && ((entry?.toWrite || []).length > 0 || (entry?.steps || []).includes('ecriture')),
     evaluation: (entry?.evaluation || []).length > 0
       && evaluationCovered(entry, data.seriesRecords).length === entry.evaluation.length,
@@ -145,8 +149,9 @@ export function trackProgress(track = [], data = {}) {
  *   fiches      the text's new characters and words, plus those of the
  *               earlier texts last marked « À revoir » (marks: hanzi ->
  *               'known' | 'unsure', quizLog.lastFlashcardMarks)
- *   ecriture    the text's characters to write, plus the earlier ones
- *               marked « À revoir »
+ *   ecriture    the characters of what the text has to write (words
+ *               character by character), plus the earlier ones marked
+ *               « À revoir »
  *   evaluation  everything learned so far in the lesson (never the 🗣️)
  */
 export function stepScope(track = [], level = 1, marks = {}) {
@@ -157,7 +162,7 @@ export function stepScope(track = [], level = 1, marks = {}) {
   const unique = (list) => [...new Set(list)];
   return {
     fiches: unique([...text.newCharacters, ...text.newWords, ...toReview(earlier.flatMap((entry) => [...entry.newCharacters, ...entry.newWords]))]),
-    ecriture: unique([...text.toWrite, ...toReview(earlier.flatMap((entry) => entry.toWrite))]),
+    ecriture: charsOf([...text.toWrite, ...toReview(earlier.flatMap((entry) => entry.toWrite))]),
     // After a failed Évaluation, the Écriture step asks only what it missed
     // (rewriteAfterFailure, passed by the caller as rewrite).
     evaluation: [...text.evaluation],

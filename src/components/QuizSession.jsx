@@ -56,7 +56,7 @@ export default function QuizSession({ deck, profile, words = [], onBack, onGoHom
   const hints = { ...NO_HINTS, ...deck.hints };
   const p = deck.classPrefix;
 
-  const newSession = () => ({ id: createSessionId(), rounds: buildSessionRounds(words, deck.types, deck.session) });
+  const newSession = () => ({ id: createSessionId(), rounds: buildSessionRounds(words, deck.types, { ...deck.session, typesFor: deck.typesFor }) });
   const [session, setSession] = useState(newSession);
   const [roundIndex, setRoundIndex] = useState(0);
   const [selectedId, setSelectedId] = useState(null);

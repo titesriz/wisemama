@@ -14,10 +14,28 @@
  * is Bonus: kept in the lesson (shown « ⭐ Bonus »), out of what the child
  * has to read, write or be evaluated on. (Anna marks them ⭐ since
  * 2026-12-11; 🗣️ still works.)
+ *
+ * Levels (Anna, 2026-12-11): a vocabulary entry starting with ✏️ is « à
+ * écrire » (read, meaning, write), with 👁️ « à reconnaître » (meaning
+ * only), with ⭐ Bonus; without a sign it is « à lire » (read, meaning).
+ * A page with no ✏️ nor 👁️ keeps the earlier rule (characters to write,
+ * words to read): the lesson then has no vocabularyLevels.
  */
 
 export const ORAL_MARK = '🗣️';
 const BONUS_MARKS = [ORAL_MARK, '⭐️', '⭐'];
+const WRITE_MARKS = ['✏️', '✏'];
+const RECOGNIZE_MARKS = ['👁️', '👁'];
+
+// { level: 'ecrire' | 'reconnaitre' | null, text } for a vocabulary bullet.
+function stripLevel(text) {
+  const value = String(text || '').trim();
+  for (const [level, marks] of [['ecrire', WRITE_MARKS], ['reconnaitre', RECOGNIZE_MARKS]]) {
+    const mark = marks.find((candidate) => value.startsWith(candidate));
+    if (mark) return { level, text: value.slice(mark.length).trim() };
+  }
+  return { level: null, text: value };
+}
 const HAN = /[㐀-鿿豈-﫿]/u;
 
 function hanChars(text) {
@@ -39,7 +57,9 @@ function stripOral(text) {
 /**
  * blocks: [{ type: 'heading' | 'paragraph' | 'bullet', text }] in page order.
  * Returns { texts: [t1, t2, t3], oralLines, entries }, entries being
- * [{ hanzi, pinyin, french, supplementary, oral }] in Anna's order.
+ * [{ hanzi, pinyin, french, supplementary, oral, level, marked }] in Anna's
+ * order (level 'ecrire' | 'lire' | 'reconnaitre' | 'bonus'; marked: ✏️ or
+ * 👁️ was written).
  */
 export function parseLessonPage(blocks = []) {
   const lines = [[], [], []];
@@ -63,7 +83,8 @@ export function parseLessonPage(blocks = []) {
     }
     const bonusSection = section === 'Bonus';
     if ((section.startsWith('Vocabulaire') || bonusSection) && block.type === 'bullet') {
-      const stripped = stripOral(raw);
+      const marked = stripLevel(raw);
+      const stripped = stripOral(marked.text);
       const text = stripped.text;
       const oral = stripped.oral || bonusSection;
       const [hanzi = '', pinyin = '', ...rest] = text.split('·').map((part) => part.trim());
@@ -75,6 +96,8 @@ export function parseLessonPage(blocks = []) {
         french: rest.join(' · ').trim(),
         supplementary: section.startsWith('Vocabulaire supplémentaire') || bonusSection,
         oral,
+        level: oral ? 'bonus' : marked.level || 'lire',
+        marked: Boolean(marked.level),
       });
     }
   }
@@ -101,6 +124,8 @@ function cardId(lessonId, char) {
  *                   out of the lists, fiches, writing and dictation
  *   vocabularyRefs  the words (2+ characters), with their text level
  *   oralLines / oralVocabulary  the 🗣️ lines and entries
+ *   vocabularyLevels { ecrire, reconnaitre }: the ✏️ and 👁️ entries, only
+ *                   when the page has some (the others are « à lire »)
  */
 export function buildLesson(parsed, meta) {
   const { texts, oralLines, entries } = parsed;
@@ -127,6 +152,12 @@ export function buildLesson(parsed, meta) {
     hiddenVocabulary: others,
     oralLines,
     oralVocabulary: entries.filter((entry) => entry.oral).map((entry) => entry.hanzi),
+    ...(entries.some((entry) => entry.marked && !entry.oral) ? {
+      vocabularyLevels: {
+        ecrire: entries.filter((entry) => entry.level === 'ecrire').map((entry) => entry.hanzi),
+        reconnaitre: entries.filter((entry) => entry.level === 'reconnaitre').map((entry) => entry.hanzi),
+      },
+    } : {}),
     notes: '',
     sentenceAudios: [],
     cardMap: Object.fromEntries(characterRefs.map((char) => [char, cardId(meta.id, char)])),

@@ -11,6 +11,8 @@ import '../styles/lesson-track.css';
 // facets: Lire, Sens, Écrire, each « n/3 » or ✓.
 
 const FACET_LABELS = [['lire', 'Lire'], ['signification', 'Sens'], ['ecrire', 'Écrire']];
+// The level of each item (lessonTrack.entryLevel).
+const LEVEL_SIGNS = { ecrire: ['✏️', 'à écrire'], lire: ['📖', 'à lire'], reconnaitre: ['👁️', 'à reconnaître'], bonus: ['⭐', 'bonus'] };
 const STATUS_LABELS = { acquis: 'acquis', 'a-revoir': 'à revoir', nouveau: 'nouveau', oral: '⭐ bonus' };
 
 function facetCell(facet) {
@@ -62,7 +64,7 @@ export default function AcquisitionPanel({ profile, lessons = [] }) {
                 {items.map((item) => (
                   <tr key={`${item.level}-${item.hanzi}`} className={`is-${item.status}`}>
                     <td className="acq-level">{item.level}</td>
-                    <td className="acq-hanzi" lang="zh">{item.hanzi}</td>
+                    <td className="acq-hanzi"><span lang="zh">{item.hanzi}</span>{LEVEL_SIGNS[item.kind?.level] ? <span className="acq-level-sign" title={LEVEL_SIGNS[item.kind.level][1]} aria-label={LEVEL_SIGNS[item.kind.level][1]}> {LEVEL_SIGNS[item.kind.level][0]}</span> : null}</td>
                     {FACET_LABELS.map(([key]) => <Fragment key={key}>{facetCell(item.facets[key])}</Fragment>)}
                     <td className={`acq-status is-${item.status}`}>{STATUS_LABELS[item.status]}</td>
                   </tr>

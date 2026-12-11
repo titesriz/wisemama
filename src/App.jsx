@@ -1899,8 +1899,7 @@ export default function App() {
       });
       const statuses = {};
       track.forEach((text) => {
-        text.newCharacters.forEach((hanzi) => { statuses[hanzi] = entryStatus(proofs, hanzi, { recognizeOnly: text.recognizeOnly.includes(hanzi) }).status; });
-        text.newWords.forEach((hanzi) => { statuses[hanzi] = entryStatus(proofs, hanzi, { word: true }).status; });
+        [...text.newCharacters, ...text.newWords].forEach((hanzi) => { statuses[hanzi] = entryStatus(proofs, hanzi, { level: text.levels[hanzi] }).status; });
       });
       const openTrackStep = (level, step) => {
         const text = progress.texts.find((entry) => entry.level === level);
@@ -1938,7 +1937,12 @@ export default function App() {
         const lessonIds = [...new Set(earlier.map((item) => item.lessonId))];
         const review = lessonIds.flatMap((id) => shuffle(earlier.filter((item) => item.lessonId === id).map((item) => item.hanzi)));
         const hanzi = nextEvaluationItems(text, seriesRecords, SERIES_LENGTH, shuffle, review);
-        setTrackScope({ lessonId: lessonForText.id, level, kind: 'evaluation', hanzi, review: earlier.filter((item) => hanzi.includes(item.hanzi)) });
+        // « À reconnaître » (👁️): asked on meaning only.
+        const recognize = new Set([
+          ...track.flatMap((entry) => Object.keys(entry.levels).filter((key) => entry.levels[key] === 'reconnaitre')),
+          ...earlier.filter((item) => item.level === 'reconnaitre').map((item) => item.hanzi),
+        ]);
+        setTrackScope({ lessonId: lessonForText.id, level, kind: 'evaluation', hanzi, review: earlier.filter((item) => hanzi.includes(item.hanzi)), meaningOnly: hanzi.filter((item) => recognize.has(item)) });
         setLessonEvalFrom('');
         setQuizAllowedTypes(null);
         setLessonQuizResetKey((prev) => prev + 1);
@@ -2385,6 +2389,7 @@ export default function App() {
         })() : lessonAllWords}
         // The wrong answers come from the whole lesson, not only the items asked.
         distractorWords={quizScopeSet ? lessonAllWords : null}
+        meaningOnly={quizScope?.meaningOnly || null}
         allowedTypes={quizAllowedTypes || undefined}
         onOpenExercise={(intent) => {
           setLessonEvalFrom(activeLesson?.id || '');

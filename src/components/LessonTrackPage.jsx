@@ -18,6 +18,9 @@ const PINYIN_LABELS = { all: 'tous les pinyin', new: 'pinyin « Nouveaux »', no
 
 const plural = (count, one, many) => `${count} ${count > 1 ? many : one}`;
 
+// The characters to write: a word « à écrire » counts its characters.
+const writeCount = (text) => new Set(Array.from(text.toWrite.join(''))).size;
+
 // The small line under a step: why it is skipped, or what it holds.
 function stepNote(text, step, skipped, index) {
   const somethingNew = text.newCharacters.length + text.newWords.length > 0;
@@ -25,7 +28,7 @@ function stepNote(text, step, skipped, index) {
   if (step === 'fiches') return plural(text.newCharacters.length + text.newWords.length, 'carte', 'cartes');
   if (step === 'ecriture') {
     if (text.rewrite?.length) return `à refaire : ${text.rewrite.join(' ')}`;
-    return plural(text.toWrite.length, 'caractère', 'caractères');
+    return plural(writeCount(text), 'caractère', 'caractères');
   }
   if (step === 'evaluation') {
     const progress = text.covered ? `${text.covered} / ${text.evaluation.length} réussis` : '';
@@ -40,7 +43,7 @@ function nextLabel(text, step) {
   if (!text) return '';
   if (step === 'fiches') return `Texte ${text.level} · ${plural(text.newCharacters.length + text.newWords.length, 'carte', 'cartes')}, son et sens`;
   if (step === 'ecriture' && text.rewrite?.length) return `Texte ${text.level} · réécrire ${text.rewrite.join(' ')} (évaluation ratée)`;
-  if (step === 'ecriture') return `Texte ${text.level} · ${plural(text.toWrite.length, 'caractère', 'caractères')}`;
+  if (step === 'ecriture') return `Texte ${text.level} · ${plural(writeCount(text), 'caractère', 'caractères')}`;
   if (step === 'lire') return `Texte ${text.level} · ${PINYIN_LABELS[text.pinyinMode]}`;
   return `Texte ${text.level}`;
 }

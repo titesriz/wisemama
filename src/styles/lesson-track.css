@@ -129,6 +129,7 @@
 .acq-table th { text-align: center; font-size: 13px; font-weight: 600; color: var(--wm-color-text-soft); padding: 6px; border-bottom: 1px solid var(--wm-color-border); }
 .acq-table td { text-align: center; padding: 6px; border-bottom: 1px solid #f1f2f6; }
 .acq-table .acq-hanzi { font-size: 22px; text-align: left; }
+.acq-table .acq-level-sign { font-size: 14px; }
 .acq-level { color: var(--wm-color-text-soft); }
 .acq-cell.is-acquis { color: #1e8a5a; font-weight: 700; }
 .acq-cell.is-a-revoir { color: #b7791f; }

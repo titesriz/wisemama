@@ -7,14 +7,14 @@
  *                 brings something new; none otherwise)
  *   vocabulaire   look at and listen to the new vocabulary
  *   fiches        sound + meaning of each new character and word
- *   ecriture      write and dictate the new characters (words are not
- *                 written; « à reconnaître » characters of the pack are
- *                 optional to write)
+ *   ecriture      write and dictate what is « à écrire » (entryLevel):
+ *                 characters, and words when marked ✏️ (written character
+ *                 by character)
  *   evaluation    on everything learned so far in the lesson
  *   relire        read the text again, then « Je sais lire sans pinyin »
  *
  * A text that brings nothing new skips vocabulaire, fiches and ecriture;
- * one that brings only words skips ecriture; with nothing learned yet in
+ * one with nothing « à écrire » skips ecriture; with nothing learned yet in
  * the lesson (a text 1 of review only), there is no evaluation either.
  * Bonus entries (marked 🗣️ in Notion, lesson.oralVocabulary / oralLines)
  * are shown, never required:
@@ -46,14 +46,36 @@ function lessonEntries(lesson) {
 }
 
 /**
+ * The level of one entry of a lesson (Anna, 2026-12-11):
+ *   'ecrire'       read, meaning and write (✏️)
+ *   'lire'         read and meaning
+ *   'reconnaitre'  meaning only (👁️)
+ *   'bonus'        shown, never asked (⭐)
+ * With vocabularyLevels (a Notion page that uses ✏️ / 👁️), what is not
+ * marked is « à lire ». Without (the earlier lessons): characters to
+ * write, unless in options.recognizeOnly (the pack's writing list leaves
+ * them out, e.g. HSK 认读字), words to read.
+ */
+export function entryLevel(lesson, hanzi, options = {}) {
+  if ((lesson?.oralVocabulary || []).includes(hanzi)) return 'bonus';
+  const levels = lesson?.vocabularyLevels;
+  if (levels) {
+    if ((levels.ecrire || []).includes(hanzi)) return 'ecrire';
+    if ((levels.reconnaitre || []).includes(hanzi)) return 'reconnaitre';
+    return 'lire';
+  }
+  if (charCount(hanzi) > 1) return 'lire';
+  return (options.recognizeOnly || []).includes(hanzi) ? 'lire' : 'ecrire';
+}
+
+/**
  * The track of one lesson: [{ level, text, pinyinMode, newCharacters,
- * newWords, oral (the Bonus entries), toWrite, recognizeOnly, evaluation,
- * steps }], one per text.
- * options.recognizeOnly: the pack's characters « à reconnaître » (read and
- * understood, not required to write - e.g. HSK 认读字 outside 书写字).
+ * newWords, oral (the Bonus entries), toWrite (characters and words « à
+ * écrire »), recognizeOnly (characters not to write), levels ({ hanzi:
+ * entryLevel }), evaluation, steps }], one per text.
+ * options.recognizeOnly: see entryLevel.
  */
 export function lessonTrack(lesson, options = {}) {
-  const recognizeList = new Set(options.recognizeOnly || []);
   const oralSet = new Set(lesson?.oralVocabulary || []);
   const texts = levelTexts(lesson);
   const entries = lessonEntries(lesson);
@@ -70,7 +92,9 @@ export function lessonTrack(lesson, options = {}) {
     const newWords = toLearn.filter((hanzi) => charCount(hanzi) > 1);
     learned.push(...toLearn);
     const somethingNew = toLearn.length > 0;
-    const writing = newCharacters.some((char) => !recognizeList.has(char));
+    const levels = Object.fromEntries(here.map((hanzi) => [hanzi, entryLevel(lesson, hanzi, options)]));
+    const toWrite = toLearn.filter((hanzi) => levels[hanzi] === 'ecrire');
+    const writing = toWrite.length > 0;
     track.push({
       level: index + 1,
       text,
@@ -80,8 +104,9 @@ export function lessonTrack(lesson, options = {}) {
       newCharacters,
       newWords,
       oral,
-      toWrite: newCharacters.filter((char) => !recognizeList.has(char)),
-      recognizeOnly: newCharacters.filter((char) => recognizeList.has(char)),
+      toWrite,
+      recognizeOnly: newCharacters.filter((char) => levels[char] !== 'ecrire'),
+      levels,
       evaluation: [...learned],
       steps: TRACK_STEPS.filter((step) => {
         if (step === 'ecriture') return writing;

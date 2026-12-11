@@ -28,7 +28,7 @@ test('parseLessonPage reads the texts, the oral lines and the vocabulary', () =>
   assert.deepEqual(parsed.texts, ['一、二、三。', '十二、二十。', '一、二、三。\n大家都来数一数。']);
   assert.deepEqual(parsed.oralLines, ['大家都来数一数。']);
   assert.deepEqual(parsed.entries.map((entry) => entry.hanzi), ['一', '二', '三', '十二', '大家']);
-  assert.deepEqual(parsed.entries[3], { hanzi: '十二', pinyin: 'shí èr', french: 'douze', supplementary: true, oral: false });
+  assert.deepEqual(parsed.entries[3], { hanzi: '十二', pinyin: 'shí èr', french: 'douze', supplementary: true, oral: false, level: 'lire', marked: false });
   assert.equal(parsed.entries[4].oral, true);
 });
 

@@ -140,6 +140,9 @@ export function arrangeNoAdjacentRepeats(items, keyFn) {
  *   typeSplit         see buildTypeSequence
  *   distinctOptions   see buildRound
  *   noAdjacentRepeats never the same word twice in a row
+ *   typesFor          { hanzi: [types] }: the only question types for
+ *                     those words (« à reconnaître »: meaning only); a
+ *                     round drawn with another type takes one of these
  */
 export function buildSessionRounds(words, types, {
   rounds = null,
@@ -150,12 +153,18 @@ export function buildSessionRounds(words, types, {
   // The wrong answers' pool when it is wider than the words asked (an
   // Évaluation of a few items draws them from the whole lesson).
   pool = null,
+  typesFor = null,
 } = {}) {
   if (!words.length || !types.length) return [];
   const options = pool?.length ? pool : words;
   const totalRounds = rounds === null ? words.length : sampling === 'random' ? rounds : Math.min(rounds, words.length);
   const wordSequence = buildWordSequence(words, totalRounds, sampling);
   const typeSequence = buildTypeSequence(totalRounds, types, typeSplit);
-  const built = wordSequence.map((word, i) => buildRound(word, typeSequence[i], options, { distinctOptions }));
+  const typeOf = (word, i) => {
+    const allowed = typesFor?.[word?.hanzi];
+    if (!allowed?.length || allowed.includes(typeSequence[i])) return typeSequence[i];
+    return allowed[i % allowed.length];
+  };
+  const built = wordSequence.map((word, i) => buildRound(word, typeOf(word, i), options, { distinctOptions }));
   return noAdjacentRepeats ? arrangeNoAdjacentRepeats(built, (round) => round.correctWord.id) : built;
 }

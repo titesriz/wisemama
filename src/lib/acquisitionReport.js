@@ -29,6 +29,9 @@ export function trackOptions(lesson, pack) {
 // How far a facet is: successes counted the way facetStatus counts them
 // (distinct exercises; plain successes for writing), at most PROOFS_NEEDED.
 export function facetCount(proofs, hanzi, facet) {
+  // A word to write: as far as its least written character.
+  const chars = Array.from(String(hanzi || '')).filter((char) => /[㐀-鿿豈-﫿]/u.test(char));
+  if (facet === 'ecrire' && chars.length > 1) return Math.min(...chars.map((char) => facetCount(proofs, char, facet)));
   const successes = proofs.filter((proof) => proof.hanzi === hanzi && proof.facet === facet && proof.correct);
   const count = facet === 'ecrire' ? successes.length : new Set(successes.map((proof) => proof.exercise)).size;
   return Math.min(PROOFS_NEEDED, count);
@@ -36,12 +39,11 @@ export function facetCount(proofs, hanzi, facet) {
 
 /**
  * { items: [{ hanzi, level, kind, status, facets: { [facet]: { status,
- * count } } }], acquired, total } for one lesson. options.recognizeOnly:
- * the pack's characters « à reconnaître ». Bonus items (🗣️ in Notion) are
+ * count } } }], acquired, total } for one lesson, kind being { level }
+ * (lessonTrack.entryLevel). options: lessonTrack's. Bonus items (🗣️ in Notion) are
  * listed (status 'oral'), not counted.
  */
 export function lessonAcquisition(lesson, proofs = [], options = {}) {
-  const recognizeOnly = new Set(options.recognizeOnly || []);
   const items = [];
   lessonTrack(lesson, options).forEach((text) => {
     const add = (hanzi, kind) => {
@@ -51,9 +53,7 @@ export function lessonAcquisition(lesson, proofs = [], options = {}) {
       );
       items.push({ hanzi, level: text.level, kind, status, facets: withCounts });
     };
-    text.newCharacters.forEach((hanzi) => add(hanzi, { recognizeOnly: recognizeOnly.has(hanzi) }));
-    text.newWords.forEach((hanzi) => add(hanzi, { word: true }));
-    text.oral.forEach((hanzi) => add(hanzi, { oral: true }));
+    [...text.newCharacters, ...text.newWords, ...text.oral].forEach((hanzi) => add(hanzi, { level: text.levels[hanzi] }));
   });
   const counted = items.filter((item) => item.status !== 'oral');
   return { items, acquired: counted.filter((item) => item.status === 'acquis').length, total: counted.length };
@@ -62,14 +62,14 @@ export function lessonAcquisition(lesson, proofs = [], options = {}) {
 /**
  * What the earlier lessons of the pack taught (characters and words, not
  * the Bonus), the previous lesson first: the review that tops up a short
- * Évaluation (nextEvaluationItems). [{ lessonId, hanzi }]
+ * Évaluation (nextEvaluationItems). [{ lessonId, hanzi, level }]
  */
 export function earlierLessonItems(lesson, lessons = []) {
   const order = Number(lesson?.order);
   return lessons
     .filter((other) => other.id !== lesson?.id && (other.packId || '') === (lesson?.packId || '') && Number(other.order) < order)
     .sort((a, b) => Number(b.order) - Number(a.order))
-    .flatMap((other) => lessonTrack(other).flatMap((text) => [...text.newCharacters, ...text.newWords]).map((hanzi) => ({ lessonId: other.id, hanzi })));
+    .flatMap((other) => lessonTrack(other).flatMap((text) => [...text.newCharacters, ...text.newWords].map((hanzi) => ({ lessonId: other.id, hanzi, level: text.levels[hanzi] }))));
 }
 
 /**

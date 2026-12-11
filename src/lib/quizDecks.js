@@ -10,6 +10,10 @@ export const LESSON_QUIZ_ROUNDS = QUIZ_ROUNDS;
 
 const CHARACTER_TYPES = ['sound-to-char', 'char-to-translation', 'translation-to-char', 'sound-to-translation'];
 
+// The questions on meaning only, for what is « à reconnaître » (👁️): the
+// character or the sound -> its meaning, the pinyin always shown.
+export const MEANING_TYPES = ['char-to-translation', 'sound-to-translation'];
+
 const CHARACTER_PROMPTS = {
   'sound-to-char': 'Quel caractère correspond à ce son ?',
   'char-to-translation': 'Quelle est la signification de ce caractère ?',
