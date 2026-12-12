@@ -624,20 +624,8 @@ export default function ModuleFrame({
                 ✏️ M’exercer
               </button>
             ) : null}
-            {onEditWord && currentWord?.hanzi ? (
-              <button
-                type="button"
-                className="module-practice-btn module-edit-btn ui-pressable"
-                onClick={() => {
-                  sounds.playTap();
-                  onEditWord(currentWord);
-                }}
-                aria-label={`Corriger la fiche de ${currentWord.hanzi} (parent)`}
-                title="Corriger la fiche (code parent)"
-              >
-                📝 Corriger la fiche
-              </button>
-            ) : null}
+            {/* « Corriger la fiche » left the child's fiche (Anna, 2026-12-13):
+                fiches are edited from the lesson editor (Espace parent). */}
 
             <div className="module-translation-flags">
               <div className="module-translation-row">
