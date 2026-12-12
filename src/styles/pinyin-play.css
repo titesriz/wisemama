@@ -55,7 +55,6 @@
 }
 .pinyin-play-group.is-initials { color: var(--pp-initial); }
 .pinyin-play-group.is-finals { color: var(--pp-final); }
-.pinyin-play-group.is-whole { color: var(--pp-whole); }
 .pinyin-play-group h2 { margin: 0 0 8px; font-size: 16px; letter-spacing: 0.04em; text-transform: uppercase; }
 
 .pinyin-play-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 8px; }

@@ -1,14 +1,14 @@
 import { useRef, useState } from 'react';
 import { useUiSounds } from '../hooks/useUiSounds.js';
 import { speakHanzi } from '../lib/ttsFallback.js';
-import { CARDS, FINALS, INITIALS, WHOLE_SYLLABLES, combine, noteFor } from '../lib/pinyinPlay.js';
+import { CARDS, FINALS, INITIALS, combine, noteFor } from '../lib/pinyinPlay.js';
 import '../styles/pinyin-play.css';
 
 /**
  * « Pinyin musical » (Jeux, Anna 2026-12-12): the Hanyu Pinyin chart. A tile
  * plays its note and its sound; an initial + a final make a syllable
- * (y + i = yi) and open its flash card; a whole syllable opens its card
- * at once. Nothing is recorded: it is a game.
+ * (y + i = yi) and open its flash card. No « whole syllables » group
+ * (Anna, 2026-12-12). Nothing is recorded: it is a game.
  */
 export default function PinyinPlayPage() {
   const sounds = useUiSounds();
@@ -74,11 +74,6 @@ export default function PinyinPlayPage() {
     tryCombine(initial, tile);
   };
 
-  const pickWhole = (syllable, index) => {
-    playNote(noteFor(index));
-    openCard(syllable);
-  };
-
   const closeCard = () => {
     sounds.playTap();
     setCard(null);
@@ -131,17 +126,6 @@ export default function PinyinPlayPage() {
               onClick={() => pickFinal(tile, index)}
             >
               {tile.text}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="pinyin-play-group is-whole">
-        <h2>Syllabes entières</h2>
-        <div className="pinyin-play-tiles">
-          {WHOLE_SYLLABLES.map((syllable, index) => (
-            <button key={syllable} type="button" className="pinyin-play-tile ui-pressable" onClick={() => pickWhole(syllable, index)}>
-              {syllable}
             </button>
           ))}
         </div>

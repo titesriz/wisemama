@@ -1,16 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CARDS, FINALS, INITIALS, WHOLE_SYLLABLES, combine, noteFor } from './pinyinPlay.js';
+import { CARDS, FINALS, INITIALS, combine, noteFor } from './pinyinPlay.js';
 
-test('the chart: 23 initials, 24 finals, 16 whole syllables', () => {
+test('the chart: 23 initials, 24 finals', () => {
   assert.equal(INITIALS.length, 23);
   assert.equal(FINALS.length, 24);
-  assert.equal(WHOLE_SYLLABLES.length, 16);
 });
 
-test('every tile has a voice and every whole syllable a card', () => {
+test('every tile has a voice', () => {
   [...INITIALS, ...FINALS].forEach((tile) => assert.match(tile.voice, /^\p{Script=Han}$/u, tile.text));
-  WHOLE_SYLLABLES.forEach((syllable) => assert.ok(CARDS[syllable], syllable));
 });
 
 test('every card is one character with a meaning', () => {

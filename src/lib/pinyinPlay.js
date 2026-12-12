@@ -9,7 +9,8 @@
  * that sound and its meaning.
  */
 
-// The chart's three groups, in the chart's order (Anna's poster, 2026-12-12).
+// The chart's initials and finals, in the chart's order (Anna's poster,
+// 2026-12-12; its « whole syllables » are left out, at her request).
 export const INITIALS = [
   ['b', '玻'], ['p', '坡'], ['m', '摸'], ['f', '佛'], ['d', '得'], ['t', '特'], ['n', '讷'], ['l', '勒'], ['g', '哥'],
   ['k', '科'], ['h', '喝'], ['j', '鸡'], ['q', '七'], ['x', '西'], ['zh', '知'], ['ch', '吃'], ['sh', '诗'], ['r', '日'],
@@ -22,8 +23,6 @@ export const FINALS = [
   ['an', '安'], ['en', '恩'], ['in', '音'], ['un', '温'], ['ün', '云'],
   ['ang', '昂'], ['eng', '鞥'], ['ing', '英'], ['ong', '翁'],
 ].map(([text, voice]) => ({ text, voice }));
-
-export const WHOLE_SYLLABLES = ['zhi', 'chi', 'shi', 'ri', 'zi', 'ci', 'si', 'yi', 'wu', 'yu', 'ye', 'yue', 'yuan', 'yin', 'yun', 'ying'];
 
 // syllable -> [character, meaning]: one common character per syllable.
 const CARDS_SOURCE = `
@@ -48,7 +47,7 @@ re 热 chaud|ri 日 soleil|ru 入 entrer|rui 瑞 heureux présage|rao 绕 tourne
 za 杂 mélangé|ze 责 devoir|zi 字 caractère|zu 足 pied|zai 在 être à|zei 贼 voleur|zui 嘴 bouche|zao 早 tôt|zou 走 marcher|zan 咱 nous|zen 怎 comment|zang 脏 sale|zeng 增 augmenter|zong 总 toujours
 ca 擦 essuyer|ce 册 cahier|ci 次 fois|cu 粗 épais|cai 菜 légume|cui 脆 croustillant|cao 草 herbe|can 餐 repas|cang 藏 cacher|ceng 层 étage|cong 从 depuis
 sa 撒 répandre|se 色 couleur|si 四 quatre|su 素 simple|sai 赛 course|sui 岁 an (âge)|sao 扫 balayer|sou 搜 chercher|san 三 trois|sen 森 forêt|sang 桑 mûrier|seng 僧 moine|song 送 offrir
-ya 鸭 canard|yo 哟 oh|ye 叶 feuille|yi 一 un|yu 鱼 poisson|yao 要 vouloir|you 有 avoir|yue 月 lune|yuan 圆 rond|yan 眼 œil|yin 音 son|yun 云 nuage|yang 羊 mouton|ying 鹰 aigle|yong 用 utiliser
+ya 鸭 canard|yo 哟 oh|ye 叶 feuille|yi 一 un|yu 鱼 poisson|yao 要 vouloir|you 有 avoir|yue 月 lune|yan 眼 œil|yin 音 son|yun 云 nuage|yang 羊 mouton|ying 鹰 aigle|yong 用 utiliser
 wa 蛙 grenouille|wo 我 je|wu 五 cinq|wai 外 dehors|wei 喂 allô|wan 晚 soir|wen 问 demander|wang 王 roi|weng 翁 vieil homme
 `;
 
