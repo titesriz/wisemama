@@ -83,6 +83,7 @@ import { useActiveTime } from './hooks/useActiveTime.js';
 import LessonTrackPage from './components/LessonTrackPage.jsx';
 import PinyinPlayPage from './components/PinyinPlayPage.jsx';
 import NumbersLadderPage from './components/NumbersLadderPage.jsx';
+import PlaneGamePage from './components/PlaneGamePage.jsx';
 import { getLessonsByOrder } from './utils/lessons/lessonOrder.js';
 import { lessonTrack } from './lib/lessonTrack.js';
 import { nextEvaluationItems, rewriteAfterFailure, stepScope, trackProgress } from './lib/trackProgress.js';
@@ -163,6 +164,7 @@ const STANDALONE_VIEW = {
   GAMES_HUB: 'games-hub',
   PINYIN_PLAY: 'pinyin-play',
   NUMBERS_LADDER: 'numbers-ladder',
+  PLANE_GAME: 'plane-game',
   DICTIONARY: 'dictionary',
   STROKE_RADICAL: 'stroke-radical',
   BASIC_STROKES: 'basic-strokes',
@@ -3491,11 +3493,27 @@ export default function App() {
             description: 'Les chiffres en chinois : lance le dé, trouve ta case, attention aux serpents !',
             onSelect: () => setStandaloneView(STANDALONE_VIEW.NUMBERS_LADDER),
           },
+          {
+            key: 'plane-game',
+            label: "✈️ Le jeu de l'avion",
+            description: "Le 飞行棋 : un 六 pour décoller, les couleurs en chinois, attention à l'autre avion !",
+            onSelect: () => setStandaloneView(STANDALONE_VIEW.PLANE_GAME),
+          },
         ]}
         onBack={goToLanding}
       />,
       { crumbs: [{ label: 'Jeux' }], scope: { type: 'global' } },
     );
+  }
+
+  if (standaloneView === STANDALONE_VIEW.PLANE_GAME) {
+    return withShell(<PlaneGamePage />, {
+      crumbs: [
+        { label: 'Jeux', onClick: () => setStandaloneView(STANDALONE_VIEW.GAMES_HUB) },
+        { label: "Le jeu de l'avion" },
+      ],
+      scope: { type: 'global' },
+    });
   }
 
   if (standaloneView === STANDALONE_VIEW.NUMBERS_LADDER) {
