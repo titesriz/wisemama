@@ -40,3 +40,20 @@ export function afterJump(square) {
 export function rollDie(random = Math.random) {
   return 1 + Math.floor(random() * 6);
 }
+
+/**
+ * Where the next square is, seen from `square` on the board (Anna,
+ * 2026-12-12: arrows show the way): 'right', 'left' or 'up' (end of a
+ * row); null on the last square.
+ */
+export function nextArrow(square, rows = boardRows()) {
+  const find = (n) => {
+    const row = rows.findIndex((cells) => cells.includes(n));
+    return row < 0 ? null : { row, col: rows[row].indexOf(n) };
+  };
+  const here = find(square);
+  const next = find(square + 1);
+  if (!here || !next) return null;
+  if (next.row !== here.row) return 'up';
+  return next.col > here.col ? 'right' : 'left';
+}

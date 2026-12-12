@@ -29,3 +29,15 @@ test('exit guard: asks through the registered asker only while in progress', asy
   release();
   unregister();
 });
+
+test('exit guard: says which kind is in progress, the latest first', async () => {
+  const { inProgressKind } = await import('./exitGuard.js');
+  assert.equal(inProgressKind(), null);
+  const exercise = markExerciseInProgress();
+  const game = markExerciseInProgress('game');
+  assert.equal(inProgressKind(), 'game');
+  game();
+  assert.equal(inProgressKind(), 'exercise');
+  exercise();
+  assert.equal(inProgressKind(), null);
+});

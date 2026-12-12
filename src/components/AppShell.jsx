@@ -2,7 +2,7 @@ import AvatarRenderer from './AvatarRenderer.jsx';
 import AvatarEditor from './AvatarEditor.jsx';
 import { useEffect, useState } from 'react';
 import { SCREEN } from '../lib/screens.js';
-import { askToLeave, setLeaveAsker } from '../lib/exitGuard.js';
+import { askToLeave, inProgressKind, setLeaveAsker } from '../lib/exitGuard.js';
 import '../styles/app-shell.css';
 
 const FOOTER_BUTTONS = [
@@ -64,7 +64,12 @@ export default function AppShell({
   const hasHiddenCrumbs = crumbs.length > 2;
   // An exercise in progress: leaving asks first (exitGuard.js).
   const [pendingLeave, setPendingLeave] = useState(null);
-  useEffect(() => setLeaveAsker((action) => setPendingLeave(() => action)), []);
+  const [leaveKind, setLeaveKind] = useState('exercise');
+  useEffect(() => setLeaveAsker((action) => {
+    setLeaveKind(inProgressKind() || 'exercise');
+    setPendingLeave(() => action);
+  }), []);
+  const isGame = leaveKind === 'game';
   const leave = (action) => askToLeave(action);
 
   return (
@@ -162,11 +167,11 @@ export default function AppShell({
       {pendingLeave ? (
         <div className="app-shell-leave-overlay" role="dialog" aria-modal="true" aria-labelledby="app-shell-leave-title">
           <div className="app-shell-leave-card">
-            <p id="app-shell-leave-title" className="app-shell-leave-title">Quitter l’exercice ?</p>
-            <p className="app-shell-leave-text">Ton travail sera perdu.</p>
+            <p id="app-shell-leave-title" className="app-shell-leave-title">{isGame ? 'Quitter le jeu ?' : 'Quitter l’exercice ?'}</p>
+            <p className="app-shell-leave-text">{isGame ? 'La partie en cours sera perdue.' : 'Ton travail sera perdu.'}</p>
             <div className="app-shell-leave-actions">
               <button type="button" className="button ui-pressable" onClick={() => setPendingLeave(null)} autoFocus>
-                Continuer l’exercice
+                {isGame ? 'Continuer à jouer' : 'Continuer l’exercice'}
               </button>
               <button
                 type="button"

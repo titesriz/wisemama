@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { useUiSounds } from '../hooks/useUiSounds.js';
+import { useExerciseInProgress } from '../hooks/useExerciseInProgress.js';
 import { speakHanzi } from '../lib/ttsFallback.js';
 import { numberPinyin, toChinese } from '../lib/chineseNumbers.js';
-import { BOARD_SIZE, COLUMNS, LADDERS, SNAKES, afterJump, boardRows, landing, rollDie } from '../lib/numbersLadder.js';
+import { BOARD_SIZE, COLUMNS, LADDERS, SNAKES, afterJump, boardRows, landing, nextArrow, rollDie } from '../lib/numbersLadder.js';
 import '../styles/numbers-ladder.css';
 
 const ROWS = boardRows();
 const ROW_COUNT = ROWS.length;
 const DIE_FACES = ['', '一', '二', '三', '四', '五', '六'];
+const ARROWS = { right: '→', left: '←', up: '↑' };
 // Two tokens: the child and Panda (who plays by itself), or two children
 // taking turns on the same iPad (« 2 joueurs », Anna 2026-12-12).
 const PLAYERS = {
@@ -82,6 +84,8 @@ export default function NumbersLadderPage() {
   const [missFlash, setMissFlash] = useState(0);
   const [mode, setMode] = useState('solo'); // solo (with Panda) | duo
   const players = PLAYERS[mode];
+  // Leaving the board asks first (« Quitter le jeu ? »), until someone wins.
+  useExerciseInProgress(phase !== 'won', 'game');
   const human = (who) => who === 'child' || mode === 'duo';
   const yourTurn = (who) => (mode === 'duo' ? `${players[who].token} ${players[who].name} : lance le dé !` : 'À toi : lance le dé !');
   const timers = useRef([]);
@@ -242,6 +246,9 @@ export default function NumbersLadderPage() {
               >
                 <span className="nl-square-zh" lang="zh">{toChinese(square)}</span>
                 {showDigits ? <span className="nl-square-digit">{square}</span> : null}
+                {nextArrow(square, ROWS) ? (
+                  <span className={`nl-square-arrow is-${nextArrow(square, ROWS)}`} aria-hidden="true">{ARROWS[nextArrow(square, ROWS)]}</span>
+                ) : null}
                 <span className="nl-tokens">
                   {Object.entries(players).map(([who, player]) => (positions[who] === square ? <span key={who}>{player.token}</span> : null))}
                 </span>

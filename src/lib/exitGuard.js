@@ -4,20 +4,29 @@
 // the child away and her work is lost. A count, not a flag, so two
 // exercises on screen at once cannot clear each other.
 
-let inProgress = 0;
+// What is in progress, latest last: 'exercise' or 'game' (a game asks
+// « Quitter le jeu ? », Anna 2026-12-12).
+const inProgress = [];
 
-export function markExerciseInProgress() {
-  inProgress += 1;
+export function markExerciseInProgress(kind = 'exercise') {
+  const mark = { kind };
+  inProgress.push(mark);
   let released = false;
   return () => {
     if (released) return;
     released = true;
-    inProgress = Math.max(0, inProgress - 1);
+    const index = inProgress.indexOf(mark);
+    if (index >= 0) inProgress.splice(index, 1);
   };
 }
 
 export function isExerciseInProgress() {
-  return inProgress > 0;
+  return inProgress.length > 0;
+}
+
+// The kind the question is about: the latest one still in progress.
+export function inProgressKind() {
+  return inProgress.length ? inProgress[inProgress.length - 1].kind : null;
 }
 
 // Who asks « Quitter l'exercice ? »: the app frame (AppShell) registers

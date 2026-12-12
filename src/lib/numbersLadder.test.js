@@ -31,3 +31,13 @@ test('the die gives 1 to 6', () => {
   assert.equal(rollDie(() => 0), 1);
   assert.equal(rollDie(() => 0.999), 6);
 });
+
+test('arrows: along each row, up at its end, none on the last square', async () => {
+  const { nextArrow } = await import('./numbersLadder.js');
+  assert.equal(nextArrow(1), 'right');
+  assert.equal(nextArrow(6), 'up');
+  assert.equal(nextArrow(7), 'left');
+  assert.equal(nextArrow(12), 'up');
+  assert.equal(nextArrow(13), 'right');
+  assert.equal(nextArrow(30), null);
+});
