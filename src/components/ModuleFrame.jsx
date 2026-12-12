@@ -661,7 +661,7 @@ export default function ModuleFrame({
               <p className="module-discover-step">
                 Découvre les fiches · {position + 1} / {queue.length}
               </p>
-              <div className="module-study-actions">
+              <div className="module-study-actions module-study-actions-discover">
                 <button type="button" className="module-study-btn module-study-btn-unsure ui-pressable" onClick={discoverPrev} disabled={position === 0}>
                   ← Précédent
                 </button>
@@ -671,7 +671,9 @@ export default function ModuleFrame({
                   </button>
                 ) : (
                   <button type="button" className="module-study-btn module-study-btn-known ui-pressable" onClick={startMeaning}>
-                    Maintenant, le sens →
+                    {/* Narrow screens: « Le sens → » (one line, same size). */}
+                    <span className="module-study-btn-long">Maintenant, le sens →</span>
+                    <span className="module-study-btn-short" aria-hidden="true">Le sens →</span>
                   </button>
                 )}
               </div>

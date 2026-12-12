@@ -6445,3 +6445,26 @@ body {
 @media (max-height: 600px) {
   .app-shell-main .module-screen { --fiche-rest: 478px; }
 }
+
+/* Same size on every card (Anna, iPhone 2026-12-13): « 10/10 » is wider
+   than « 1/10 » and pushed « Son » onto its own line; « Maintenant, le
+   sens → » took two lines. One line each, the Son button gives way. */
+.app-shell-main .module-screen .module-top-row { flex-wrap: nowrap; }
+.app-shell-main .module-screen .module-top-row .writing-sound-controls { flex: 0 1 auto; min-width: 0; display: flex; }
+.app-shell-main .module-screen .module-top-row .module-card-type-badge,
+.app-shell-main .module-screen .module-top-row .module-progress-counter { flex: 0 0 auto; }
+.app-shell-main .module-screen .module-study-btn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-inline: 8px; }
+@media (max-width: 480px) {
+  .app-shell-main .module-screen .module-study-btn { font-size: 15px; }
+  .app-shell-main .module-screen .module-card-type-badge { font-size: 11px; padding: 4px 10px; }
+}
+
+.module-study-btn-short { display: none; }
+@media (max-width: 480px) {
+  .app-shell-main .module-screen .module-study-actions-discover { grid-template-columns: 2fr 3fr; }
+}
+@media (max-width: 360px) {
+  .module-study-btn-long { display: none; }
+  .module-study-btn-short { display: inline; }
+  .app-shell-main .module-screen .module-study-actions-discover { grid-template-columns: 1fr 1fr; }
+}
