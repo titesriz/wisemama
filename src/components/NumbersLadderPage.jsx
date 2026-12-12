@@ -8,9 +8,17 @@ import '../styles/numbers-ladder.css';
 const ROWS = boardRows();
 const ROW_COUNT = ROWS.length;
 const DIE_FACES = ['', '一', '二', '三', '四', '五', '六'];
+// Two tokens: the child and Panda (who plays by itself), or two children
+// taking turns on the same iPad (« 2 joueurs », Anna 2026-12-12).
 const PLAYERS = {
-  child: { token: '🐰', name: 'Toi' },
-  panda: { token: '🐼', name: 'Panda' },
+  solo: {
+    child: { token: '🐰', name: 'Toi' },
+    panda: { token: '🐼', name: 'Panda' },
+  },
+  duo: {
+    child: { token: '🐰', name: 'Joueur 1' },
+    panda: { token: '🐱', name: 'Joueur 2' },
+  },
 };
 
 // A square's center on the board drawing (viewBox 600 x 500).
@@ -59,7 +67,8 @@ function Snake({ from, to }) {
  * « Serpents et échelles des chiffres » (Jeux, Anna 2026-12-12): the
  * squares are written in Chinese. The die says its number; the child taps
  * the square she lands on (after two misses it lights up). Panda plays
- * the other token by itself. Nothing is recorded: it is a game.
+ * the other token by itself, or a second child plays it (« 2 joueurs »).
+ * Nothing is recorded: it is a game.
  */
 export default function NumbersLadderPage() {
   const sounds = useUiSounds();
@@ -71,6 +80,10 @@ export default function NumbersLadderPage() {
   const [message, setMessage] = useState('Lance le dé !');
   const [showDigits, setShowDigits] = useState(false);
   const [missFlash, setMissFlash] = useState(0);
+  const [mode, setMode] = useState('solo'); // solo (with Panda) | duo
+  const players = PLAYERS[mode];
+  const human = (who) => who === 'child' || mode === 'duo';
+  const yourTurn = (who) => (mode === 'duo' ? `${players[who].token} ${players[who].name} : lance le dé !` : 'À toi : lance le dé !');
   const timers = useRef([]);
   // Panda's turn runs from a timer: it reads the positions here, fresh.
   const positionsRef = useRef(positions);
@@ -91,7 +104,8 @@ export default function NumbersLadderPage() {
       if (finalSquare >= BOARD_SIZE) {
         sounds.playSuccess();
         setPhase('won');
-        setMessage(who === 'child' ? 'Bravo, tu as gagné ! 🎉' : 'Panda a gagné ! On rejoue ?');
+        if (mode === 'duo') setMessage(`Bravo ${players[who].token} ${players[who].name}, tu as gagné ! 🎉`);
+        else setMessage(who === 'child' ? 'Bravo, tu as gagné ! 🎉' : 'Panda a gagné ! On rejoue ?');
         return;
       }
       const next = who === 'child' ? 'panda' : 'child';
@@ -99,8 +113,8 @@ export default function NumbersLadderPage() {
       setRoll(0);
       setMisses(0);
       setPhase('roll');
-      setMessage(next === 'child' ? 'À toi : lance le dé !' : 'Au tour de Panda…');
-      if (next === 'panda') later(() => pandaTurn(), 900);
+      setMessage(human(next) ? yourTurn(next) : 'Au tour de Panda…');
+      if (!human(next)) later(() => pandaTurn(), 900);
     };
     if (jumped !== square) {
       later(() => {
@@ -130,7 +144,7 @@ export default function NumbersLadderPage() {
   };
 
   const throwDie = () => {
-    if (turn !== 'child' || phase !== 'roll') return;
+    if (!human(turn) || phase !== 'roll') return;
     const value = rollDie();
     sounds.playTap();
     setRoll(value);
@@ -142,16 +156,16 @@ export default function NumbersLadderPage() {
 
   const tapSquare = (square) => {
     if (phase === 'roll' || phase === 'find') sayNumber(square);
-    if (turn !== 'child' || phase !== 'find') return;
+    if (!human(turn) || phase !== 'find') return;
     if (square === target) {
       sounds.playSuccess();
-      moveTo('child', square);
+      moveTo(turn, square);
       return;
     }
     sounds.playError();
     setMisses((count) => count + 1);
     setMissFlash((count) => count + 1);
-    setMessage(misses + 1 >= 2 ? 'Regarde la case qui brille ✨' : `Pas là : compte ${DIE_FACES[roll]} cases depuis ton 🐰.`);
+    setMessage(misses + 1 >= 2 ? 'Regarde la case qui brille ✨' : `Pas là : compte ${DIE_FACES[roll]} cases depuis ton ${players[turn].token}.`);
   };
 
   const restart = () => {
@@ -166,10 +180,26 @@ export default function NumbersLadderPage() {
     setMessage('Lance le dé !');
   };
 
+  // Changing the players starts a new game.
+  const chooseMode = (next) => {
+    if (next === mode) return;
+    restart();
+    setMode(next);
+    setMessage(next === 'duo' ? `${PLAYERS.duo.child.token} ${PLAYERS.duo.child.name} : lance le dé !` : 'Lance le dé !');
+  };
+
   return (
     <section className="nl-page">
       <header className="nl-head">
         <h1>Serpents et échelles</h1>
+        <div className="nl-modes" role="group" aria-label="Joueurs">
+          <button type="button" className={`nl-mode ui-pressable${mode === 'solo' ? ' is-on' : ''}`} aria-pressed={mode === 'solo'} onClick={() => chooseMode('solo')}>
+            🐼 Contre Panda
+          </button>
+          <button type="button" className={`nl-mode ui-pressable${mode === 'duo' ? ' is-on' : ''}`} aria-pressed={mode === 'duo'} onClick={() => chooseMode('duo')}>
+            👫 2 joueurs
+          </button>
+        </div>
         <label className="nl-digits-toggle">
           <input id="nl-show-digits" type="checkbox" checked={showDigits} onChange={(event) => setShowDigits(event.target.checked)} />
           Aide : 1, 2, 3
@@ -179,9 +209,9 @@ export default function NumbersLadderPage() {
       <div className="nl-bar">
         <button
           type="button"
-          className={`nl-die ui-pressable${phase === 'roll' && turn === 'child' ? ' is-ready' : ''}`}
+          className={`nl-die ui-pressable${phase === 'roll' && human(turn) ? ' is-ready' : ''}`}
           onClick={throwDie}
-          disabled={turn !== 'child' || phase !== 'roll'}
+          disabled={!human(turn) || phase !== 'roll'}
           aria-label={roll ? `Dé : ${DIE_FACES[roll]}` : 'Lancer le dé'}
         >
           {roll ? <span lang="zh">{DIE_FACES[roll]}</span> : '🎲'}
@@ -189,7 +219,7 @@ export default function NumbersLadderPage() {
         </button>
         <p key={missFlash} className={`nl-message${missFlash && phase === 'find' ? ' is-miss' : ''}`} aria-live="polite">{message}</p>
         <div className="nl-starts" aria-label="Départ">
-          {Object.entries(PLAYERS).map(([who, player]) => (
+          {Object.entries(players).map(([who, player]) => (
             <span key={who} className={`nl-start${turn === who ? ' is-turn' : ''}`}>
               {player.token} {player.name}{positions[who] === 0 ? ' · départ' : ''}
             </span>
@@ -213,7 +243,7 @@ export default function NumbersLadderPage() {
                 <span className="nl-square-zh" lang="zh">{toChinese(square)}</span>
                 {showDigits ? <span className="nl-square-digit">{square}</span> : null}
                 <span className="nl-tokens">
-                  {Object.entries(PLAYERS).map(([who, player]) => (positions[who] === square ? <span key={who}>{player.token}</span> : null))}
+                  {Object.entries(players).map(([who, player]) => (positions[who] === square ? <span key={who}>{player.token}</span> : null))}
                 </span>
               </button>
             );

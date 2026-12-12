@@ -17,6 +17,20 @@
 .nl-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .nl-head h1 { margin: 0; font-size: 26px; color: var(--nl-accent); }
 .nl-digits-toggle { display: flex; align-items: center; gap: 6px; font-size: 15px; color: #5b5f73; }
+.nl-modes { display: flex; gap: 6px; }
+.nl-mode {
+  border: 2px solid var(--nl-accent);
+  border-radius: 999px;
+  padding: 8px 14px;
+  min-height: 44px;
+  background: #fff;
+  color: var(--nl-accent);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.nl-mode.is-on { background: var(--nl-accent); color: #fff; }
 
 .nl-bar { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; }
 .nl-die {
