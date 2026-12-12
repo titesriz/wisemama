@@ -27,9 +27,18 @@ export function boardRows(size = BOARD_SIZE, columns = COLUMNS) {
   return rows.reverse();
 }
 
-/** Where a roll lands, before any ladder or snake: never past the last square. */
+/**
+ * Where a roll lands, before any ladder or snake. Past the last square the
+ * token goes back the steps left (Anna, 2026-12-12): 27 + 6 = 30, then 29, 28, 27.
+ */
 export function landing(position, roll, size = BOARD_SIZE) {
-  return Math.min(position + roll, size);
+  const reached = position + roll;
+  return reached <= size ? reached : size - (reached - size);
+}
+
+/** Whether a roll goes past the last square (and so comes back). */
+export function bounces(position, roll, size = BOARD_SIZE) {
+  return position + roll > size;
 }
 
 /** After landing: the top of a ladder, the tail of a snake, or the same square. */

@@ -3,7 +3,7 @@ import { useUiSounds } from '../hooks/useUiSounds.js';
 import { useExerciseInProgress } from '../hooks/useExerciseInProgress.js';
 import { speakHanzi } from '../lib/ttsFallback.js';
 import { numberPinyin, toChinese } from '../lib/chineseNumbers.js';
-import { BOARD_SIZE, COLUMNS, LADDERS, SNAKES, afterJump, boardRows, landing, nextArrow, rollDie } from '../lib/numbersLadder.js';
+import { BOARD_SIZE, COLUMNS, LADDERS, SNAKES, afterJump, boardRows, bounces, landing, nextArrow, rollDie } from '../lib/numbersLadder.js';
 import '../styles/numbers-ladder.css';
 
 const ROWS = boardRows();
@@ -70,7 +70,7 @@ function Snake({ from, to }) {
  * squares are written in Chinese. The die says its number; the child taps
  * the square she lands on (after two misses it lights up). Panda plays
  * the other token by itself, or a second child plays it (« 2 joueurs »).
- * Nothing is recorded: it is a game.
+ * A roll past 三十 comes back the steps left. Nothing is recorded: it is a game.
  */
 export default function NumbersLadderPage() {
   const sounds = useUiSounds();
@@ -142,8 +142,8 @@ export default function NumbersLadderPage() {
     const value = rollDie();
     setRoll(value);
     speakHanzi(DIE_FACES[value]);
-    setMessage(`Panda fait ${DIE_FACES[value]}`);
     const from = positionsRef.current.panda;
+    setMessage(bounces(from, value) ? `Panda fait ${DIE_FACES[value]}, va jusqu'à 三十 et recule` : `Panda fait ${DIE_FACES[value]}`);
     later(() => moveTo('panda', landing(from, value)), 1300);
   };
 
@@ -155,7 +155,9 @@ export default function NumbersLadderPage() {
     setMisses(0);
     speakHanzi(DIE_FACES[value]);
     setPhase('find');
-    setMessage(`${DIE_FACES[value]} ! Touche la case où tu arrives.`);
+    setMessage(bounces(positions[turn], value)
+      ? `${DIE_FACES[value]} ! Va jusqu'à 三十 puis recule : touche la case où tu arrives.`
+      : `${DIE_FACES[value]} ! Touche la case où tu arrives.`);
   };
 
   const tapSquare = (square) => {
@@ -169,7 +171,7 @@ export default function NumbersLadderPage() {
     sounds.playError();
     setMisses((count) => count + 1);
     setMissFlash((count) => count + 1);
-    setMessage(misses + 1 >= 2 ? 'Regarde la case qui brille ✨' : `Pas là : compte ${DIE_FACES[roll]} cases depuis ton ${players[turn].token}.`);
+    setMessage(misses + 1 >= 2 ? 'Regarde la case qui brille ✨' : `Pas là : compte ${DIE_FACES[roll]} cases depuis ton ${players[turn].token}${bounces(positions[turn], roll) ? ', et recule après 三十' : ''}.`);
   };
 
   const restart = () => {

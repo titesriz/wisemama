@@ -19,9 +19,11 @@ test('ladders go up, snakes go down, never on the same square or the ends', () =
   assert.ok(!starts.includes(1) && !starts.includes(BOARD_SIZE));
 });
 
-test('landing stops at the last square; jumps follow ladders and snakes', () => {
+test('landing: past the last square, the token comes back; jumps follow ladders and snakes', () => {
   assert.equal(landing(0, 4), 4);
-  assert.equal(landing(27, 6), 30);
+  assert.equal(landing(27, 3), 30);
+  assert.equal(landing(27, 6), 27); // 28 29 30, then back 29 28 27
+  assert.equal(landing(29, 5), 26);
   assert.equal(afterJump(3), 11);
   assert.equal(afterJump(29), 21);
   assert.equal(afterJump(5), 5);
