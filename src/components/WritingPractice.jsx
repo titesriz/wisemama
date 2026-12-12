@@ -4,7 +4,7 @@ import AvatarRenderer from './AvatarRenderer.jsx';
 import { useUiSounds } from '../hooks/useUiSounds.js';
 import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 import { getParentModel } from '../lib/audioStore.js';
-import { speakHanzi } from '../lib/ttsFallback.js';
+import { primeSound, speakHanzi } from '../lib/ttsFallback.js';
 import { useCharacterStructure } from '../hooks/useCharacterStructure.js';
 import { getTopLevelComponents } from '../lib/characterDecomposition.js';
 import { isDevMode } from '../config.js';
@@ -1023,7 +1023,7 @@ export default function WritingPractice({
       {isRowLayout ? null : analysisPanel || strokeBand}
 
       <div className="writing-area">
-        <div className="writing-canvas-container" ref={canvasWrapRef}>
+        <div className="writing-canvas-container" ref={canvasWrapRef} onPointerDown={() => primeSound(audioRef.current)}>
           {gridVisible ? (<div className="writing-guide-grid" aria-hidden="true">
             <span />
             <span />

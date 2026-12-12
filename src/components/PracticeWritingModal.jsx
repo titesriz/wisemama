@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import HanziWriter from 'hanzi-writer';
 import { useUiSounds } from '../hooks/useUiSounds.js';
-import { speakHanzi } from '../lib/ttsFallback.js';
+import { primeSound, speakHanzi } from '../lib/ttsFallback.js';
 import '../styles/practice-modal.css';
 import { useTianzigeGrid } from '../hooks/useTianzigeGrid.js';
 import TianzigeToggle from './TianzigeToggle.jsx';
@@ -16,9 +16,11 @@ const SAY_DELAY_MS = 450;
  * quiz, hint after 2 misses). Closes on "Revenir à la fiche", Escape or a
  * tap outside, back to the card. Practice only: nothing is logged.
  * A traced character is said aloud (to tie the sound to the gesture); after
- * the last character of a longer word, the whole word too.
+ * the last character of a longer word, the whole word too. The word is the
+ * card's recording when it has one (audioSrc), else the device's voice; the
+ * first touch unlocks sound on the iPad (primeSound).
  */
-export default function PracticeWritingModal({ hanzi, onClose }) {
+export default function PracticeWritingModal({ hanzi, audioSrc = '', onClose }) {
   const [gridVisible, toggleGrid] = useTianzigeGrid();
   const sounds = useUiSounds();
   const chars = Array.from(hanzi || '').filter((char) => /\p{Script=Han}/u.test(char));
@@ -26,6 +28,7 @@ export default function PracticeWritingModal({ hanzi, onClose }) {
   const [done, setDone] = useState(false);
   const [failed, setFailed] = useState(false);
   const targetRef = useRef(null);
+  const audioRef = useRef(null);
   const char = chars[index];
 
   useEffect(() => {
@@ -62,10 +65,25 @@ export default function PracticeWritingModal({ hanzi, onClose }) {
         sounds.playSuccess();
         setDone(true);
         const wholeWord = chars.length > 1 && index + 1 >= chars.length;
+        // The word's recording (or voice): the character alone for a
+        // one-character word, after the last character of a longer one.
+        const sayWord = () => {
+          const audio = audioRef.current;
+          if (audio) {
+            audio.currentTime = 0;
+            audio.play().catch(() => speakHanzi(chars.join('')));
+            return;
+          }
+          speakHanzi(chars.join(''));
+        };
         sayTimer = window.setTimeout(() => {
           if (!alive) return;
+          if (chars.length === 1) {
+            sayWord();
+            return;
+          }
           speakHanzi(char);
-          if (wholeWord) sayTimer = window.setTimeout(() => alive && speakHanzi(chars.join('')), 900);
+          if (wholeWord) sayTimer = window.setTimeout(() => alive && sayWord(), 900);
         }, SAY_DELAY_MS);
       },
     });
@@ -87,7 +105,9 @@ export default function PracticeWritingModal({ hanzi, onClose }) {
         aria-modal="true"
         aria-label={`S’exercer à écrire ${hanzi}`}
         onClick={(event) => event.stopPropagation()}
+        onPointerDown={() => primeSound(audioRef.current)}
       >
+        {audioSrc ? <audio ref={audioRef} src={audioSrc} preload="auto" /> : null}
         <p className="practice-modal-title">
           Écris {char}
           {chars.length > 1 ? <span className="practice-modal-step"> · {index + 1}/{chars.length}</span> : null}

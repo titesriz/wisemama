@@ -186,3 +186,31 @@ export async function speakText(text, lang = 'fr') {
     // Silent by design - see module comment.
   }
 }
+
+/**
+ * Called from a tap (pointerdown): lets the iPad play sound a moment later,
+ * outside that tap, e.g. once a character is written (Anna, 2026-12-12).
+ * iOS lets speech and an <audio> play from code only after each has been
+ * started once inside a gesture: this starts them silently, once.
+ */
+let speechPrimed = false;
+export function primeSound(audio = null) {
+  try {
+    if (!speechPrimed && typeof window !== 'undefined' && window.speechSynthesis && window.SpeechSynthesisUtterance) {
+      const silent = new window.SpeechSynthesisUtterance(' ');
+      silent.volume = 0;
+      window.speechSynthesis.speak(silent);
+      speechPrimed = true;
+    }
+    if (audio && !audio.dataset.primed) {
+      audio.dataset.primed = '1';
+      audio.muted = true;
+      const done = () => { audio.pause(); audio.currentTime = 0; audio.muted = false; };
+      const played = audio.play();
+      if (played?.then) played.then(done).catch(() => { audio.muted = false; });
+      else done();
+    }
+  } catch {
+    // sound is a bonus
+  }
+}

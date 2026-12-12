@@ -21,6 +21,7 @@ const READ_MODES = [
   { id: 'pinyin', label: 'Lire : pinyin' },
 ];
 const READ_MODE_KEY = 'wisemama-read-aloud-mode';
+const AUTO_PLAY_KEY = 'wisemama-card-autoplay';
 
 function loadReadMode() {
   try {
@@ -74,7 +75,14 @@ export default function ModuleFrame({
   const audioRef = useRef(null);
   const [audioSrc, setAudioSrc] = useState('');
   const [showLessonPicker, setShowLessonPicker] = useState(false);
-  const [autoPlay, setAutoPlay] = useState(false);
+  // « Son »: every card landed on is read; the choice is kept (Anna, 2026-12-12).
+  const [autoPlay, setAutoPlay] = useState(() => {
+    try {
+      return localStorage.getItem(AUTO_PLAY_KEY) === 'on';
+    } catch {
+      return false;
+    }
+  });
   const autoPlayRef = useRef(false);
   const [readMode, setReadMode] = useState(() => (trackCard ? 'hanzi' : loadReadMode()));
   const [revealed, setRevealed] = useState(false);
@@ -271,7 +279,15 @@ export default function ModuleFrame({
 
   useEffect(() => {
     autoPlayRef.current = autoPlay;
+    try {
+      localStorage.setItem(AUTO_PLAY_KEY, autoPlay ? 'on' : 'off');
+    } catch {
+      // a convenience only
+    }
   }, [autoPlay]);
+  // The discovery pass shows the cards face up: they are read too.
+  const discoveringRef = useRef(discovering);
+  discoveringRef.current = discovering;
 
   const [practicing, setPracticing] = useState(false);
 
@@ -333,7 +349,7 @@ export default function ModuleFrame({
       setAudioSrc(resolvedSrc);
 
       // Face down, the sound would give the answer away.
-      const faceDownNow = readModeRef.current !== 'off' && !revealedRef.current;
+      const faceDownNow = readModeRef.current !== 'off' && !revealedRef.current && !discoveringRef.current;
       if (autoPlayRef.current && !isFirstCard && !faceDownNow) {
         if (recordingBlob) {
           const preview = new Audio(objectUrl);
@@ -700,7 +716,7 @@ export default function ModuleFrame({
         </>
       )}
       {practicing && currentWord?.hanzi ? (
-        <PracticeWritingModal hanzi={currentWord.hanzi} onClose={() => setPracticing(false)} />
+        <PracticeWritingModal hanzi={currentWord.hanzi} audioSrc={audioSrc} onClose={() => setPracticing(false)} />
       ) : null}
     </section>
   );
