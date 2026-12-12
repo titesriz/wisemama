@@ -6410,3 +6410,35 @@ body {
   justify-items: center;
   min-height: 20px;
 }
+
+/* The fiche fits the screen, its buttons visible without scrolling (Anna,
+   iPhone, 2026-12-13): the character area takes the height left by the
+   rest (--fiche-rest: header, footer and the fiche's other parts,
+   measured), between 90px and its usual 420px; on short screens the other
+   parts are more compact. */
+.app-shell-main .module-screen {
+  --fiche-rest: 672px;
+}
+.app-shell-main .module-screen .module-hanzi-large {
+  --fiche-hanzi-h: clamp(90px, calc(100dvh - var(--fiche-rest)), 420px);
+  height: var(--fiche-hanzi-h);
+  font-size: min(440px, calc(96cqi / var(--hanzi-count, 1)), calc(var(--fiche-hanzi-h) * 0.95));
+}
+@media (max-height: 900px) {
+  .app-shell-main .module-screen { --fiche-rest: 482px; }
+  .app-shell-main .module-screen .module-card-center { gap: 6px; }
+  .app-shell-main .module-screen .module-top-row { padding-top: 6px; }
+  .app-shell-main .module-screen .writing-sound-btn { height: 40px; }
+  .app-shell-main .module-screen .module-pinyin-large { font-size: 32px; line-height: 38px; }
+  .app-shell-main .module-screen .module-other-readings { margin: -4px 0 0; font-size: 13px; }
+  .app-shell-main .module-screen .module-practice-btn { padding: 5px 14px; font-size: 15px; }
+  .app-shell-main .module-screen .module-translation-flags { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .app-shell-main .module-screen .module-translation-row { gap: 6px; }
+  .app-shell-main .module-screen .module-translation-flag { font-size: 20px; }
+  .app-shell-main .module-screen .module-translation-box { padding: 6px 10px; font-size: 16px; }
+  .app-shell-main .module-screen .module-discover-step { margin-top: 4px; font-size: 13px; }
+  .app-shell-main .module-screen .module-study-actions { margin-top: 8px; }
+  .app-shell-main .module-screen .module-study-btn { min-height: 46px; }
+  .app-shell-main .module-screen .module-study-actions.module-study-actions-single .module-study-btn-flip { width: 112px; height: 112px; }
+  .app-shell-main .module-screen .module-study-btn-flip-icon { font-size: 36px; }
+}

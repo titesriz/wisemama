@@ -366,3 +366,8 @@
   .trackbar-leave { font-size: 0; }
   .trackbar-leave span { font-size: 22px; }
 }
+
+/* No zoom on a double tap (a child taps fast, Anna's iPhone 2026-12-13:
+   the zoomed page left the footer mid-screen); scrolling and pinching
+   still work. */
+html { touch-action: manipulation; }
