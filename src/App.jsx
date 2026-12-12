@@ -82,6 +82,7 @@ import { loadLastActivity, saveLastActivity } from './lib/lastActivity.js';
 import { useActiveTime } from './hooks/useActiveTime.js';
 import LessonTrackPage from './components/LessonTrackPage.jsx';
 import PinyinPlayPage from './components/PinyinPlayPage.jsx';
+import NumbersLadderPage from './components/NumbersLadderPage.jsx';
 import { getLessonsByOrder } from './utils/lessons/lessonOrder.js';
 import { lessonTrack } from './lib/lessonTrack.js';
 import { nextEvaluationItems, rewriteAfterFailure, stepScope, trackProgress } from './lib/trackProgress.js';
@@ -161,6 +162,7 @@ const STANDALONE_VIEW = {
   DICTIONARY_HUB: 'dictionary-hub',
   GAMES_HUB: 'games-hub',
   PINYIN_PLAY: 'pinyin-play',
+  NUMBERS_LADDER: 'numbers-ladder',
   DICTIONARY: 'dictionary',
   STROKE_RADICAL: 'stroke-radical',
   BASIC_STROKES: 'basic-strokes',
@@ -3483,11 +3485,27 @@ export default function App() {
             description: 'Touche les sons du pinyin et combine-les : y + i = yi, puis sa fiche',
             onSelect: () => setStandaloneView(STANDALONE_VIEW.PINYIN_PLAY),
           },
+          {
+            key: 'numbers-ladder',
+            label: '🎲 Serpents et échelles',
+            description: 'Les chiffres en chinois : lance le dé, trouve ta case, attention aux serpents !',
+            onSelect: () => setStandaloneView(STANDALONE_VIEW.NUMBERS_LADDER),
+          },
         ]}
         onBack={goToLanding}
       />,
       { crumbs: [{ label: 'Jeux' }], scope: { type: 'global' } },
     );
+  }
+
+  if (standaloneView === STANDALONE_VIEW.NUMBERS_LADDER) {
+    return withShell(<NumbersLadderPage />, {
+      crumbs: [
+        { label: 'Jeux', onClick: () => setStandaloneView(STANDALONE_VIEW.GAMES_HUB) },
+        { label: 'Serpents et échelles' },
+      ],
+      scope: { type: 'global' },
+    });
   }
 
   if (standaloneView === STANDALONE_VIEW.PINYIN_PLAY) {
