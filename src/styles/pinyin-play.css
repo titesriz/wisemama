@@ -110,6 +110,20 @@
   cursor: pointer;
 }
 .pinyin-play-card-meaning { margin: 0; font-size: 22px; font-weight: 600; }
+.pinyin-play-card-tone { margin: -6px 0 0; font-size: 20px; color: var(--pp-initial); font-weight: 700; }
+.pinyin-play-card-more { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.pinyin-play-card-count { font-size: 15px; opacity: 0.7; font-variant-numeric: tabular-nums; min-width: 64px; }
+.pinyin-play-card-turn {
+  border: 2px solid var(--pp-final);
+  border-radius: 14px;
+  padding: 10px 16px;
+  min-height: 48px;
+  background: transparent;
+  color: var(--pp-final);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
 .pinyin-play-card-actions { display: flex; justify-content: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
 .pinyin-play-card-btn {
   border: 0;

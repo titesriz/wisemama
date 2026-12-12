@@ -63,13 +63,65 @@ export const CARDS = Object.fromEntries(
  * make a syllable. After j, q, x and y the ü loses its dots (j + ü = ju);
  * a final starting with u does not go after them (j + u is not ju).
  */
-export function combine(initial, final) {
+export function combine(initial, final, more = null) {
   if (!initial || !final) return null;
   const dotsDrop = ['j', 'q', 'x', 'y'].includes(initial);
   if (dotsDrop && final.startsWith('u')) return null;
   if (initial === 'y' && (final === 'ie' || final === 'iu')) return null;
   const written = initial + (dotsDrop ? final.replace('ü', 'u') : final);
-  return CARDS[written] ? written : null;
+  return CARDS[written] || more?.has(written) ? written : null;
+}
+
+// A dictionary pinyin as the chart writes it, without tones: "nu:3" -> "nü".
+export function soundOf(pinyin) {
+  return String(pinyin || '').toLowerCase().replace(/u:/g, 'ü').replace(/[0-9\s]/g, '');
+}
+
+const HAN = /^\p{Script=Han}$/u;
+// Senses that teach nothing to a child: variants, archaic forms, Suzhou digits.
+const NOT_A_MEANING = /^(variante|\(arch|forme ancienne|ancienne forme|ancien nom)|numération Suzhou/i;
+
+function meaningOf(senses) {
+  const useful = senses.filter((sense) => !NOT_A_MEANING.test(sense));
+  if (!useful.length) return null;
+  const first = useful[0].replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim() || useful[0];
+  return first.length > 40 ? `${first.slice(0, 39)}…` : first;
+}
+
+/**
+ * The whole dictionary as cards by sound (Anna, 2026-12-12): syllable ->
+ * [{ hanzi, pinyin (numbered, with its tone), meaning }], one per
+ * character, the commonest first (rank, from dictionary.js's toEntries).
+ * Only single characters with a meaning; names are left out.
+ */
+export function soundCards(entries = []) {
+  const bySound = new Map();
+  [...entries]
+    .filter((entry) => HAN.test(entry.simplified || '') && !entry.proper)
+    .sort((a, b) => (b.rank || 0) - (a.rank || 0))
+    .forEach((entry) => {
+      const meaning = meaningOf(entry.senses || []);
+      if (!meaning) return;
+      const sound = soundOf(entry.pinyin);
+      if (!bySound.has(sound)) bySound.set(sound, []);
+      const list = bySound.get(sound);
+      if (!list.some((card) => card.hanzi === entry.simplified)) {
+        list.push({ hanzi: entry.simplified, pinyin: entry.pinyin, meaning });
+      }
+    });
+  return bySound;
+}
+
+/**
+ * The cards of one syllable: the chart's own card first (a word a child
+ * knows), then the dictionary's, without repeating it.
+ */
+export function cardsFor(syllable, bySound = new Map()) {
+  const own = CARDS[syllable];
+  const all = bySound.get(syllable) || [];
+  const ownPinyin = all.find((card) => card.hanzi === own?.hanzi)?.pinyin || null;
+  const more = all.filter((card) => card.hanzi !== own?.hanzi);
+  return [...(own ? [{ hanzi: own.hanzi, pinyin: ownPinyin, meaning: own.meaning }] : []), ...more];
 }
 
 // Tile notes: a pentatonic scale climbing along each group (do ré mi sol la).
