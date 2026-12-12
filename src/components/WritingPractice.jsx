@@ -224,6 +224,19 @@ export default function WritingPractice({
   // TODO: manual tablet test needed before sharing — hanzi-writer leniency on last stroke behaves
   // differently with stylus vs finger, especially in difficulty-3 (no hint) mode. Verify onComplete
   // fires correctly and does not misfire on lift-off events on iPad/Android tablet.
+  // Once written, the character is said (Anna, 2026-12-12): its recording
+  // when there is one, else the device's voice, after the chime.
+  const sayWrittenCharacter = () => {
+    window.setTimeout(() => {
+      if (audioRef.current) {
+        audioRef.current.currentTime = 0;
+        audioRef.current.play().catch(() => speakHanzi(targetChar));
+        return;
+      }
+      speakHanzi(targetChar);
+    }, 450);
+  };
+
   const handleQuizComplete = ({ totalMistakes = 0 } = {}) => {
     setQuizActive(false);
     // Every attempt goes to the results journal, passed or not (a star
@@ -244,6 +257,7 @@ export default function WritingPractice({
         if (isLastComponent) {
           setFeedback('Bravo ! Structure terminee.');
           sounds.playSuccess();
+          sayWrittenCharacter();
           triggerCelebration();
           onSuccess?.(totalMistakes);
         } else {
@@ -260,6 +274,7 @@ export default function WritingPractice({
     }
 
     setIsCharacterDone(true);
+    sayWrittenCharacter();
     if (totalMistakes <= 2) {
       setFeedback('Bravo ! Etoile gagnee.');
       sounds.playSuccess();
