@@ -39,6 +39,7 @@ export default function LandingPage({
   onOpenVocabularyHubUi,
   onOpenWritingHubUi,
   onOpenTestHubUi,
+  onOpenGamesHubUi,
   onResumeLastLesson,
   lastActivity,
 }) {
@@ -216,6 +217,11 @@ export default function LandingPage({
               {button.label}
             </button>
           ))}
+          {onOpenGamesHubUi ? (
+            <button type="button" className="landing-games-btn ui-pressable" onClick={() => onOpenGamesHubUi()}>
+              🎵 Jeux
+            </button>
+          ) : null}
         </div>
 
         <article className="profile-card-parent">

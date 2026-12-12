@@ -1,0 +1,135 @@
+/* « Pinyin musical » (PinyinPlayPage.jsx): the chart's three groups as
+   tiles on four-line pinyin paper, an equation bar, and the flash card. */
+.pinyin-play {
+  --pp-sky: #dff1fb;
+  --pp-initial: #3d8bd4;
+  --pp-final: #e8664f;
+  --pp-whole: #3aa76d;
+  --pp-ink: #23303d;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 12px 16px 120px;
+  display: grid;
+  gap: 16px;
+  color: var(--pp-ink);
+}
+.pinyin-play-head h1 { margin: 0; font-size: 28px; color: var(--pp-final); }
+.pinyin-play-head p { margin: 4px 0 0; color: #5b6b78; font-size: 16px; }
+
+.pinyin-play-equation {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--pp-sky);
+  box-shadow: 0 4px 14px rgba(61, 139, 212, 0.18);
+}
+.pinyin-play-equation.is-miss { animation: pp-shake 0.35s ease; }
+.pinyin-play-op { font-size: 26px; font-weight: 700; color: #5b6b78; }
+.pinyin-play-slot {
+  min-width: 64px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #fff;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 700;
+  border: 3px solid currentColor;
+}
+.pinyin-play-slot.is-initial { color: var(--pp-initial); }
+.pinyin-play-slot.is-final { color: var(--pp-final); }
+.pinyin-play-slot.is-result { color: var(--pp-whole); min-width: 84px; }
+.pinyin-play-slot.is-empty { border-style: dashed; opacity: 0.55; }
+.pinyin-play-miss { margin: -6px 0 0; text-align: center; color: var(--pp-final); font-weight: 600; }
+
+.pinyin-play-group {
+  border: 3px dashed currentColor;
+  border-radius: 22px;
+  padding: 10px 14px 14px;
+  background: #fff;
+}
+.pinyin-play-group.is-initials { color: var(--pp-initial); }
+.pinyin-play-group.is-finals { color: var(--pp-final); }
+.pinyin-play-group.is-whole { color: var(--pp-whole); }
+.pinyin-play-group h2 { margin: 0 0 8px; font-size: 16px; letter-spacing: 0.04em; text-transform: uppercase; }
+
+.pinyin-play-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 8px; }
+.pinyin-play-tile {
+  min-height: 58px;
+  border: 2px solid currentColor;
+  border-radius: 10px;
+  /* Four-line pinyin paper behind the letters. */
+  background:
+    linear-gradient(to bottom, transparent 32%, rgba(61, 139, 212, 0.22) 32%, rgba(61, 139, 212, 0.22) 34%, transparent 34%,
+      transparent 66%, rgba(61, 139, 212, 0.22) 66%, rgba(61, 139, 212, 0.22) 68%, transparent 68%),
+    #fff;
+  color: var(--pp-ink);
+  font: inherit;
+  font-size: 24px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pinyin-play-group.is-initials .pinyin-play-tile.is-picked { background: var(--pp-initial); color: #fff; }
+.pinyin-play-group.is-finals .pinyin-play-tile.is-picked { background: var(--pp-final); color: #fff; }
+.pinyin-play-tile:focus-visible,
+.pinyin-play-card-btn:focus-visible,
+.pinyin-play-card-hanzi:focus-visible { outline: 3px solid var(--pp-initial); outline-offset: 2px; }
+
+.pinyin-play-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(35, 48, 61, 0.45);
+}
+.pinyin-play-card {
+  width: min(380px, 100%);
+  padding: 22px 20px;
+  border-radius: 24px;
+  background: #fff;
+  text-align: center;
+  display: grid;
+  gap: 8px;
+  box-shadow: 0 16px 40px rgba(35, 48, 61, 0.3);
+}
+.pinyin-play-card-sum { margin: 0; color: #5b6b78; font-size: 18px; }
+.pinyin-play-card-syllable { margin: 0; font-size: 40px; font-weight: 700; color: var(--pp-whole); }
+.pinyin-play-card-hanzi {
+  justify-self: center;
+  border: 0;
+  background: none;
+  font-size: 110px;
+  line-height: 1.1;
+  color: var(--pp-ink);
+  cursor: pointer;
+}
+.pinyin-play-card-meaning { margin: 0; font-size: 22px; font-weight: 600; }
+.pinyin-play-card-actions { display: flex; justify-content: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+.pinyin-play-card-btn {
+  border: 0;
+  border-radius: 14px;
+  padding: 12px 18px;
+  background: var(--pp-final);
+  color: #fff;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pinyin-play-card-btn.is-listen { background: var(--pp-initial); }
+
+@keyframes pp-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pinyin-play-equation.is-miss { animation: none; }
+}

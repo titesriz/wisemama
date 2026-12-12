@@ -81,6 +81,7 @@ import ParentSpacePage from './components/ParentSpacePage.jsx';
 import { loadLastActivity, saveLastActivity } from './lib/lastActivity.js';
 import { useActiveTime } from './hooks/useActiveTime.js';
 import LessonTrackPage from './components/LessonTrackPage.jsx';
+import PinyinPlayPage from './components/PinyinPlayPage.jsx';
 import { getLessonsByOrder } from './utils/lessons/lessonOrder.js';
 import { lessonTrack } from './lib/lessonTrack.js';
 import { nextEvaluationItems, rewriteAfterFailure, stepScope, trackProgress } from './lib/trackProgress.js';
@@ -158,6 +159,8 @@ const STANDALONE_VIEW = {
   SENTENCE_TILES: 'sentence-tiles',
   QUESTION_ANSWER: 'question-answer',
   DICTIONARY_HUB: 'dictionary-hub',
+  GAMES_HUB: 'games-hub',
+  PINYIN_PLAY: 'pinyin-play',
   DICTIONARY: 'dictionary',
   STROKE_RADICAL: 'stroke-radical',
   BASIC_STROKES: 'basic-strokes',
@@ -1750,6 +1753,13 @@ export default function App() {
     pushScreen(SCREEN.HUB_TEST);
     setShowDailyRituel(false);
     setStandaloneView(STANDALONE_VIEW.TEST_HUB);
+    setEnteredApp(false);
+  };
+
+  // « 🎵 Jeux »: games, nothing recorded (Anna, 2026-12-12).
+  const openGamesHubFromLanding = () => {
+    setShowDailyRituel(false);
+    setStandaloneView(STANDALONE_VIEW.GAMES_HUB);
     setEnteredApp(false);
   };
 
@@ -3460,6 +3470,36 @@ export default function App() {
     });
   }
 
+  if (standaloneView === STANDALONE_VIEW.GAMES_HUB) {
+    return withShell(
+      <ChoiceHubPage
+        shellHeader
+        title="Jeux"
+        subtitle="Pour jouer avec le chinois"
+        choices={[
+          {
+            key: 'pinyin-play',
+            label: '🎵 Pinyin musical',
+            description: 'Touche les sons du pinyin et combine-les : y + i = yi, puis sa fiche',
+            onSelect: () => setStandaloneView(STANDALONE_VIEW.PINYIN_PLAY),
+          },
+        ]}
+        onBack={goToLanding}
+      />,
+      { crumbs: [{ label: 'Jeux' }], scope: { type: 'global' } },
+    );
+  }
+
+  if (standaloneView === STANDALONE_VIEW.PINYIN_PLAY) {
+    return withShell(<PinyinPlayPage />, {
+      crumbs: [
+        { label: 'Jeux', onClick: () => setStandaloneView(STANDALONE_VIEW.GAMES_HUB) },
+        { label: 'Pinyin musical' },
+      ],
+      scope: { type: 'global' },
+    });
+  }
+
   if (standaloneView === STANDALONE_VIEW.DICTIONARY_HUB) {
     return withShell(
       <ChoiceHubPage
@@ -3975,6 +4015,7 @@ export default function App() {
           onOpenVocabularyHubUi={openVocabularyHubFromLanding}
           onOpenWritingHubUi={openWritingHubFromLanding}
           onOpenTestHubUi={openTestHubFromLanding}
+          onOpenGamesHubUi={openGamesHubFromLanding}
           onResumeLastLesson={lastActivity?.resume || openLessonTextFromLanding}
           lastActivity={lastActivity}
           onOpenAvatarEditor={openAvatarEditorForChildFromLanding}

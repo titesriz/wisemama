@@ -282,3 +282,18 @@
   }
 }
 
+/* « 🎵 Jeux » under the four hubs, across both columns (games, 2026-12-12). */
+.landing-games-btn {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  min-height: 48px;
+  border: 3px dashed #3aa76d;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #2d3436;
+  font-family: var(--wm-font-base);
+  font-size: clamp(15px, calc(var(--vh1) * 2.2), 20px);
+  font-weight: 800;
+  cursor: pointer;
+}
+.landing-games-btn:focus-visible { outline: 3px solid #3aa76d; outline-offset: 2px; }
