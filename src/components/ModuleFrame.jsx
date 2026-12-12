@@ -683,6 +683,7 @@ export default function ModuleFrame({
                   playCardAudio();
                 }}
               >
+                <span className="module-study-btn-flip-icon" aria-hidden="true">🔄</span>
                 Retourner la carte
               </button>
             </div>

@@ -4560,6 +4560,21 @@ body {
   color: #fff;
 }
 
+/* « Retourner la carte »: a big square, easy to hit (Anna, 2026-12-12). */
+.module-study-actions.module-study-actions-single .module-study-btn-flip {
+  justify-self: center;
+  width: 140px;
+  height: 140px;
+  display: grid;
+  place-content: center;
+  gap: 6px;
+  border-radius: 24px;
+  font-size: 18px;
+  line-height: 1.15;
+  box-shadow: 0 6px 16px rgba(78, 205, 196, 0.35);
+}
+.module-study-btn-flip-icon { font-size: 44px; line-height: 1; }
+
 .module-study-actions {
   width: min(540px, 100%);
   margin: 18px auto 0;
