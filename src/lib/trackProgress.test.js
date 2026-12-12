@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { evaluationCovered, nextEvaluationItems, rewriteAfterFailure, stepScope, stepsDone, trackProgress } from './trackProgress.js';
 import { withVisit } from './trackVisits.js';
 
-const ALL = ['lire', 'vocabulaire', 'fiches', 'ecriture', 'evaluation', 'relire'];
+const ALL = ['lire', 'fiches', 'ecriture', 'evaluation', 'relire'];
 const text1 = { level: 1, newCharacters: ['一', '二'], newWords: [], toWrite: ['一', '二'], evaluation: ['一', '二'], steps: ALL };
-const text2 = { level: 2, newCharacters: [], newWords: ['二十'], toWrite: [], evaluation: ['一', '二', '二十'], steps: ['lire', 'vocabulaire', 'fiches', 'evaluation', 'relire'] };
+const text2 = { level: 2, newCharacters: [], newWords: ['二十'], toWrite: [], evaluation: ['一', '二', '二十'], steps: ['lire', 'fiches', 'evaluation', 'relire'] };
 const mark = (hanzi) => ({ questionType: 'flashcard-mark', hanzi, mark: 'unsure', correct: false });
 
 test('nothing done: Continuer opens the first step of text 1', () => {
@@ -27,8 +27,8 @@ test('writing needs each character written once, passed', () => {
   assert.equal(stepsDone(text1, { events: [passed('一'), passed('二')] }).ecriture, true);
 });
 
-test('visits mark Lire and Vocabulaire; Continuer goes to the next step not done', () => {
-  const visits = withVisit(withVisit({}, 'p', 'l', 1, 'lire', 5), 'p', 'l', 1, 'vocabulaire', 6).p.l;
+test('a visit marks Lire; Continuer goes to the next step not done', () => {
+  const visits = withVisit({}, 'p', 'l', 1, 'lire', 5).p.l;
   const { next } = trackProgress([text1, text2], { visits });
   assert.deepEqual(next, { level: 1, step: 'fiches' });
 });
@@ -91,7 +91,7 @@ test('after a failed Évaluation, Écriture comes back on the missed characters'
   assert.deepEqual(rewriteAfterFailure([t1, t2], 2, [failed], [written('二', 150)]), []);
   // text 2 has no writing step: it comes back, and Continuer goes there
   const events = [written('一', 10), written('二', 10)];
-  const { texts, next } = trackProgress([t1, t2], { seriesRecords: [series(1, [['一', 1], ['二', 1]]), failed], events, visits: { 2: { lire: 1, vocabulaire: 1 } } });
+  const { texts, next } = trackProgress([t1, t2], { seriesRecords: [series(1, [['一', 1], ['二', 1]]), failed], events, visits: { 2: { lire: 1 } } });
   assert.ok(texts[1].steps.includes('ecriture'));
   assert.deepEqual(texts[1].rewrite, ['二']);
   assert.deepEqual(next, { level: 2, step: 'ecriture' });

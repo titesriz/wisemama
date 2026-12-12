@@ -5,7 +5,6 @@
  *   lire          read the text (pinyin « Nouveaux » for text 1 - against
  *                 what earlier lessons made readable - and for a text that
  *                 brings something new; none otherwise)
- *   vocabulaire   look at and listen to the new vocabulary
  *   fiches        sound + meaning of each new character and word
  *   ecriture      write and dictate what is « à écrire » (entryLevel):
  *                 characters, and words when marked ✏️ (written character
@@ -13,7 +12,10 @@
  *   evaluation    on everything learned so far in the lesson
  *   relire        read the text again, then « Je sais lire sans pinyin »
  *
- * A text that brings nothing new skips vocabulaire, fiches and ecriture;
+ * (No « vocabulaire » step since 2026-12-13: the text's page already shows
+ * its vocabulary under it, and the fiches teach it, Anna.)
+ *
+ * A text that brings nothing new skips fiches and ecriture;
  * one with nothing « à écrire » skips ecriture; with nothing learned yet in
  * the lesson (a text 1 of review only), there is no evaluation either.
  * Bonus entries (marked 🗣️ in Notion, lesson.oralVocabulary / oralLines)
@@ -26,8 +28,8 @@
 
 import { levelTexts } from './lessonLevels.js';
 
-export const TRACK_STEPS = ['lire', 'vocabulaire', 'fiches', 'ecriture', 'evaluation', 'relire'];
-const LEARNING_STEPS = new Set(['vocabulaire', 'fiches', 'ecriture']);
+export const TRACK_STEPS = ['lire', 'fiches', 'ecriture', 'evaluation', 'relire'];
+const LEARNING_STEPS = new Set(['fiches', 'ecriture']);
 
 const HAN = /[㐀-鿿豈-﫿]/u;
 const charCount = (hanzi) => Array.from(String(hanzi || '')).filter((char) => HAN.test(char)).length;

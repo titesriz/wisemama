@@ -1,14 +1,13 @@
 import '../styles/lesson-track.css';
 
 // The track of a lesson, text by text (lessonTrack.js, trackProgress.js):
-// each text with what it brings, its six steps (done, next, to do, skipped)
+// each text with what it brings, its five steps (done, next, to do, skipped)
 // and, for the text in progress, each new item with its status
 // (acquisition.js). The steps are free; « Continuer » opens the next one,
 // and another lesson is always one tap away (Anna's review of 2026-12-11).
 
 const STEP_INFO = {
   lire: { icon: '📖', label: 'Lire' },
-  vocabulaire: { icon: '🔤', label: 'Vocabulaire' },
   fiches: { icon: '🃏', label: 'Fiches' },
   ecriture: { icon: '✏️', label: 'Écriture' },
   evaluation: { icon: '⭐', label: 'Évaluation' },

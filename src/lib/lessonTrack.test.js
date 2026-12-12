@@ -31,7 +31,7 @@ test('text 2 brings only words: « Nouveaux » pinyin, nothing to write, evaluat
   assert.deepEqual(text2.newCharacters, []);
   assert.deepEqual(text2.newWords, ['十二', '二十']);
   assert.deepEqual(text2.toWrite, []);
-  assert.deepEqual(text2.steps, ['lire', 'vocabulaire', 'fiches', 'evaluation', 'relire']);
+  assert.deepEqual(text2.steps, ['lire', 'fiches', 'evaluation', 'relire']);
   assert.deepEqual(text2.evaluation, ['一', '二', '三', '十', '十二', '二十']);
 });
 

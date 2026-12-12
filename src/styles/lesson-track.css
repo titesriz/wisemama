@@ -27,7 +27,7 @@
 .lesson-track-novel b { color: var(--wm-color-text-main); font-size: 19px; letter-spacing: 2px; }
 .lesson-track-novel b.is-oral { font-size: 16px; letter-spacing: 1px; }
 
-.lesson-track-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.lesson-track-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 @media (max-width: 640px) { .lesson-track-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .lesson-track-step {
   border-radius: 14px;

@@ -2,7 +2,6 @@ import { neighbourStep } from '../lib/packChoice.js';
 
 const STEPS = {
   lire: { icon: '📖', label: 'Lire' },
-  vocabulaire: { icon: '🔤', label: 'Vocabulaire' },
   fiches: { icon: '🃏', label: 'Fiches' },
   ecriture: { icon: '✏️', label: 'Écriture' },
   evaluation: { icon: '⭐', label: 'Évaluation' },

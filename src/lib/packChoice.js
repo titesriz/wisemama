@@ -41,7 +41,7 @@ export function neighbourStep(texts, cursor, direction) {
   return sequence[index + direction] || null;
 }
 
-/** A lesson's line on the pack page: « Texte 2 · 4 / 6 étapes », or done. */
+/** A lesson's line on the pack page: « Texte 2 · 3 / 5 étapes », or done. */
 export function lessonSummary(progress) {
   const texts = progress?.texts || [];
   if (!texts.length) return { complete: false, label: '' };

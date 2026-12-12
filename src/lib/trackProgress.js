@@ -2,7 +2,7 @@
  * Where the child is on a lesson's track (lessonTrack.js), recomputed from
  * what was recorded (Anna, 2026-12-10). A step is done:
  *
- *   lire, vocabulaire   once opened from the track (visits, trackVisits.js)
+ *   lire                once opened from the track (visits, trackVisits.js)
  *   fiches              every new character and word of the text has had
  *                       « Je le savais » or « À revoir » (flashcard-mark)
  *   ecriture            every character to write has been written once
@@ -103,7 +103,6 @@ export function stepsDone(entry, data = {}) {
   const level = entry?.level || 1;
   return {
     lire: Boolean(visits.lire),
-    vocabulaire: Boolean(visits.vocabulaire),
     fiches: cards.length > 0 && cards.every((hanzi) => marked.has(hanzi)),
     ecriture: (data.rewrite || []).length === 0
       && charsOf(entry?.toWrite).every((hanzi) => written.has(hanzi))

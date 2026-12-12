@@ -1130,12 +1130,12 @@ export default function App() {
       setLessonTextLessonId(lessonForText.id);
       setTrackCursor({ lessonId: lessonForText.id, level, step });
       const scope = stepScope(track, level, lastFlashcardMarks(getProfileEvents(profileId)));
-      if (step === 'lire' || step === 'vocabulaire' || step === 'relire') {
+      if (step === 'lire' || step === 'relire') {
         if (step !== 'relire') recordTrackVisit(profileId, lessonForText.id, level, step);
         // Relire: the text read again without the pinyin.
         setStandaloneView(STANDALONE_VIEW.NONE);
         setEnteredApp(false);
-        setTrackText({ level, step, vocabulary: step === 'vocabulaire', pinyinMode: step === 'relire' ? 'none' : text.pinyinMode });
+        setTrackText({ level, step, vocabulary: false, pinyinMode: step === 'relire' ? 'none' : text.pinyinMode });
         return;
       }
       if (step === 'fiches') {

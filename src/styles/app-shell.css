@@ -342,7 +342,7 @@
 .trackbar-leave { padding: 6px 10px; font-size: 14px; border-color: #ff6b6b; white-space: nowrap; }
 .trackbar-arrow { width: 48px; font-size: 22px; }
 .trackbar-arrow:disabled { opacity: 0.35; cursor: default; }
-.trackbar-steps { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.trackbar-steps { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
 .trackbar-text {
   position: absolute;
   top: -14px;
