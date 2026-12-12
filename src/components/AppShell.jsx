@@ -1,5 +1,6 @@
 import AvatarRenderer from './AvatarRenderer.jsx';
 import AvatarEditor from './AvatarEditor.jsx';
+import TrackBar from './TrackBar.jsx';
 import { useEffect, useState } from 'react';
 import { SCREEN } from '../lib/screens.js';
 import { askToLeave, inProgressKind, setLeaveAsker } from '../lib/exitGuard.js';
@@ -57,6 +58,10 @@ export default function AppShell({
   // « ▶ Parcours »: back to the track of the lesson in progress, from
   // anywhere (Anna's review of 2026-12-11). { label, onClick } or null.
   trackAction = null,
+  // Inside a lesson of a pack with a track, the footer is the track
+  // (TrackBar.jsx, Anna's iPad review of 2026-12-12): { texts, cursor,
+  // onOpen(level, step), onLeave } or null.
+  trackBar = null,
   children,
 }) {
   const footerTargets = FOOTER_TARGETS[scope.type === 'lesson' ? 'lesson' : 'global'];
@@ -144,6 +149,9 @@ export default function AppShell({
 
       <main className="app-shell-main">{children}</main>
 
+      {trackBar ? (
+        <TrackBar {...trackBar} leave={leave} />
+      ) : (
       <nav className="app-shell-footer" aria-label="Navigation principale">
         {FOOTER_BUTTONS.map((button) => {
           const isActive = activeHub === button.key;
@@ -163,6 +171,7 @@ export default function AppShell({
           );
         })}
       </nav>
+      )}
 
       {pendingLeave ? (
         <div className="app-shell-leave-overlay" role="dialog" aria-modal="true" aria-labelledby="app-shell-leave-title">

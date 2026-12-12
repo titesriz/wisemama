@@ -81,6 +81,9 @@ import ParentSpacePage from './components/ParentSpacePage.jsx';
 import { loadLastActivity, saveLastActivity } from './lib/lastActivity.js';
 import { useActiveTime } from './hooks/useActiveTime.js';
 import LessonTrackPage from './components/LessonTrackPage.jsx';
+import PackChoicePage from './components/PackChoicePage.jsx';
+import PackLessonsPage from './components/PackLessonsPage.jsx';
+import { currentLessonOf, lessonSummary } from './lib/packChoice.js';
 import PinyinPlayPage from './components/PinyinPlayPage.jsx';
 import NumbersLadderPage from './components/NumbersLadderPage.jsx';
 import PlaneGamePage from './components/PlaneGamePage.jsx';
@@ -291,6 +294,10 @@ export default function App() {
   // A track lesson's text opened from its track: { level, vocabulary }
   // (null: the track itself is shown).
   const [trackText, setTrackText] = useState(null);
+  // Leçon -> the chosen pack ('' : the pack choice; '__unpacked': Mes leçons).
+  const [lessonPackId, setLessonPackId] = useState('');
+  // The track step on screen, for the footer's cursor (TrackBar).
+  const [trackCursor, setTrackCursor] = useState(null);
   // Writing or Évaluation opened from a track step: { lessonId, level,
   // kind: 'ecriture' | 'evaluation', hanzi } - what it covers. Cleared by
   // every other way into a lesson.
@@ -1075,12 +1082,185 @@ export default function App() {
 
   // « ▶ Parcours » in the header: the lesson shown (or the active one), when
   // its pack has a track, from every screen but the track page itself.
+  // Inside a track lesson the footer is the track (shellTrackBar): no button.
   const shellTrackAction = (shell) => {
-    if (shell?.onTrackPage) return null;
-    const lessonId = shell?.scope?.type === 'lesson' ? shell.scope.lessonId : activeLesson?.id;
-    const lesson = lessonOptions.find((entry) => entry.id === lessonId);
+    if (shell?.onTrackPage || shell?.scope?.type === 'lesson') return null;
+    const lesson = lessonOptions.find((entry) => entry.id === activeLesson?.id);
     if (!lesson || !isTrackPack(getPacks().find((pack) => pack.id === lesson.packId))) return null;
-    return { label: `Parcours de ${lesson.title || 'la leçon'}`, onClick: () => openLessonTextView(lesson.id) };
+    return { label: `Parcours de ${lesson.title || 'la leçon'}`, onClick: () => openLessonFromPack(lesson.id) };
+  };
+
+  // The footer of a track lesson (TrackBar): its steps, the cursor on the
+  // one on screen (else the one to do), « 🗂️ Leçons » to its pack's page.
+  const shellTrackBar = (shell) => {
+    if (shell?.onTrackPage || shell?.scope?.type !== 'lesson') return null;
+    const lesson = lessonOptions.find((entry) => entry.id === shell.scope.lessonId);
+    const context = trackContextFor(lesson);
+    if (!context) return null;
+    const { texts, next } = context.progress;
+    const cursor = trackCursor?.lessonId === lesson.id ? trackCursor : next || { level: texts[0]?.level, step: texts[0]?.steps[0] };
+    return {
+      texts,
+      cursor,
+      onOpen: (level, step) => goToTrackStep(lesson.id, level, step),
+      onLeave: () => openLessonTextView(lesson.id),
+    };
+  };
+
+  // A lesson of a pack with a track (isTrackPack): its track, progress and
+  // a way to open any of its steps; null for the other lessons. Used by the
+  // pack's page, the « ▶ Parcours » button and the footer's TrackBar.
+  const trackContextFor = (lessonForText) => {
+    if (!lessonForText) return null;
+    const packForText = getPacks().find((pack) => pack.id === lessonForText.packId);
+    if (!isTrackPack(packForText)) return null;
+    const trackOpts = trackOptions(lessonForText, packForText);
+    const profileId = activeProfile?.id;
+    const track = lessonTrack(lessonForText, trackOpts);
+    const seriesRecords = getSeriesRecords(profileId, lessonForText.id);
+    const progress = trackProgress(track, {
+      events: getDeckEvents(profileId, lessonForText.id),
+      seriesRecords,
+      visits: getTrackVisits(profileId, lessonForText.id),
+    });
+    const openStep = (level, step) => {
+      const text = progress.texts.find((entry) => entry.level === level);
+      if (!text) return;
+      setActiveLesson(lessonForText.id);
+      setLessonTextLessonId(lessonForText.id);
+      setTrackCursor({ lessonId: lessonForText.id, level, step });
+      const scope = stepScope(track, level, lastFlashcardMarks(getProfileEvents(profileId)));
+      if (step === 'lire' || step === 'vocabulaire' || step === 'relire') {
+        if (step !== 'relire') recordTrackVisit(profileId, lessonForText.id, level, step);
+        // Relire: the text read again without the pinyin.
+        setStandaloneView(STANDALONE_VIEW.NONE);
+        setEnteredApp(false);
+        setTrackText({ level, step, vocabulary: step === 'vocabulaire', pinyinMode: step === 'relire' ? 'none' : text.pinyinMode });
+        return;
+      }
+      if (step === 'fiches') {
+        setTrackScope({ lessonId: lessonForText.id, level, kind: 'fiches', hanzi: scope.fiches });
+        const fresh = new Set(scope.fiches);
+        const subset = buildLessonWordSet(lessonForText).filter((word) => fresh.has(word.hanzi));
+        setVocabWordSubset(subset.length ? subset : null);
+        setVocabWordIndex(0);
+        setStandaloneView(STANDALONE_VIEW.LESSON_VOCAB_WORDS);
+        setEnteredApp(false);
+        return;
+      }
+      if (step === 'ecriture') {
+        // After a failed Évaluation, only what it missed.
+        setTrackScope({ lessonId: lessonForText.id, level, kind: 'ecriture', hanzi: text.rewrite.length ? text.rewrite : scope.ecriture });
+        setStandaloneView(STANDALONE_VIEW.LESSON_WRITING_SETUP);
+        setEnteredApp(false);
+        return;
+      }
+      // As many Évaluations as it takes: each asks first what is not covered yet.
+      // A text with fewer than 5 items: topped up with the earlier lessons'
+      // (the previous one first, shuffled within each lesson).
+      const shuffle = (list) => [...list].sort(() => Math.random() - 0.5);
+      const earlier = earlierLessonItems(lessonForText, lessonOptions);
+      const lessonIds = [...new Set(earlier.map((item) => item.lessonId))];
+      const review = lessonIds.flatMap((id) => shuffle(earlier.filter((item) => item.lessonId === id).map((item) => item.hanzi)));
+      const hanzi = nextEvaluationItems(text, seriesRecords, SERIES_LENGTH, shuffle, review);
+      // « À reconnaître » (👁️): asked on meaning only.
+      const recognize = new Set([
+        ...track.flatMap((entry) => Object.keys(entry.levels).filter((key) => entry.levels[key] === 'reconnaitre')),
+        ...earlier.filter((item) => item.level === 'reconnaitre').map((item) => item.hanzi),
+      ]);
+      setTrackScope({ lessonId: lessonForText.id, level, kind: 'evaluation', hanzi, review: earlier.filter((item) => hanzi.includes(item.hanzi)), meaningOnly: hanzi.filter((item) => recognize.has(item)) });
+      setLessonEvalFrom('');
+      setQuizAllowedTypes(null);
+      setLessonQuizResetKey((prev) => prev + 1);
+      setStandaloneView(STANDALONE_VIEW.LESSON_QUIZ);
+      setEnteredApp(false);
+    };
+    return { track, progress, openStep, profileId, seriesRecords };
+  };
+
+  // Each new item of the track with its status (acquis, à revoir, nouveau).
+  const trackStatusesFor = (lessonForText, context) => {
+    const idToHanzi = Object.fromEntries((lessonForText.cards || []).map((card) => [card.id, card.hanzi]));
+    const proofs = proofsFromEvents(getProfileEvents(context.profileId), {
+      idToHanzi,
+      evaluationSessionIds: context.seriesRecords.map((record) => record.sessionId),
+    });
+    const statuses = {};
+    context.track.forEach((text) => {
+      [...text.newCharacters, ...text.newWords].forEach((hanzi) => { statuses[hanzi] = entryStatus(proofs, hanzi, { level: text.levels[hanzi] }).status; });
+    });
+    return statuses;
+  };
+
+  // Opens a step of a track lesson from anywhere (pack page, TrackBar).
+  const goToTrackStep = (lessonId, level, step) => {
+    const lesson = lessonOptions.find((entry) => entry.id === lessonId);
+    const context = trackContextFor(lesson);
+    if (!context) return;
+    openLessonTextView(lessonId);
+    context.openStep(level, step);
+  };
+
+  // A lesson tapped: a track lesson opens its step in progress (Anna,
+  // 2026-12-12); finished, or another pack's lesson, its text.
+  const openLessonFromPack = (lessonId) => {
+    const lesson = lessonOptions.find((entry) => entry.id === lessonId);
+    const next = trackContextFor(lesson)?.progress.next;
+    if (next) {
+      goToTrackStep(lessonId, next.level, next.step);
+      return;
+    }
+    openLessonTextView(lessonId);
+  };
+
+  // A pack's lessons (PackLessonsPage): from Leçon once a pack is chosen,
+  // and as the menu of a track lesson (its track unfolded).
+  const renderPackLessons = (packId, { expandedLessonId = '' } = {}) => {
+    const packs = getPacks();
+    const pack = packId === '__unpacked'
+      ? { id: '__unpacked', name: 'Mes leçons' }
+      : packs.find((entry) => entry.id === packId) || { id: packId, name: 'Leçons' };
+    const packLessons = getLessonsByOrder(lessonOptions.filter((lesson) => (packId === '__unpacked' ? !lesson.packId : lesson.packId === packId)));
+    const current = expandedLessonId || currentLessonOf(packLessons, activeLessonId || '');
+    const contexts = new Map(packLessons.map((lesson) => [lesson.id, trackContextFor(lesson)]));
+    return withShell(
+      <PackLessonsPage
+        key={`${packId}:${expandedLessonId}`}
+        pack={pack}
+        allPacks={packs}
+        lessons={packLessons}
+        currentLessonId={current}
+        expandedLessonId={expandedLessonId}
+        summaryOf={(lesson) => (contexts.get(lesson.id) ? lessonSummary(contexts.get(lesson.id).progress) : null)}
+        renderTrack={(lesson) => {
+          const context = contexts.get(lesson.id);
+          if (!context) return null;
+          return (
+            <LessonTrackPage
+              embedded
+              lesson={lesson}
+              progress={context.progress}
+              statuses={trackStatusesFor(lesson, context)}
+              onOpenStep={(level, step) => goToTrackStep(lesson.id, level, step)}
+            />
+          );
+        }}
+        onOpenLesson={openLessonFromPack}
+        onChangePack={() => {
+          setLessonPackId('');
+          navigateTo(SCREEN.HUB_LESSONS);
+        }}
+      />,
+      {
+        crumbs: [
+          { label: 'Leçons', onClick: () => { setLessonPackId(''); navigateTo(SCREEN.HUB_LESSONS); } },
+          { label: pack.name || 'Pack' },
+        ],
+        scope: { type: 'global' },
+        activeHub: 'lessons',
+        onTrackPage: true,
+      },
+    );
   };
 
   const withShell = (children, shell) => (
@@ -1088,6 +1268,7 @@ export default function App() {
       <AppShell
         {...shell}
         trackAction={shellTrackAction(shell)}
+        trackBar={shellTrackBar(shell)}
         onNavigate={navigateTo}
         onGoHome={goToLanding}
         profile={shellProfile}
@@ -1115,6 +1296,7 @@ export default function App() {
     setTrackScope(null);
     pushScreen(SCREEN.LESSON_TEXT, targetLessonId);
     const targetLesson = lessonOptions.find((lesson) => lesson.id === targetLessonId);
+    setLessonPackId(targetLesson?.packId || '__unpacked');
     setLastActivity({
       contentLabel: targetLesson?.title || 'Leçon',
       modeLabel: 'Leçon',
@@ -1585,6 +1767,8 @@ export default function App() {
   };
 
   const openLessonsHubFromLanding = () => {
+    // From the landing page, Leçon starts with the pack choice (2026-12-12).
+    setLessonPackId('');
     pushScreen(SCREEN.HUB_LESSONS);
     openLessonPicker('text', STANDALONE_VIEW.NONE);
   };
@@ -1910,92 +2094,9 @@ export default function App() {
     const onTrack = Boolean(lessonForText) && isTrackPack(packForText);
     const trackOpts = trackOptions(lessonForText, packForText);
     if (onTrack && !trackText) {
-      const profileId = activeProfile?.id;
-      const track = lessonTrack(lessonForText, trackOpts);
-      const seriesRecords = getSeriesRecords(profileId, lessonForText.id);
-      const progress = trackProgress(track, {
-        events: getDeckEvents(profileId, lessonForText.id),
-        seriesRecords,
-        visits: getTrackVisits(profileId, lessonForText.id),
-      });
-      const idToHanzi = Object.fromEntries((lessonForText.cards || []).map((card) => [card.id, card.hanzi]));
-      const proofs = proofsFromEvents(getProfileEvents(profileId), {
-        idToHanzi,
-        evaluationSessionIds: seriesRecords.map((record) => record.sessionId),
-      });
-      const statuses = {};
-      track.forEach((text) => {
-        [...text.newCharacters, ...text.newWords].forEach((hanzi) => { statuses[hanzi] = entryStatus(proofs, hanzi, { level: text.levels[hanzi] }).status; });
-      });
-      const openTrackStep = (level, step) => {
-        const text = progress.texts.find((entry) => entry.level === level);
-        if (!text) return;
-        setActiveLesson(lessonForText.id);
-        const scope = stepScope(track, level, lastFlashcardMarks(getProfileEvents(profileId)));
-        if (step === 'lire' || step === 'vocabulaire' || step === 'relire') {
-          if (step !== 'relire') recordTrackVisit(profileId, lessonForText.id, level, step);
-          // Relire: the text read again without the pinyin.
-          setTrackText({ level, step, vocabulary: step === 'vocabulaire', pinyinMode: step === 'relire' ? 'none' : text.pinyinMode });
-          return;
-        }
-        if (step === 'fiches') {
-          setTrackScope({ lessonId: lessonForText.id, level, kind: 'fiches', hanzi: scope.fiches });
-          const fresh = new Set(scope.fiches);
-          const subset = buildLessonWordSet(lessonForText).filter((word) => fresh.has(word.hanzi));
-          setVocabWordSubset(subset.length ? subset : null);
-          setVocabWordIndex(0);
-          setStandaloneView(STANDALONE_VIEW.LESSON_VOCAB_WORDS);
-          setEnteredApp(false);
-          return;
-        }
-        if (step === 'ecriture') {
-          // After a failed Évaluation, only what it missed.
-          setTrackScope({ lessonId: lessonForText.id, level, kind: 'ecriture', hanzi: text.rewrite.length ? text.rewrite : scope.ecriture });
-          setStandaloneView(STANDALONE_VIEW.LESSON_WRITING_SETUP);
-          setEnteredApp(false);
-          return;
-        }
-        // As many Évaluations as it takes: each asks first what is not covered yet.
-        // A text with fewer than 5 items: topped up with the earlier lessons'
-        // (the previous one first, shuffled within each lesson).
-        const shuffle = (list) => [...list].sort(() => Math.random() - 0.5);
-        const earlier = earlierLessonItems(lessonForText, lessonOptions);
-        const lessonIds = [...new Set(earlier.map((item) => item.lessonId))];
-        const review = lessonIds.flatMap((id) => shuffle(earlier.filter((item) => item.lessonId === id).map((item) => item.hanzi)));
-        const hanzi = nextEvaluationItems(text, seriesRecords, SERIES_LENGTH, shuffle, review);
-        // « À reconnaître » (👁️): asked on meaning only.
-        const recognize = new Set([
-          ...track.flatMap((entry) => Object.keys(entry.levels).filter((key) => entry.levels[key] === 'reconnaitre')),
-          ...earlier.filter((item) => item.level === 'reconnaitre').map((item) => item.hanzi),
-        ]);
-        setTrackScope({ lessonId: lessonForText.id, level, kind: 'evaluation', hanzi, review: earlier.filter((item) => hanzi.includes(item.hanzi)), meaningOnly: hanzi.filter((item) => recognize.has(item)) });
-        setLessonEvalFrom('');
-        setQuizAllowedTypes(null);
-        setLessonQuizResetKey((prev) => prev + 1);
-        setStandaloneView(STANDALONE_VIEW.LESSON_QUIZ);
-        setEnteredApp(false);
-      };
-      // Another lesson is always one tap away: the pack's next one, or the list.
-      const packLessons = getLessonsByOrder(lessonOptions.filter((lesson) => lesson.packId === lessonForText.packId));
-      const nextLesson = packLessons[packLessons.findIndex((lesson) => lesson.id === lessonForText.id) + 1] || null;
-      return withShell(
-        <LessonTrackPage
-          lesson={lessonForText}
-          packName={packForText?.name || ''}
-          progress={progress}
-          statuses={statuses}
-          onOpenStep={openTrackStep}
-          nextLesson={nextLesson}
-          onOpenLesson={openLessonTextView}
-          onChangeLesson={() => navigateTo(SCREEN.HUB_LESSONS)}
-        />,
-        {
-          onTrackPage: true,
-          crumbs: [{ label: 'Leçons', onClick: () => navigateTo(SCREEN.HUB_LESSONS) }, { label: lessonForText.title || 'Leçon' }],
-          scope: { type: 'lesson', lessonId: lessonForText.id },
-          activeHub: 'lessons',
-        },
-      );
+      // The lesson's menu is its track unfolded on its pack's page (Anna's
+      // iPad review, 2026-12-12): no page of its own any more.
+      return renderPackLessons(lessonForText.packId, { expandedLessonId: lessonForText.id });
     }
     if (lessonForText) {
       return withShell(
@@ -2906,6 +3007,32 @@ export default function App() {
         scope: { type: 'global' },
         activeHub: 'vocab',
       },
+    );
+  }
+
+  if (standaloneView === STANDALONE_VIEW.LESSON_PICKER && lessonPickerIntent === 'text') {
+    // Leçon: the pack choice, then the chosen pack's lessons (2026-12-12).
+    if (lessonPackId) return renderPackLessons(lessonPackId);
+    const packs = getPacks();
+    const choices = packs
+      .filter((pack) => pack.enabled && lessonOptions.some((lesson) => lesson.packId === pack.id))
+      .concat(lessonOptions.some((lesson) => !lesson.packId) ? [{ id: '__unpacked', name: 'Mes leçons', description: 'Les leçons créées dans l\'éditeur.' }] : []);
+    const lessonsOf = (packId) => lessonOptions.filter((lesson) => (packId === '__unpacked' ? !lesson.packId : lesson.packId === packId));
+    const activePack = lessonOptions.find((lesson) => lesson.id === activeLessonId)?.packId;
+    return withShell(
+      <PackChoicePage
+        packs={choices}
+        allPacks={packs}
+        lessonsOf={lessonsOf}
+        doneCountOf={(packId) => {
+          const pack = packs.find((entry) => entry.id === packId);
+          if (!isTrackPack(pack)) return null;
+          return lessonsOf(packId).filter((lesson) => lessonSummary(trackContextFor(lesson)?.progress).complete).length;
+        }}
+        activePackId={activePack || (activeLessonId ? '__unpacked' : '')}
+        onChoosePack={setLessonPackId}
+      />,
+      { crumbs: [{ label: 'Leçons' }], scope: { type: 'global' }, activeHub: 'lessons' },
     );
   }
 

@@ -162,3 +162,7 @@
 /* After a failed Évaluation from the track (SeriesQuizSession). */
 .series-rewrite { margin: 16px 0 10px; padding: 12px 14px; border-radius: 14px; background: #fff4e0; text-align: center; }
 .series-rewrite-text { margin: 0 0 10px; font-weight: 600; color: #8a5a00; }
+
+/* Inside its lesson on the pack's page (PackLessonsPage.jsx). */
+.lesson-track.is-embedded { padding: 8px 4px 4px; }
+.lesson-track.is-embedded .lesson-track-continue { position: static; display: block; width: 100%; margin-top: 4px; }

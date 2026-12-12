@@ -49,11 +49,14 @@ function nextLabel(text, step) {
   return `Texte ${text.level}`;
 }
 
-export default function LessonTrackPage({ lesson, packName = '', progress, statuses = {}, onOpenStep, nextLesson = null, onOpenLesson, onChangeLesson }) {
+// embedded: inside its lesson on the pack's page (PackLessonsPage.jsx),
+// without its title nor the other lessons' buttons.
+export default function LessonTrackPage({ lesson, packName = '', progress, statuses = {}, onOpenStep, nextLesson = null, onOpenLesson, onChangeLesson, embedded = false }) {
   const { texts = [], current = -1, next = null } = progress || {};
   const nextText = next ? texts.find((text) => text.level === next.level) : null;
   return (
-    <div className="lesson-track">
+    <div className={`lesson-track${embedded ? ' is-embedded' : ''}`}>
+      {embedded ? null : (
       <header className="lesson-track-head">
         {packName ? <p className="lesson-track-pack">{packName}</p> : null}
         <h1>{lesson?.title || 'Leçon'}</h1>
@@ -61,6 +64,7 @@ export default function LessonTrackPage({ lesson, packName = '', progress, statu
           {texts.length > 1 ? `${texts.length} textes, l'un après l'autre.` : 'Un texte.'}
         </p>
       </header>
+      )}
 
       {texts.map((text, index) => {
         const isCurrent = index === current;
@@ -126,6 +130,7 @@ export default function LessonTrackPage({ lesson, packName = '', progress, statu
         );
       })}
 
+      {embedded ? null : (
       <div className="lesson-track-lessons">
         {onChangeLesson ? (
           <button type="button" className="lesson-track-lesson-btn ui-pressable" onClick={onChangeLesson}>
@@ -138,6 +143,7 @@ export default function LessonTrackPage({ lesson, packName = '', progress, statu
           </button>
         ) : null}
       </div>
+      )}
 
       {next ? (
         <button type="button" className="lesson-track-continue ui-pressable" onClick={() => onOpenStep?.(next.level, next.step)}>
