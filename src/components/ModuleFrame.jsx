@@ -202,6 +202,10 @@ export default function ModuleFrame({
     setReviewIds([]);
     if (updatedReview.length) {
       setPassEnd(updatedReview);
+    } else if (trackCard && onTrackNext) {
+      // A track's fiches all known: straight on to the next step, no
+      // « Bravo » screen in between (Anna, 2026-12-13).
+      onTrackNext();
     } else {
       setLeftUnsure(0);
       setIsComplete(true);
