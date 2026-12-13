@@ -293,7 +293,8 @@ export default function WritingPractice({
 
     const updateSize = () => {
       const rect = element.getBoundingClientRect();
-      const next = Math.max(220, Math.floor(Math.min(rect.width, rect.height || rect.width)));
+      // 160px at least: the board must leave room for Préc/Suiv on a small phone.
+      const next = Math.max(160, Math.floor(Math.min(rect.width, rect.height || rect.width)));
       setCanvasSize((prev) => (prev === next ? prev : next));
     };
 

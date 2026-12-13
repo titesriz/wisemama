@@ -89,7 +89,7 @@ import NumbersLadderPage from './components/NumbersLadderPage.jsx';
 import PlaneGamePage from './components/PlaneGamePage.jsx';
 import { getLessonsByOrder } from './utils/lessons/lessonOrder.js';
 import { lessonTrack } from './lib/lessonTrack.js';
-import { charsOf, nextEvaluationItems, rewriteAfterFailure, stepScope, trackProgress } from './lib/trackProgress.js';
+import { charsOf, nextEvaluationItems, rewriteAfterFailure, stepScope, trackProgress, writingModeFor } from './lib/trackProgress.js';
 import { getTrackVisits, recordTrackVisit } from './lib/trackVisits.js';
 import { entryStatus, proofsFromEvents } from './lib/acquisition.js';
 import { getDeckEvents, getProfileEvents, lastFlashcardMarks, logQuizEvent } from './lib/quizLog.js';
@@ -308,6 +308,9 @@ export default function App() {
   const [returnToLessonText, setReturnToLessonText] = useState(false);
   const [lessonJourneyQueue, setLessonJourneyQueue] = useState([]);
   const [lessonJourneyPosition, setLessonJourneyPosition] = useState(0);
+  // A track's Écriture: each card of the journey with its own mode
+  // (writingModeFor), null when the child chose one mode for all.
+  const [journeyModes, setJourneyModes] = useState(null);
   const [unifiedFlowStepIndex, setUnifiedFlowStepIndex] = useState(0);
   const [writingDifficulty, setWritingDifficulty] = useState(1);
   // Mode picked on the writing setup screen; drives the breadcrumb label.
@@ -1360,8 +1363,17 @@ export default function App() {
           .filter((index) => index !== -1)
       : targetLesson.cards.map((_, index) => index);
     const startIndex = queue[0] ?? 0;
-    setLessonWritingMode(mode);
-    setWritingDifficulty(WRITING_MODE_DIFFICULTY[mode] || 1);
+    if (mode === 'auto') {
+      const events = getProfileEvents(activeProfile?.id);
+      const modes = queue.map((index) => writingModeFor(targetLesson.cards[index]?.hanzi, events));
+      setJourneyModes(modes);
+      setLessonWritingMode(modes[0] || 'facile');
+      setWritingDifficulty(WRITING_MODE_DIFFICULTY[modes[0]] || 1);
+    } else {
+      setJourneyModes(null);
+      setLessonWritingMode(mode);
+      setWritingDifficulty(WRITING_MODE_DIFFICULTY[mode] || 1);
+    }
     pushScreen(SCREEN.LESSON_WRITING_PRACTICE, targetLesson.id);
     setActiveLesson(targetLesson.id);
     setLessonJourneyQueue(queue);
@@ -1377,7 +1389,16 @@ export default function App() {
   // Switches mode in place - same character/position, just a different
   // difficulty - unlike startJourneyFromLessonText above, which also resets
   // the queue/position for a fresh run from the setup screen.
+  // Each card of a track's Écriture in its own mode.
+  useEffect(() => {
+    const mode = journeyModes?.[lessonJourneyPosition];
+    if (!mode) return;
+    setLessonWritingMode(mode);
+    setWritingDifficulty(WRITING_MODE_DIFFICULTY[mode] || 1);
+  }, [journeyModes, lessonJourneyPosition]);
+
   const switchLessonWritingMode = (mode) => {
+    setJourneyModes(null);
     setLessonWritingMode(mode);
     setWritingDifficulty(WRITING_MODE_DIFFICULTY[mode] || 1);
     setShowWritingModeSwitcher(false);
@@ -3231,6 +3252,7 @@ export default function App() {
         shellHeader
         initialHanzi={trackWriting?.selected || null}
         onlyHanzi={trackWriting?.shown || null}
+        autoMode={Boolean(trackWriting)}
         profile={activeProfile}
         lesson={targetLesson}
         lessons={lessonOptions}

@@ -31,6 +31,23 @@ import { TRACK_STEPS as TRACK_STEP_ORDER } from './lessonTrack.js';
 
 const isWriting = (type) => String(type || '').startsWith('writing-') || type === 'dictee-writing';
 
+const WRITING_LEVELS = ['facile', 'moyen', 'difficile'];
+
+/**
+ * The writing mode of a character in a track's Écriture (Anna,
+ * 2026-12-13): the level after the highest one it was written right in -
+ * facile first, then moyen, then difficile (and difficile again after).
+ * The dictée belongs to the Évaluation, not here.
+ */
+export function writingModeFor(hanzi, events = []) {
+  const best = events.reduce((top, event) => {
+    if (!event?.correct || event.hanzi !== hanzi) return top;
+    const level = WRITING_LEVELS.indexOf(String(event.questionType || '').replace('writing-', ''));
+    return Math.max(top, level);
+  }, -1);
+  return WRITING_LEVELS[Math.min(WRITING_LEVELS.length - 1, best + 1)];
+}
+
 // An Évaluation counts when 4 answers out of 5 (80 %) are right.
 export const PASS_RATIO = 0.8;
 export const passed = (record) => Number(record?.n) > 0 && Number(record.ok) / Number(record.n) >= PASS_RATIO;

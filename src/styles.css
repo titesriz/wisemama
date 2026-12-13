@@ -6593,3 +6593,21 @@ body {
 /* The end of a round fills the fiche's height, its content in the middle. */
 .module-screen[style*="min-height"] { display: flex; flex-direction: column; }
 .module-screen[style*="min-height"] > .module-complete-screen { flex: 1; margin: 0 auto; align-content: center; padding-bottom: 24px; }
+
+/* A track's Écriture: one « Commencer », the mode is each character's. */
+.writing-setup-auto { display: grid; justify-items: center; gap: 8px; margin-top: 12px; }
+.writing-setup-start {
+  min-width: 220px;
+  min-height: 52px;
+  border: 0;
+  border-radius: 16px;
+  background: #ff6b6b;
+  color: #fff;
+  font: inherit;
+  font-size: 19px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(255, 107, 107, 0.3);
+}
+.writing-setup-start:disabled { opacity: 0.5; cursor: default; }
+.writing-setup-auto-note { margin: 0; font-size: 14px; color: #636e72; text-align: center; }

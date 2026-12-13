@@ -121,3 +121,14 @@ test('a short Évaluation is topped up with review, never with its own items twi
   const record = { level: 1, ok: 5, n: 5, q: ['a', 'b', 'c', 'x', 'y'].map((h) => [h, 't', h, 1, 0]) };
   assert.deepEqual(evaluationCovered(short, [record]), ['a', 'b', 'c']);
 });
+
+test('writingModeFor: facile first, then the level after the best one written right', async () => {
+  const { writingModeFor } = await import('./trackProgress.js');
+  const w = (hanzi, mode, correct = true) => ({ questionType: `writing-${mode}`, hanzi, correct });
+  assert.equal(writingModeFor('一', []), 'facile');
+  assert.equal(writingModeFor('一', [w('一', 'facile', false)]), 'facile');
+  assert.equal(writingModeFor('一', [w('一', 'facile')]), 'moyen');
+  assert.equal(writingModeFor('一', [w('一', 'facile'), w('一', 'moyen')]), 'difficile');
+  assert.equal(writingModeFor('一', [w('一', 'difficile')]), 'difficile');
+  assert.equal(writingModeFor('一', [w('二', 'moyen'), w('一', 'dictee')]), 'facile');
+});

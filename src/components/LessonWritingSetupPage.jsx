@@ -63,6 +63,9 @@ export default function LessonWritingSetupPage({
   initialHanzi = null,
   // From a track: only these characters are shown (the text's).
   onlyHanzi = null,
+  // From a track: no mode to choose, each character gets its own
+  // (facile, moyen, difficile - trackProgress.writingModeFor).
+  autoMode = false,
 }) {
   const [selectedCardIds, setSelectedCardIds] = useState(() => defaultSelection(lesson, profile?.id, initialHanzi));
   // « Sélection »: the child's own choice, kept when a preset is tapped
@@ -292,6 +295,19 @@ export default function LessonWritingSetupPage({
             ? 'Sélectionne au moins 1 caractère'
             : `${selectedVocabulary.length} caractère${selectedVocabulary.length !== 1 ? 's' : ''} sélectionné${selectedVocabulary.length !== 1 ? 's' : ''}`}
         </p>
+        {autoMode ? (
+          <div className="writing-setup-auto">
+            <button
+              type="button"
+              className="writing-setup-start ui-pressable"
+              onClick={() => startWriting('auto')}
+              disabled={!journeyStartCard || selectedVocabulary.length === 0}
+            >
+              ✏️ Commencer
+            </button>
+            <p className="writing-setup-auto-note">Chaque caractère a son mode : facile, puis moyen, puis difficile quand il est réussi.</p>
+          </div>
+        ) : (<>
         <h2 className="writing-setup-step-title">2) Choisis le mode</h2>
         <div className="writing-setup-modes">
           <div className="writing-setup-mode-group" role="group" aria-label="Écriture">
@@ -317,6 +333,7 @@ export default function LessonWritingSetupPage({
             Dictée
           </button>
         </div>
+        </>)}
       </div>
         </article>
       </div>
