@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluationCovered, nextEvaluationItems, rewriteAfterFailure, stepScope, stepsDone, trackProgress, lessonRecap } from './trackProgress.js';
+import { evaluationCovered, nextEvaluationItems, reviewAfterFailure, stepScope, stepsDone, trackProgress, lessonRecap } from './trackProgress.js';
 import { withVisit } from './trackVisits.js';
 
 const ALL = ['lire', 'fiches', 'reconnaitre', 'ecriture', 'evaluation', 'relire'];
@@ -90,25 +90,26 @@ test('the next Évaluation may shuffle the uncovered items, still asked first', 
   assert.deepEqual(nextEvaluationItems(big, [first], 5, (list) => [...list].reverse()), ['g', 'f', 'e', 'a', 'b']);
 });
 
-test('after a failed Évaluation, Écriture comes back on the missed characters', () => {
+test('after a failed Évaluation, the Flashcards come back on the missed items', () => {
   const t1 = { ...text1, evaluation: ['一', '二'] };
-  const t2 = { ...text2, evaluation: ['一', '二', '二十'] };
-  const written = (hanzi, at) => ({ questionType: 'writing-facile', hanzi, correct: true, timestamp: at });
+  const t2 = { ...text2, evaluation: ['一', '二', '二十'], steps: text2.steps.filter((step) => step !== 'fiches') };
+  const mark = (hanzi, at, value = 'known') => ({ questionType: 'flashcard-mark', hanzi, mark: value, timestamp: at });
   const failed = { ...series(2, [['一', 1], ['二', 0], ['二十', 0]]), at: 100 };
-  // 二 missed, and 二十 brings its 二 (十 is not a character to write here)
-  assert.deepEqual(rewriteAfterFailure([t1, t2], 2, [failed], []), ['二']);
-  // a writing before the Évaluation does not count, one after does
-  assert.deepEqual(rewriteAfterFailure([t1, t2], 2, [failed], [written('二', 50)]), ['二']);
-  assert.deepEqual(rewriteAfterFailure([t1, t2], 2, [failed], [written('二', 150)]), []);
-  // text 2 has no writing step: it comes back, and Continuer goes there
-  const events = [written('一', 10), written('二', 10)];
+  // the missed items, words whole
+  assert.deepEqual(reviewAfterFailure([t1, t2], 2, [failed], []), ['二', '二十']);
+  // a « Je le connais » before the Évaluation does not count, one after does; « À revoir » does not
+  assert.deepEqual(reviewAfterFailure([t1, t2], 2, [failed], [mark('二', 50), mark('二十', 150, 'unsure')]), ['二', '二十']);
+  assert.deepEqual(reviewAfterFailure([t1, t2], 2, [failed], [mark('二', 150)]), ['二十']);
+  // a text without Flashcards gets them back, and Continuer goes there
+  const events = [mark('一', 10), mark('二', 10)];
   const { texts, next } = trackProgress([t1, t2], { seriesRecords: [series(1, [['一', 1], ['二', 1]]), failed], events, visits: { 2: { lire: 1 } } });
-  assert.ok(texts[1].steps.includes('ecriture'));
-  assert.deepEqual(texts[1].rewrite, ['二']);
-  assert.deepEqual(next, { level: 2, step: 'ecriture' });
-  // a passed Évaluation after it: nothing to rewrite
+  assert.ok(texts[1].steps.includes('fiches'));
+  assert.deepEqual(texts[1].review, ['二', '二十']);
+  assert.equal(texts[1].done.fiches, false);
+  assert.deepEqual(next, { level: 2, step: 'fiches' });
+  // a passed Évaluation after it: nothing to review
   const passedAfter = { ...series(2, [['一', 1], ['二', 1], ['二十', 1]]), at: 200 };
-  assert.deepEqual(rewriteAfterFailure([t1, t2], 2, [failed, passedAfter], []), []);
+  assert.deepEqual(reviewAfterFailure([t1, t2], 2, [failed, passedAfter], []), []);
 });
 
 test('a short Évaluation is topped up with review, never with its own items twice', () => {

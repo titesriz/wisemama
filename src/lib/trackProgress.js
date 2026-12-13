@@ -13,10 +13,11 @@
  *                       an Évaluation passed (4/5 or better) of this text
  *                       or a later one - as many as it takes, each one
  *                       asking first what is not covered yet
- *                       After a failed Évaluation (under 4/5), the
- *                       characters it missed must be written again
- *                       (rewriteAfterFailure): Écriture is not done until
- *                       they are, even for a text with nothing to write.
+ *                       After a failed Évaluation (under 4/5), the items
+ *                       it missed go back to the Flashcards
+ *                       (reviewAfterFailure): Flashcards is not done until
+ *                       each is marked « Je le connais », even for a text
+ *                       without that step.
  *   relire              « Je sais lire sans pinyin » for this text
  *                       ('text-reading' event with its level)
  *
@@ -92,18 +93,22 @@ export function nextEvaluationItems(entry, records = [], size = 5, shuffle = (li
 // character.
 export const charsOf = (list = []) => [...new Set(list.flatMap((hanzi) => Array.from(String(hanzi || '')).filter((char) => /[㐀-鿿豈-﫿]/u.test(char))))];
 
-export function rewriteAfterFailure(track = [], level = 1, records = [], events = []) {
+/**
+ * After a failed Évaluation of this text, the items it missed, back to the
+ * Flashcards (Anna, 2026-12-13: « retourne sur l'étape ratée : fiche, avec
+ * les caractères sélectionnés »), until each is marked « Je le connais »
+ * after it. [] when the text's last Évaluation passed.
+ */
+export function reviewAfterFailure(track = [], level = 1, records = [], events = []) {
   const mine = records.filter((record) => Number(record?.level) === level);
   const last = mine[mine.length - 1];
   if (!last || passed(last)) return [];
-  const writable = new Set(charsOf(track.filter((entry) => entry.level <= level).flatMap((entry) => entry.toWrite || [])));
-  const missed = [...new Set((last.q || []).filter((answer) => !answer?.[3]).flatMap((answer) => Array.from(String(answer?.[0] || ''))))]
-    .filter((char) => writable.has(char));
+  const missed = [...new Set((last.q || []).filter((answer) => !answer?.[3]).map((answer) => String(answer?.[0] || '')).filter(Boolean))];
   const since = Number(last.at) || 0;
-  const rewritten = new Set(events
-    .filter((event) => isWriting(event?.questionType) && event.correct && (Number(event.timestamp) || 0) > since)
+  const known = new Set(events
+    .filter((event) => event?.questionType === 'flashcard-mark' && event.mark === 'known' && (Number(event.timestamp) || 0) > since)
     .map((event) => event.hanzi));
-  return missed.filter((char) => !rewritten.has(char));
+  return missed.filter((hanzi) => !known.has(hanzi));
 }
 
 /**
@@ -111,7 +116,7 @@ export function rewriteAfterFailure(track = [], level = 1, records = [], events 
  * data.events: the lesson's journal events; data.seriesRecords: its
  * Évaluation records ({ level } when started from the track);
  * data.visits: { lire, vocabulaire } timestamps of this text;
- * data.rewrite: rewriteAfterFailure() for this text.
+ * data.review: reviewAfterFailure() for this text.
  */
 export function stepsDone(entry, data = {}) {
   const events = data.events || [];
@@ -124,10 +129,9 @@ export function stepsDone(entry, data = {}) {
   const level = entry?.level || 1;
   return {
     lire: Boolean(visits.lire),
-    fiches: cards.length > 0 && cards.every((hanzi) => marked.has(hanzi)),
+    fiches: (data.review || []).length === 0 && cards.length > 0 && cards.every((hanzi) => marked.has(hanzi)),
     reconnaitre: cards.length > 0 && cards.every((hanzi) => recognized.has(hanzi)),
-    ecriture: (data.rewrite || []).length === 0
-      && charsOf(entry?.toWrite).every((hanzi) => written.has(hanzi))
+    ecriture: charsOf(entry?.toWrite).every((hanzi) => written.has(hanzi))
       && ((entry?.toWrite || []).length > 0 || (entry?.steps || []).includes('ecriture')),
     evaluation: (entry?.evaluation || []).length > 0
       && evaluationCovered(entry, data.seriesRecords).length === entry.evaluation.length,
@@ -143,23 +147,23 @@ export function stepsDone(entry, data = {}) {
  */
 export function trackProgress(track = [], data = {}) {
   const texts = track.map((entry) => {
-    const rewrite = rewriteAfterFailure(track, entry.level, data.seriesRecords, data.events);
-    // A failed Évaluation brings Écriture back, even on a text without it.
-    const steps = rewrite.length && !entry.steps.includes('ecriture')
-      ? TRACK_STEP_ORDER.filter((step) => step === 'ecriture' || entry.steps.includes(step))
+    const review = reviewAfterFailure(track, entry.level, data.seriesRecords, data.events);
+    // A failed Évaluation brings the Flashcards back, even on a text without them.
+    const steps = review.length && !entry.steps.includes('fiches')
+      ? TRACK_STEP_ORDER.filter((step) => step === 'fiches' || entry.steps.includes(step))
       : entry.steps;
     const withSteps = { ...entry, steps };
-    const done = stepsDone(withSteps, { ...data, visits: data.visits?.[entry.level], rewrite });
+    const done = stepsDone(withSteps, { ...data, visits: data.visits?.[entry.level], review });
     const covered = evaluationCovered(entry, data.seriesRecords).length;
     const complete = steps.includes('evaluation') ? done.evaluation : done.relire;
-    return { ...withSteps, done, covered, rewrite, complete };
+    return { ...withSteps, done, covered, review, complete };
   });
   const current = texts.findIndex((text) => !text.complete);
   let next = null;
   if (current >= 0) {
     const text = texts[current];
-    // After a failed Évaluation, straight to rewriting what it missed.
-    const step = text.rewrite.length ? 'ecriture' : (text.steps.find((name) => !text.done[name]) || 'evaluation');
+    // After a failed Évaluation, straight to the fiches of what it missed.
+    const step = text.review.length ? 'fiches' : (text.steps.find((name) => !text.done[name]) || 'evaluation');
     next = { level: text.level, step };
   }
   return { texts, current, next };
@@ -186,8 +190,8 @@ export function stepScope(track = [], level = 1, marks = {}) {
     fiches,
     reconnaitre: fiches,
     ecriture: charsOf([...text.toWrite, ...toReview(earlier.flatMap((entry) => entry.toWrite))]),
-    // After a failed Évaluation, the Écriture step asks only what it missed
-    // (rewriteAfterFailure, passed by the caller as rewrite).
+    // After a failed Évaluation, the Flashcards show only what it missed
+    // (reviewAfterFailure, the text's review).
     evaluation: [...text.evaluation],
   };
 }

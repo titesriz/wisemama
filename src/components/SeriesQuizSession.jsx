@@ -180,12 +180,13 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
             })}
           </ol>
           {/* From a lesson's track, a failed Évaluation (under 4/5) sends
-              the child to write again what she missed (trackProgress.js). */}
+              the child back to the fiches of what she missed
+              (trackProgress.js, reviewAfterFailure). */}
           {deck.onRewrite && grade.correct / grade.total < 0.8 ? (
             <div className="series-rewrite">
-              <p className="series-rewrite-text">Pas encore 4 sur 5 : réécris les caractères ratés, puis refais une évaluation.</p>
+              <p className="series-rewrite-text">Pas encore 4 sur 5 : revois les fiches ratées, puis refais une évaluation.</p>
               <button type="button" className="button" onClick={() => { sounds.playTap(); deck.onRewrite(); }}>
-                ✏️ Réécrire les caractères ratés
+                🃏 Revoir les fiches ratées
               </button>
             </div>
           ) : null}

@@ -90,7 +90,7 @@ import NumbersLadderPage from './components/NumbersLadderPage.jsx';
 import PlaneGamePage from './components/PlaneGamePage.jsx';
 import { getLessonsByOrder } from './utils/lessons/lessonOrder.js';
 import { lessonTrack } from './lib/lessonTrack.js';
-import { charsOf, lessonRecap, nextEvaluationItems, rewriteAfterFailure, stepScope, trackProgress, writingModeFor } from './lib/trackProgress.js';
+import { charsOf, lessonRecap, nextEvaluationItems, stepScope, trackProgress, writingModeFor } from './lib/trackProgress.js';
 import { getTrackVisits, recordTrackVisit } from './lib/trackVisits.js';
 import { entryStatus, proofsFromEvents } from './lib/acquisition.js';
 import { getDeckEvents, getProfileEvents, lastFlashcardMarks, logQuizEvent } from './lib/quizLog.js';
@@ -1157,9 +1157,24 @@ export default function App() {
         return;
       }
       if (step === 'fiches' || step === 'reconnaitre') {
-        setTrackScope({ lessonId: lessonForText.id, level, kind: step, hanzi: scope.fiches });
-        const fresh = new Set(scope.fiches);
-        const subset = buildLessonWordSet(lessonForText).filter((word) => fresh.has(word.hanzi));
+        // After a failed Évaluation: the fiches of what it missed, then
+        // back to the Évaluation (Anna, 2026-12-13).
+        const afterFailure = step === 'fiches' && text.review.length > 0;
+        const hanzi = afterFailure ? text.review : scope.fiches;
+        setTrackScope({ lessonId: lessonForText.id, level, kind: step, hanzi, afterFailure });
+        const fresh = new Set(hanzi);
+        const own = buildLessonWordSet(lessonForText).filter((word) => fresh.has(word.hanzi));
+        // A missed review item of an earlier lesson: that lesson's card.
+        const ownHanzi = new Set(own.map((word) => word.hanzi));
+        const others = hanzi.filter((item) => !ownHanzi.has(item)).map((item) => {
+          for (const other of lessonOptions) {
+            if (other.id === lessonForText.id) continue;
+            const word = buildLessonWordSet(other).find((entry) => entry.hanzi === item);
+            if (word) return word;
+          }
+          return null;
+        }).filter(Boolean);
+        const subset = [...own, ...others];
         setVocabWordSubset(subset.length ? subset : null);
         setVocabWordIndex(0);
         setStandaloneView(STANDALONE_VIEW.LESSON_VOCAB_WORDS);
@@ -1167,8 +1182,7 @@ export default function App() {
         return;
       }
       if (step === 'ecriture') {
-        // After a failed Évaluation, only what it missed.
-        setTrackScope({ lessonId: lessonForText.id, level, kind: 'ecriture', hanzi: text.rewrite.length ? text.rewrite : scope.ecriture });
+        setTrackScope({ lessonId: lessonForText.id, level, kind: 'ecriture', hanzi: scope.ecriture });
         setStandaloneView(STANDALONE_VIEW.LESSON_WRITING_SETUP);
         setEnteredApp(false);
         return;
@@ -1232,7 +1246,11 @@ export default function App() {
       setRecapLessonId(lessonId);
     } else openLessonFromPack(lessonId);
   };
-  const goToStepAfterTrackScope = () => goToStepAfter(trackScope?.lessonId, trackScope?.level, trackScope?.kind);
+  const goToStepAfterTrackScope = () => {
+    // The fiches of a failed Évaluation: straight back to the Évaluation.
+    if (trackScope?.afterFailure) goToTrackStep(trackScope.lessonId, trackScope.level, 'evaluation');
+    else goToStepAfter(trackScope?.lessonId, trackScope?.level, trackScope?.kind);
+  };
 
   // A lesson tapped: a track lesson opens its step in progress (Anna,
   // 2026-12-12); finished, or another pack's lesson, its text.
@@ -2574,15 +2592,9 @@ export default function App() {
       <LessonQuizPage
         key={`${activeLesson?.id || 'none'}:${quizAllowedTypes ? quizAllowedTypes.join(',') : 'all'}:${lessonQuizResetKey}:${quizScope?.level || 0}`}
         trackLevel={quizScope?.level || 0}
-        onTrackRewrite={quizScope ? () => {
-          // Fresh from the journal: the Évaluation just failed was recorded.
-          const rewrite = rewriteAfterFailure(lessonTrack(activeLesson, trackOptions(activeLesson, getPacks().find((pack) => pack.id === activeLesson.packId))), quizScope.level, getSeriesRecords(activeProfile?.id, activeLesson.id), getDeckEvents(activeProfile?.id, activeLesson.id));
-          if (!rewrite.length) return;
-          setTrackScope({ lessonId: activeLesson.id, level: quizScope.level, kind: 'ecriture', hanzi: rewrite });
-          setLessonTextLessonId(activeLesson.id);
-          setStandaloneView(STANDALONE_VIEW.LESSON_WRITING_SETUP);
-          setEnteredApp(false);
-        } : null}
+        // A failed Évaluation: back to the fiches of what it missed (the
+        // track reads the record just logged).
+        onTrackRewrite={quizScope ? () => goToTrackStep(activeLesson.id, quizScope.level, 'fiches') : null}
         shellHeader
         profile={activeProfile}
         lessonId={activeLesson?.id}

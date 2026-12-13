@@ -7,7 +7,7 @@ import { buildLesson, parseLessonPage } from './notionLessonImport.js';
 import { entryLevel, lessonTrack } from './lessonTrack.js';
 import { entryStatus, facetStatus, requiredFacets } from './acquisition.js';
 import { earlierLessonItems, facetCount, lessonAcquisition } from './acquisitionReport.js';
-import { rewriteAfterFailure, stepScope, stepsDone } from './trackProgress.js';
+import { reviewAfterFailure, stepScope, stepsDone } from './trackProgress.js';
 import { buildSessionRounds } from './quizEngine.js';
 import { MEANING_TYPES } from './quizDecks.js';
 
@@ -105,10 +105,10 @@ test('levels: the parent view lists each item with its level', () => {
   assert.equal(total, 4);
 });
 
-test('levels: a failed Évaluation brings back only what is « à écrire »', () => {
+test('levels: a failed Évaluation brings every missed item back to the fiches', () => {
   const track = lessonTrack(marked());
   const records = [{ level: 1, at: 1, q: [['狮子', 'x', 'y', false], ['什么', 'x', 'y', false], ['名字', 'x', 'y', false]] }];
-  assert.deepEqual(rewriteAfterFailure(track, 1, records, []), ['什', '么']);
+  assert.deepEqual(reviewAfterFailure(track, 1, records, []), ['狮子', '什么', '名字']);
 });
 
 test('levels: the review of earlier lessons carries their level', () => {
