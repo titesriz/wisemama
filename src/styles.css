@@ -6425,14 +6425,14 @@ body {
   font-size: min(440px, calc(96cqi / var(--hanzi-count, 1)), calc(var(--fiche-hanzi-h) * 0.95));
 }
 @media (max-height: 900px) {
-  .app-shell-main .module-screen { --fiche-rest: 442px; }
+  .app-shell-main .module-screen { --fiche-rest: 475px; }
   .app-shell-main .module-screen .module-card-center { gap: 6px; }
   .app-shell-main .module-screen .module-top-row { padding-top: 6px; }
   .app-shell-main .module-screen .writing-sound-btn { height: 40px; }
   .app-shell-main .module-screen .module-pinyin-large { font-size: 32px; line-height: 38px; }
   .app-shell-main .module-screen .module-other-readings { margin: -4px 0 0; font-size: 13px; }
   .app-shell-main .module-screen .module-practice-btn { padding: 5px 14px; font-size: 15px; }
-  .app-shell-main .module-screen .module-translation-flags { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .app-shell-main .module-screen .module-translation-flags { gap: 6px; }
   .app-shell-main .module-screen .module-translation-row { gap: 6px; }
   .app-shell-main .module-screen .module-translation-flag { font-size: 20px; }
   .app-shell-main .module-screen .module-translation-box { padding: 6px 10px; font-size: 16px; }
