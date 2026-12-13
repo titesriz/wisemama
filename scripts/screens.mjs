@@ -41,7 +41,7 @@ const tap = async (page, selector) => {
 const toPacks = (page) => tap(page, '.hub-pentagon-btn');
 const toEliLessons = async (page) => {
   await toPacks(page);
-  await page.locator('.pack-choice-card', { hasText: 'Eli' }).click();
+  await page.locator('.pack-choice-card').filter({ has: page.locator('.pack-choice-name', { hasText: /^Leçons de Eli$/ }) }).click();
   await pause(page, 600);
 };
 const toTrackStep = (label) => async (page) => {

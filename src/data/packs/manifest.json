@@ -13,7 +13,8 @@
     "id": "hsk1-lessons",
     "name": "HSK 1 – leçons",
     "description": "Le nouveau HSK (2025), niveau 1 : ses caractères en 25 leçons, du plus simple au plus difficile.",
-    "writing": "hsk1-official"
+    "writing": "hsk1-official",
+    "requires": "eli"
   },
   {
     "id": "eli",
