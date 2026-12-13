@@ -16,7 +16,8 @@ const TAP_REVEAL_MS = 2500;
 // only compounds like 北边 do) - those render dimmed and inert rather than
 // silently doing nothing, so it's clear at a glance which characters have a
 // definition to show.
-export default function CharacterGlossChar({ char, entry, trigger = 'click', className = '' }) {
+// hidePopover: the lesson text shows a word's bubble instead (tapWord.js).
+export default function CharacterGlossChar({ char, entry, trigger = 'click', className = '', hidePopover = false }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const { mode: scriptMode } = useScriptMode();
@@ -77,7 +78,7 @@ export default function CharacterGlossChar({ char, entry, trigger = 'click', cla
         onClick={() => setOpen(true)}
       >
         {primaryChar}
-        {popover}
+        {hidePopover ? null : popover}
       </span>
     );
   }

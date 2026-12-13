@@ -2230,6 +2230,7 @@ export default function App() {
           } : null}
           onNextStep={onTrack && trackText.step === 'lire' ? () => goToStepAfter(lessonForText.id, trackText.level, 'lire') : null}
           hideVocabulary={onTrack}
+          readingStep={onTrack ? trackText.step : null}
           lesson={lessonForText}
           lessons={lessonOptions}
           profile={activeProfile}

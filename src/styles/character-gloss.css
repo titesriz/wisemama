@@ -52,3 +52,26 @@
   opacity: 1;
   visibility: visible;
 }
+
+/* A word shown by tapping its characters one after the other (tapWord.js). */
+.char:has(.char-word-popover) {
+  position: relative;
+}
+
+.char.char-word-selected,
+.char.char-word-selected:hover {
+  background: rgba(255, 216, 158, 0.45);
+}
+
+.char-word-popover {
+  left: 0;
+  transform: none;
+  min-width: 130px;
+  max-width: 260px;
+  z-index: 25;
+}
+
+.char-word-popover-hanzi {
+  font-size: 1.1rem;
+  font-weight: 700;
+}

@@ -13,6 +13,11 @@ import LessonWritingSheet from './printables/LessonWritingSheet.jsx';
 import { filledLevels, levelTexts } from '../lib/lessonLevels.js';
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
 import { getAllSeenCharsBefore, getLessonsByOrder } from '../utils/lessons/lessonOrder.js';
+import { finishReading, saveReading, startReading, withActivity, withEndReached, withPinyinMode, withTap } from '../lib/readingLog.js';
+import { tapCharacter } from '../lib/tapWord.js';
+import { loadDictionary } from '../lib/dictionary.js';
+
+const WORD_GLOSS_MS = 4000;
 
 function isChineseChar(char) {
   return /[\u3400-\u9fff]/.test(char);
@@ -117,10 +122,14 @@ export default function LessonTextView({
   // Opened from a lesson's track: the lists show only what this text
   // brings ([hanzi]; null: the whole lesson).
   vocabularyOnly = null,
-  // The track's « Lire »: « Étape suivante → » at the end of the text.
+  // The track's « Lire »: « ✅ J'ai lu la leçon » at the end of the text
+  // (Anna, 2026-12-13), then the next step.
   onNextStep = null,
   // The track (Anna, 2026-12-13): no vocabulary under the text.
   hideVocabulary = false,
+  // The track's step this text is read for ('lire', 'relire'), kept with
+  // each reading in the reading log (readingLog.js); null off the track.
+  readingStep = null,
 }) {
   const { convert } = useScriptMode();
   // A lesson has 1 to 3 levels (texts on its theme, see lessonLevels.js);
@@ -263,6 +272,104 @@ export default function LessonTextView({
     () => sentences.map((sentence) => contextReadings(sentence, Array.from(sentence).map((char) => cardByHanzi.get(char)?.card?.pinyin || ''), { words: lesson?.vocabulary || [] })),
     [sentences, cardByHanzi, lesson?.vocabulary],
   );
+
+  // The reading log (Anna, 2026-12-13): one record per opening of a text,
+  // with the time in each pinyin mode, the time spent, whether the end of
+  // the text was reached and whether the child validated.
+  const profileId = profile?.id;
+  const readingRef = useRef(null);
+  const endMarkerRef = useRef(null);
+  const closeReading = (validated) => {
+    const reading = readingRef.current;
+    if (!reading) return;
+    readingRef.current = null;
+    saveReading(profileId, lesson?.id, finishReading(reading, Date.now(), { validated }));
+  };
+  useEffect(() => {
+    if (!lesson?.id) return undefined;
+    readingRef.current = startReading({ at: Date.now(), level: currentLevel, step: readingStep, mode: pinyinMode });
+    return () => closeReading(false);
+    // pinyinMode: only its value at the opening (its changes are logged below).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lesson?.id, currentLevel, readingStep, profileId]);
+  useEffect(() => {
+    if (readingRef.current) readingRef.current = withPinyinMode(readingRef.current, pinyinMode, Date.now());
+  }, [pinyinMode]);
+  useEffect(() => {
+    const onActivity = () => {
+      const reading = readingRef.current;
+      const now = Date.now();
+      if (reading && now - reading.lastActivity >= 1000) readingRef.current = withActivity(reading, now);
+    };
+    const events = ['pointerdown', 'scroll', 'keydown'];
+    events.forEach((name) => window.addEventListener(name, onActivity, { passive: true }));
+    return () => events.forEach((name) => window.removeEventListener(name, onActivity));
+  }, []);
+  useEffect(() => {
+    const marker = endMarkerRef.current;
+    if (!marker || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver((items) => {
+      if (items.some((item) => item.isIntersecting) && readingRef.current) {
+        readingRef.current = withEndReached(readingRef.current, Date.now());
+      }
+    });
+    observer.observe(marker);
+    return () => observer.disconnect();
+  }, [lesson?.id, currentLevel, sentences.length]);
+  const validateReading = (callback) => () => {
+    closeReading(true);
+    callback();
+  };
+
+  // Tapping the characters of a word one after the other shows the word
+  // (Anna, 2026-12-13): the lesson's words first, else the dictionary
+  // (loaded at the first tap).
+  const [dictionary, setDictionary] = useState(null);
+  const [wordTap, setWordTap] = useState({ selection: null, word: null });
+  const lessonWordMap = useMemo(() => {
+    const map = new Map();
+    [...(lesson?.vocabulary || []), ...(lesson?.cards || [])].forEach((item) => {
+      if (Array.from(item?.hanzi || '').length > 1 && !map.has(item.hanzi)) {
+        map.set(item.hanzi, item.french || item.english || '');
+      }
+    });
+    return map;
+  }, [lesson?.vocabulary, lesson?.cards]);
+  const dictionaryWords = useMemo(() => {
+    const map = new Map();
+    (dictionary || []).forEach((entry) => {
+      if (Array.from(entry.simplified).length > 1 && !entry.proper && !map.has(entry.simplified)) {
+        map.set(entry.simplified, entry.senses.slice(0, 2).join(' ; '));
+      }
+    });
+    return map;
+  }, [dictionary]);
+  const wordMeaning = (text) => lessonWordMap.get(text) ?? dictionaryWords.get(text);
+  const wordLookup = {
+    isWord: (text) => wordMeaning(text) !== undefined,
+    isPrefix: (text) => [...lessonWordMap.keys(), ...dictionaryWords.keys()].some((word) => word.length > text.length && word.startsWith(text)),
+  };
+  const handleCharTap = (sentenceIndex, charIndex) => {
+    if (!dictionary) loadDictionary().then(setDictionary).catch(() => {});
+    const next = tapCharacter(wordTap.selection, Array.from(sentences[sentenceIndex] || ''), sentenceIndex, charIndex, wordLookup);
+    setWordTap(next);
+    if (readingRef.current) readingRef.current = withTap(readingRef.current, next.word ? 'word' : 'char', Date.now());
+  };
+  useEffect(() => {
+    if (!wordTap.word) return undefined;
+    const timer = window.setTimeout(() => setWordTap({ selection: null, word: null }), WORD_GLOSS_MS);
+    const onOutside = (event) => {
+      if (!event.target.closest?.('.char')) setWordTap({ selection: null, word: null });
+    };
+    document.addEventListener('pointerdown', onOutside);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('pointerdown', onOutside);
+    };
+  }, [wordTap]);
+  useEffect(() => {
+    setWordTap({ selection: null, word: null });
+  }, [lesson?.id, currentLevel]);
 
   // Optional multi-character vocabulary words (e.g. 礼貌) authored per
   // lesson - distinct from the per-character writing selection, which now
@@ -691,13 +798,27 @@ export default function LessonTextView({
                         toneClass = ` char-tone-only char-tone-${tone}`;
                       }
 
+                      const selection = wordTap.word ? wordTap.selection : null;
+                      const inWord = Boolean(selection) && selection.sentence === sentenceIndex
+                        && charIndex >= selection.start && charIndex <= selection.end;
+                      const wordStart = inWord && charIndex === selection.start;
                       return (
                         <span
                           key={key}
-                          className={`char ${status}`}
+                          className={`char ${status}${inWord ? ' char-word-selected' : ''}`}
                           title={tooltip || 'Traduction non disponible'}
-                          onClick={() => toggleCharPinyin(card.id)}
+                          onClick={() => {
+                            toggleCharPinyin(card.id);
+                            handleCharTap(sentenceIndex, charIndex);
+                          }}
                         >
+                          {wordStart ? (
+                            <span className="char-gloss-popover char-word-popover" role="tooltip">
+                              <span className="char-word-popover-hanzi">{convert(wordTap.word)}</span>
+                              <strong>{Array.from({ length: selection.end - selection.start + 1 }, (_, offset) => sentenceReadings[sentenceIndex]?.[selection.start + offset] || '').filter(Boolean).join(' ')}</strong>
+                              <span>{wordMeaning(wordTap.word) || 'Traduction non disponible'}</span>
+                            </span>
+                          ) : null}
                           <span className={`char-pinyin-slot${toneClass}`}>
                             {pinyinSlot}
                           </span>
@@ -706,6 +827,7 @@ export default function LessonTextView({
                             entry={{ pinyin: card.pinyin, french: card.french, english: card.english, traditional: getTraditionalChar(char) }}
                             trigger="hover"
                             className="char-hanzi"
+                            hidePopover={inWord}
                           />
                         </span>
                       );
@@ -716,20 +838,21 @@ export default function LessonTextView({
                 </div>
               ))}
             </div>
+            <div ref={endMarkerRef} className="lesson-text-end-marker" aria-hidden="true" />
             {onConfirmReading ? (
               <div className="lesson-text-reading-check">
                 <button
                   type="button"
                   className="lesson-text-reading-check-btn ui-pressable"
-                  onClick={onConfirmReading}
+                  onClick={validateReading(onConfirmReading)}
                 >
                   ✅ Je sais lire sans pinyin
                 </button>
               </div>
             ) : onNextStep ? (
               <div className="lesson-text-reading-check">
-                <button type="button" className="lesson-text-reading-check-btn lesson-text-next-btn ui-pressable" onClick={onNextStep}>
-                  Étape suivante →
+                <button type="button" className="lesson-text-reading-check-btn lesson-text-next-btn ui-pressable" onClick={validateReading(onNextStep)}>
+                  ✅ J'ai lu la leçon
                 </button>
               </div>
             ) : null}
