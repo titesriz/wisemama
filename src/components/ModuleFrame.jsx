@@ -69,6 +69,8 @@ export default function ModuleFrame({
   // shows the character only, the child says its sound and meaning, flips
   // it, then « Je le savais » / « À revoir ». No mode to choose.
   trackCard = false,
+  // A track's fiches: the end of a round offers « Étape suivante » (Anna, 2026-12-13).
+  onTrackNext,
   children,
 }) {
   const sounds = useUiSounds();
@@ -218,6 +220,13 @@ export default function ModuleFrame({
     setLeftUnsure(passEnd?.length || 0);
     setPassEnd(null);
     setIsComplete(true);
+  };
+
+  // « Étape suivante »: the track's next step (else back to the lesson).
+  const goTrackNext = () => {
+    sounds.playTap();
+    if (onTrackNext) onTrackNext();
+    else onBack?.();
   };
 
   const restartDeck = () => {
@@ -503,18 +512,30 @@ export default function ModuleFrame({
           <div className="module-complete-emoji" aria-hidden="true">👏</div>
           <h2>Tour terminé</h2>
           <p>
-            {passEnd.length === 1 ? 'Une fiche est encore « pas sûr ».' : `${passEnd.length} fiches sont encore « pas sûr ».`}
+            {trackCard
+              ? (passEnd.length === 1 ? 'Une fiche est « à revoir ».' : `${passEnd.length} fiches sont « à revoir ».`)
+              : (passEnd.length === 1 ? 'Une fiche est encore « pas sûr ».' : `${passEnd.length} fiches sont encore « pas sûr ».`)}
           </p>
           <div className="module-complete-actions">
             <button type="button" className="button" onClick={continueUnsure}>
-              {passEnd.length === 1 ? 'Revoir la fiche pas sûre' : `Revoir les ${passEnd.length} pas sûres`}
+              {trackCard
+                ? (passEnd.length === 1 ? 'Revoir la fiche' : `Revoir les ${passEnd.length} fiches`)
+                : (passEnd.length === 1 ? 'Revoir la fiche pas sûre' : `Revoir les ${passEnd.length} pas sûres`)}
             </button>
-            <button type="button" className="button secondary" onClick={finishDeck}>
-              Terminer
-            </button>
-            <button type="button" className="button secondary" onClick={restartDeck}>
-              Recommencer
-            </button>
+            {trackCard ? (
+              <button type="button" className="button secondary" onClick={goTrackNext}>
+                Étape suivante →
+              </button>
+            ) : (
+              <>
+                <button type="button" className="button secondary" onClick={finishDeck}>
+                  Terminer
+                </button>
+                <button type="button" className="button secondary" onClick={restartDeck}>
+                  Recommencer
+                </button>
+              </>
+            )}
           </div>
         </div>
       ) : isComplete ? (
@@ -528,8 +549,8 @@ export default function ModuleFrame({
           </p>
           <div className="module-complete-actions">
             {trackCard ? (
-              <button type="button" className="button" onClick={() => { sounds.playTap(); onBack?.(); }}>
-                Retour au parcours
+              <button type="button" className="button" onClick={goTrackNext}>
+                Étape suivante →
               </button>
             ) : null}
             {modes.includes('writing') ? (
@@ -556,9 +577,11 @@ export default function ModuleFrame({
                 Évaluation
               </button>
             ) : null}
-            <button type="button" className="button secondary" onClick={restartDeck}>
-              Recommencer
-            </button>
+            {trackCard ? null : (
+              <button type="button" className="button secondary" onClick={restartDeck}>
+                Recommencer
+              </button>
+            )}
           </div>
         </div>
       ) : (
@@ -697,7 +720,7 @@ export default function ModuleFrame({
           ) : (
             <div className="module-study-actions">
               <button type="button" className="module-study-btn module-study-btn-known ui-pressable" onClick={tapKnown}>
-                {trackCard ? 'Je le savais' : reading ? 'Je savais' : 'Je connais'}
+                {trackCard ? 'Je le connais' : reading ? 'Je savais' : 'Je connais'}
               </button>
               <button type="button" className="module-study-btn module-study-btn-unsure ui-pressable" onClick={tapUnsure}>
                 {trackCard ? 'À revoir' : 'Pas sûr'}

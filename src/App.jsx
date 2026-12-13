@@ -83,7 +83,7 @@ import { useActiveTime } from './hooks/useActiveTime.js';
 import LessonTrackPage from './components/LessonTrackPage.jsx';
 import PackChoicePage from './components/PackChoicePage.jsx';
 import PackLessonsPage from './components/PackLessonsPage.jsx';
-import { currentLessonOf, lessonSummary } from './lib/packChoice.js';
+import { currentLessonOf, lessonSummary, neighbourStep } from './lib/packChoice.js';
 import PinyinPlayPage from './components/PinyinPlayPage.jsx';
 import NumbersLadderPage from './components/NumbersLadderPage.jsx';
 import PlaneGamePage from './components/PlaneGamePage.jsx';
@@ -2593,6 +2593,14 @@ export default function App() {
       <LessonVocabWordPage
         shellHeader
         trackCard={trackScope?.kind === 'fiches' && trackScope.lessonId === activeLesson?.id}
+        onTrackNext={() => {
+          // The step after these fiches on the track (Écriture, usually).
+          const lesson = lessonOptions.find((entry) => entry.id === trackScope?.lessonId);
+          const context = trackContextFor(lesson);
+          const next = context && neighbourStep(context.progress.texts, { level: trackScope.level, step: 'fiches' }, 1);
+          if (next) goToTrackStep(lesson.id, next.level, next.step);
+          else openLessonFromPack(trackScope?.lessonId);
+        }}
         profile={activeProfile}
         lessonId={activeLesson?.id}
         lessonTitle={activeLesson?.title}
