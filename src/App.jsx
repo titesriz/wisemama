@@ -1141,7 +1141,9 @@ export default function App() {
       seriesRecords,
       visits: getTrackVisits(profileId, lessonForText.id),
     });
-    const openStep = (level, step) => {
+    // options.hanzi: these fiches instead of the step's, then back to
+    // options.returnTo (Relire's « À revoir », Anna 2026-12-13).
+    const openStep = (level, step, options = {}) => {
       const text = progress.texts.find((entry) => entry.level === level);
       if (!text) return;
       setActiveLesson(lessonForText.id);
@@ -1159,9 +1161,10 @@ export default function App() {
       if (step === 'fiches' || step === 'reconnaitre') {
         // After a failed Évaluation: the fiches of what it missed, then
         // back to the Évaluation (Anna, 2026-12-13).
-        const afterFailure = step === 'fiches' && text.review.length > 0;
-        const hanzi = afterFailure ? text.review : scope.fiches;
-        setTrackScope({ lessonId: lessonForText.id, level, kind: step, hanzi, afterFailure });
+        const chosen = step === 'fiches' && options.hanzi?.length ? options.hanzi : null;
+        const afterFailure = !chosen && step === 'fiches' && text.review.length > 0;
+        const hanzi = chosen || (afterFailure ? text.review : scope.fiches);
+        setTrackScope({ lessonId: lessonForText.id, level, kind: step, hanzi, afterFailure, returnTo: chosen ? options.returnTo : undefined });
         const fresh = new Set(hanzi);
         const own = buildLessonWordSet(lessonForText).filter((word) => fresh.has(word.hanzi));
         // A missed review item of an earlier lesson: that lesson's card.
@@ -1225,12 +1228,12 @@ export default function App() {
   };
 
   // Opens a step of a track lesson from anywhere (pack page, TrackBar).
-  const goToTrackStep = (lessonId, level, step) => {
+  const goToTrackStep = (lessonId, level, step, options) => {
     const lesson = lessonOptions.find((entry) => entry.id === lessonId);
     const context = trackContextFor(lesson);
     if (!context) return;
     openLessonTextView(lessonId);
-    context.openStep(level, step);
+    context.openStep(level, step, options);
   };
 
   // The step after the one on screen (trackScope), e.g. Écriture after
@@ -1249,6 +1252,8 @@ export default function App() {
   const goToStepAfterTrackScope = () => {
     // The fiches of a failed Évaluation: straight back to the Évaluation.
     if (trackScope?.afterFailure) goToTrackStep(trackScope.lessonId, trackScope.level, 'evaluation');
+    // Relire's « À revoir »: back to Relire.
+    else if (trackScope?.returnTo) goToTrackStep(trackScope.lessonId, trackScope.level, trackScope.returnTo);
     else goToStepAfter(trackScope?.lessonId, trackScope?.level, trackScope?.kind);
   };
 
@@ -2231,6 +2236,10 @@ export default function App() {
           onNextStep={onTrack && trackText.step === 'lire' ? () => goToStepAfter(lessonForText.id, trackText.level, 'lire') : null}
           hideVocabulary={onTrack}
           readingStep={onTrack ? trackText.step : null}
+          toneOnly={onTrack && trackText.step === 'relire'}
+          onReviewTapped={onTrack && trackText.step === 'relire'
+            ? (hanzi) => goToTrackStep(lessonForText.id, trackText.level, 'fiches', { hanzi, returnTo: 'relire' })
+            : null}
           lesson={lessonForText}
           lessons={lessonOptions}
           profile={activeProfile}

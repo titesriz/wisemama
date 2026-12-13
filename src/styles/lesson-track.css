@@ -167,3 +167,18 @@
 /* Inside its lesson on the pack's page (PackLessonsPage.jsx). */
 .lesson-track.is-embedded { padding: 8px 4px 4px; }
 .lesson-track.is-embedded .lesson-track-continue { position: static; display: block; width: 100%; margin-top: 4px; }
+
+/* Relire (Anna, 2026-12-13): « 🎵 Aide tonalité » alone, and « 🃏 À revoir »
+   with the words she tapped, next to « Je sais lire sans pinyin ». */
+.lesson-text-reading-check { flex-wrap: wrap; gap: 12px; }
+.lesson-text-reading-check-btn.lesson-text-review-btn { background: #fdcb6e; color: #2d3436; box-shadow: 0 6px 16px rgba(253, 203, 110, 0.4); }
+.lesson-text-tone-toggle {
+  border: 2px solid var(--soft-border, #e8ecff);
+  border-radius: 999px;
+  padding: 8px 18px;
+  background: var(--card-bg, #fff);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lesson-text-tone-toggle.active { background: #4ecdc4; border-color: #4ecdc4; color: #fff; }

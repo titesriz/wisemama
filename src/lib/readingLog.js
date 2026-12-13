@@ -7,7 +7,8 @@
  *
  * Record: { at, end, level, step, durationMs, activeMs, pinyinStart,
  * pinyinMs: { all, new, tone, none }, pinyinChanges: [{ t, mode }],
- * charTaps, wordTaps, reachedEnd, reachedEndMs, validated }.
+ * charTaps, wordTaps, tapped, reachedEnd, reachedEndMs, validated }.
+ * tapped: the lesson's words and characters the child tapped (hanzi).
  * t and reachedEndMs are counted from `at`.
  */
 
@@ -80,7 +81,7 @@ export function withEndReached(reading, now) {
 }
 
 // The record kept for a reading closed at `now`.
-export function finishReading(reading, now, { validated = false } = {}) {
+export function finishReading(reading, now, { validated = false, tapped = [] } = {}) {
   const active = withActivity(reading, now);
   return {
     at: reading.at,
@@ -94,6 +95,7 @@ export function finishReading(reading, now, { validated = false } = {}) {
     pinyinChanges: reading.pinyinChanges,
     charTaps: reading.charTaps,
     wordTaps: reading.wordTaps,
+    tapped,
     reachedEnd: reading.reachedEndMs !== null,
     reachedEndMs: reading.reachedEndMs,
     validated,

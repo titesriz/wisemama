@@ -130,6 +130,11 @@ export default function LessonTextView({
   // The track's step this text is read for ('lire', 'relire'), kept with
   // each reading in the reading log (readingLog.js); null off the track.
   readingStep = null,
+  // Relire (Anna, 2026-12-13): only « 🎵 Aide tonalité » as pinyin option.
+  toneOnly = false,
+  // Relire: « 🃏 À revoir » with the lesson's words and characters the
+  // child tapped (she needed help on them); called with their hanzi.
+  onReviewTapped = null,
 }) {
   const { convert } = useScriptMode();
   // A lesson has 1 to 3 levels (texts on its theme, see lessonLevels.js);
@@ -279,11 +284,12 @@ export default function LessonTextView({
   const profileId = profile?.id;
   const readingRef = useRef(null);
   const endMarkerRef = useRef(null);
+  const tappedRef = useRef([]);
   const closeReading = (validated) => {
     const reading = readingRef.current;
     if (!reading) return;
     readingRef.current = null;
-    saveReading(profileId, lesson?.id, finishReading(reading, Date.now(), { validated }));
+    saveReading(profileId, lesson?.id, finishReading(reading, Date.now(), { validated, tapped: tappedRef.current }));
   };
   useEffect(() => {
     if (!lesson?.id) return undefined;
@@ -354,7 +360,22 @@ export default function LessonTextView({
     const next = tapCharacter(wordTap.selection, Array.from(sentences[sentenceIndex] || ''), sentenceIndex, charIndex, wordLookup);
     setWordTap(next);
     if (readingRef.current) readingRef.current = withTap(readingRef.current, next.word ? 'word' : 'char', Date.now());
+    // What she tapped: a lesson word shown whole replaces its characters.
+    const char = Array.from(sentences[sentenceIndex] || '')[charIndex];
+    setTapped((prev) => {
+      const list = prev.filter((item) => item !== char);
+      if (next.word && lessonWordMap.has(next.word)) {
+        const parts = new Set(Array.from(next.word));
+        return [...list.filter((item) => !parts.has(item) && item !== next.word), next.word];
+      }
+      return cardByHanzi.get(char)?.card?.hanzi === char ? [...list, char] : list;
+    });
   };
+  const [tapped, setTapped] = useState([]);
+  tappedRef.current = tapped;
+  useEffect(() => {
+    setTapped([]);
+  }, [lesson?.id, currentLevel, readingStep]);
   useEffect(() => {
     if (!wordTap.word) return undefined;
     const timer = window.setTimeout(() => setWordTap({ selection: null, word: null }), WORD_GLOSS_MS);
@@ -489,6 +510,17 @@ export default function LessonTextView({
   };
 
   const hasVocabLists = coreVocabWords.length > 0 || supplementaryVocabWords.length > 0;
+  // Relire: one switch, no pinyin ⇄ tone marks only.
+  const toneToggle = (
+    <button
+      type="button"
+      className={`lesson-text-tone-toggle ui-pressable${pinyinMode === 'tone' ? ' active' : ''}`}
+      aria-pressed={pinyinMode === 'tone'}
+      onClick={() => setPinyinMode((mode) => (mode === 'tone' ? 'none' : 'tone'))}
+    >
+      <span aria-hidden="true">🎵</span> Aide tonalité
+    </button>
+  );
   // Once the page is scrolled, the Pinyin and Traduction pills sit side by
   // side under the header, over the text and over the vocabulary lists
   // alike (two sticky rows, one per part, with the same content). One opens
@@ -522,7 +554,9 @@ export default function LessonTextView({
           <span aria-hidden="true">🌐</span> Traduction
         </button>
       ) : null}
-      {pinyinCapsuleExpanded ? (
+      {pinyinCapsuleExpanded && toneOnly ? (
+        <div className="pinyin-toggle lesson-text-floating-options">{toneToggle}</div>
+      ) : pinyinCapsuleExpanded ? (
         <div className="pinyin-toggle lesson-text-floating-options" role="radiogroup" aria-label="Mode pinyin">
           <label className="toggle-option">
             <input type="radio" name={`pinyinMode-${place}`} value="all" checked={pinyinMode === 'all'} onChange={() => setPinyinMode('all')} />
@@ -738,6 +772,10 @@ export default function LessonTextView({
               <div className="lesson-text-top-row lesson-text-sticky-instructions lesson-text-floating-controls">
                 {renderFloatingControls('text', translationScrolled)}
               </div>
+            ) : toneOnly ? (
+              <div className="lesson-text-top-row lesson-text-sticky-instructions">
+                <div className="pinyin-toggle">{toneToggle}</div>
+              </div>
             ) : (
               <div className="lesson-text-top-row lesson-text-sticky-instructions">
                 <div className="pinyin-toggle" role="radiogroup" aria-label="Mode pinyin">
@@ -848,6 +886,18 @@ export default function LessonTextView({
                 >
                   ✅ Je sais lire sans pinyin
                 </button>
+                {onReviewTapped && tapped.length > 0 ? (
+                  <button
+                    type="button"
+                    className="lesson-text-reading-check-btn lesson-text-review-btn ui-pressable"
+                    onClick={() => {
+                      closeReading(false);
+                      onReviewTapped(tapped);
+                    }}
+                  >
+                    🃏 À revoir : {tapped.map((item) => convert(item)).join(' · ')}
+                  </button>
+                ) : null}
               </div>
             ) : onNextStep ? (
               <div className="lesson-text-reading-check">
