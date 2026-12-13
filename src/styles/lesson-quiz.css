@@ -696,3 +696,15 @@
   width: calc(2 * var(--sq) + 12px);
   height: calc(2 * var(--sq) + 12px);
 }
+
+/* A character answer drawn as on its fiche (CardStrokes), filling its
+   square with the fiche's margin (Anna, 2026-12-13). */
+.series-option-glyph {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.series-single .series-option.series-option-hanzi { padding: 0; }
+/* Chosen: the square turns indigo, the drawn character white. */
+.series-option.selected .stroke-figure-on { fill: #fff; }

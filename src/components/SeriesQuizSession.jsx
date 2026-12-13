@@ -56,9 +56,9 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
   useEffect(() => () => clearTimeout(advanceRef.current), []);
 
   const total = series.rounds.length;
-  // The characters asked are drawn: their strokes load at once.
+  // The characters asked and answered are drawn: their strokes load at once.
   useEffect(() => {
-    prefetchCharData(series.rounds.flatMap((item) => Array.from(item.correctWord?.hanzi || '')).filter((char) => /[㐀-鿿]/.test(char)));
+    prefetchCharData(series.rounds.flatMap((item) => [item.correctWord, ...(item.options || [])].flatMap((word) => Array.from(word?.hanzi || ''))).filter((char) => /[㐀-鿿]/.test(char)));
   }, [series]);
   const answered = countAnswered(answers, total);
   useExerciseInProgress(answered > 0 && !grade);
@@ -270,7 +270,13 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
                     style={isText ? undefined : { '--len': Array.from(optionLabel(option, type)).length }}
                     onClick={() => choose(current, option.id)}
                   >
-                    {optionLabel(option, type)}
+                    {/* A character answer is drawn as on its fiche (Anna,
+                        2026-12-13: the same glyph everywhere). */}
+                    {isText ? optionLabel(option, type) : (
+                      <span className="series-option-glyph" aria-label={option.hanzi}>
+                        <CardStrokes key={option.hanzi} hanzi={convert(option.hanzi)} mode="static" />
+                      </span>
+                    )}
                   </button>
                 );
               })}
