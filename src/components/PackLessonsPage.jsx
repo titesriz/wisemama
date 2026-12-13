@@ -56,7 +56,9 @@ export default function PackLessonsPage({
                   onClick={() => (summary?.complete && canUnfold ? toggle(lesson.id) : onOpenLesson?.(lesson.id))}
                 >
                   {isCurrent ? <span className="pack-lesson-resume">▶ Reprendre</span> : null}
-                  <strong>{lesson.order ? `${lesson.order}. ` : ''}{lesson.title || 'Leçon sans titre'}</strong>
+                  {/* No « 101. » before it: the order is internal (the Eli pack's lessons
+                      are 101, 102... to sort after the main ones), Anna 2026-12-13. */}
+                  <strong>{lesson.title || 'Leçon sans titre'}</strong>
                   <span className="pack-lesson-sub">{summary?.label || `${lesson.cards?.length || 0} fiches`}</span>
                 </button>
                 {canUnfold ? (
