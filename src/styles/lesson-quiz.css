@@ -649,9 +649,10 @@
   cursor: default;
 }
 
-/* Listening question: the 🔊 is a square as big as an answer, above the
-   four (Anna, 2026-12-13): three rows of squares in the room left. */
-.series-options-box.has-sound .series-sound-layout {
+/* The question is a square as big as an answer, above the four (Anna,
+   2026-12-13): three rows of squares in the room left. A character is
+   drawn as on its fiche (CardStrokes). */
+.series-options-box.has-prompt .series-prompt-layout {
   --sq: min(calc((100cqw - 12px) / 2), calc((100cqh - 24px) / 3), 234px);
   display: flex;
   flex-direction: column;
@@ -659,16 +660,39 @@
   gap: 12px;
 }
 
-.series-options-box.has-sound .series-sound-btn {
+.series-options-box.has-prompt .series-sound-btn,
+.series-options-box.has-prompt .series-prompt-card {
   width: var(--sq);
   height: var(--sq);
+  flex: none;
   border-radius: 20px;
   border-width: 3px;
   font-size: calc(var(--sq) * 0.4);
   line-height: 1;
 }
 
-.series-single .series-options-box.has-sound .series-options {
+/* Outside the question screen (the correction): a 72px square. */
+.series-prompt-card {
+  width: var(--sq, 72px);
+  height: var(--sq, 72px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: calc(var(--sq, 72px) * 0.06);
+  border: 3px solid var(--accent-indigo, #1f2a5a);
+  background: var(--card-bg, #fff);
+  overflow: hidden;
+}
+
+.series-prompt-card .series-prompt-text {
+  font-size: clamp(0.85rem, calc(var(--sq, 72px) * 0.13), 1.6rem);
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.series-single .series-options-box.has-prompt .series-options {
   width: calc(2 * var(--sq) + 12px);
   height: calc(2 * var(--sq) + 12px);
 }

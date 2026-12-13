@@ -6,6 +6,8 @@ import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 import { useUiSounds } from '../hooks/useUiSounds.js';
 import { speakHanzi } from '../lib/ttsFallback.js';
 import { isPlayableAudioUrl } from '../lib/audioUrl.js';
+import CardStrokes from './CardStrokes.jsx';
+import { prefetchCharData } from '../hooks/useCharData.js';
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
 import { answerOf, buildSessionRounds, promptOf } from '../lib/quizEngine.js';
 import { promptFor } from '../lib/quizDecks.js';
@@ -53,6 +55,10 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
   useEffect(() => () => clearTimeout(advanceRef.current), []);
 
   const total = series.rounds.length;
+  // The characters asked are drawn: their strokes load at once.
+  useEffect(() => {
+    prefetchCharData(series.rounds.flatMap((item) => Array.from(item.correctWord?.hanzi || '')).filter((char) => /[㐀-鿿]/.test(char)));
+  }, [series]);
   const answered = countAnswered(answers, total);
   useExerciseInProgress(answered > 0 && !grade);
   const missing = total - answered;
@@ -149,10 +155,16 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
         </button>
       );
     }
+    // Every question: a square as big as an answer, above the four (Anna,
+    // 2026-12-13); a character is drawn as on its fiche.
     if (prompt === 'translation' || prompt === 'meaning') {
-      return <span className="series-prompt-text">{word.french}</span>;
+      return <div className="series-prompt-card"><span className="series-prompt-text">{word.french}</span></div>;
     }
-    return <span className="series-prompt-hanzi">{convert(word.hanzi)}</span>;
+    return (
+      <div className="series-prompt-card series-prompt-card-hanzi">
+        <CardStrokes key={word.hanzi} hanzi={word.hanzi} mode="static" />
+      </div>
+    );
   };
 
   if (grade) {
@@ -208,7 +220,6 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
   const round = series.rounds[current];
   const type = round?.questionType;
   const isText = answerOf(type) === 'translation';
-  const soundPrompt = Boolean(round) && promptOf(type) === 'sound';
   const isLast = current === total - 1;
   return (
     <section className="writing-screen module-screen lesson-quiz-screen series-screen series-single" aria-label={deck.ariaLabel} {...swipe}>
@@ -238,12 +249,11 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
         {round ? (
           <div key={current} className={`series-item ${answers.chosen[current] !== undefined ? 'series-item-done' : ''}`}>
             <p className="series-question">{promptFor(deck, type, round.correctWord)}</p>
-            {soundPrompt ? null : <div className="series-prompt">{renderPrompt(round)}</div>}
             {/* The squares take the room left on screen (lesson-quiz.css);
-                the 🔊 is one more square, above them (Anna, 2026-12-13). */}
-            <div className={`series-options-box${soundPrompt ? ' has-sound' : ''}`}>
-            <div className="series-sound-layout">
-            {soundPrompt ? renderPrompt(round) : null}
+                the question is one more square, above them (Anna, 2026-12-13). */}
+            <div className="series-options-box has-prompt">
+            <div className="series-prompt-layout">
+            {renderPrompt(round)}
             <div className="series-options" role="radiogroup" aria-label={`Question ${current + 1}`}>
               {round.options.map((option) => {
                 const selected = answers.chosen[current] === option.id;
