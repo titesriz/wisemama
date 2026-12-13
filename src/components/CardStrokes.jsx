@@ -13,12 +13,16 @@ const isHan = (char) => /[㐀-鿿豈-﫿]/u.test(char);
  *                   after character
  *   mode 'static'   the character drawn whole: the fiche itself, so it has
  *                   the very shape of the animation (Anna, 2026-12-13);
- *                   the text until the strokes are loaded
- * Fills its box (the .module-hanzi-large area): one square per character.
+ *                   nothing while the strokes load (no flash of the
+ *                   font), the text only for a character without strokes
+ * Fills its box (the .module-hanzi-large area): one square per character,
+ * with the same margin in the three modes, so a character keeps its size
+ * from one to the other (Anna, 2026-12-13).
  */
+const MARGIN = 0.06;
 export default function CardStrokes({ hanzi = '', mode = 'radical' }) {
   const chars = Array.from(hanzi).filter(isHan);
-  const { data } = useCharData(chars);
+  const { data, failed } = useCharData(chars);
   const boxRef = useRef(null);
   const [side, setSide] = useState(0);
 
@@ -36,12 +40,14 @@ export default function CardStrokes({ hanzi = '', mode = 'radical' }) {
   }, [chars.length]);
 
   const ready = chars.length > 0 && chars.every((char) => data[char]);
+  const padding = Math.round(side * MARGIN);
   if (mode === 'static') {
+    const withoutStrokes = !chars.length || failed.length > 0;
     return (
       <span ref={boxRef} className="card-strokes card-strokes-static" role="img" aria-label={hanzi}>
         {side > 0 && ready
-          ? chars.map((char, index) => <StrokeFigure key={`${char}-${index}`} data={data[char]} size={side} padding={Math.round(side * 0.06)} />)
-          : <span className="card-strokes-text" aria-hidden="true">{hanzi}</span>}
+          ? chars.map((char, index) => <StrokeFigure key={`${char}-${index}`} data={data[char]} size={side} padding={padding} />)
+          : withoutStrokes ? <span className="card-strokes-text" aria-hidden="true">{hanzi}</span> : null}
       </span>
     );
   }
@@ -50,16 +56,16 @@ export default function CardStrokes({ hanzi = '', mode = 'radical' }) {
       {side > 0 && mode === 'radical'
         ? chars.map((char, index) => {
           const radical = new Set(data[char]?.radStrokes || []);
-          return <StrokeFigure key={`${char}-${index}`} data={data[char]} size={side} styleOf={(stroke) => (radical.has(stroke) ? 'hl' : 'on')} />;
+          return <StrokeFigure key={`${char}-${index}`} data={data[char]} size={side} padding={padding} styleOf={(stroke) => (radical.has(stroke) ? 'hl' : 'on')} />;
         })
         : null}
-      {side > 0 && mode === 'traits' ? <StrokeAnimation chars={chars} side={side} ready={chars.every((char) => data[char])} /> : null}
+      {side > 0 && mode === 'traits' ? <StrokeAnimation chars={chars} side={side} padding={padding} ready={chars.every((char) => data[char])} /> : null}
     </div>
   );
 }
 
 // The characters animated in turn, then shown whole; starts again on a tap.
-function StrokeAnimation({ chars, side, ready }) {
+function StrokeAnimation({ chars, side, padding, ready }) {
   const refs = useRef([]);
   const [run, setRun] = useState(0);
 
@@ -73,7 +79,7 @@ function StrokeAnimation({ chars, side, ready }) {
       return HanziWriter.create(target, char, {
         width: side,
         height: side,
-        padding: 6,
+        padding,
         showCharacter: false,
         showOutline: true,
         strokeColor: '#1f2a5a',
@@ -93,7 +99,7 @@ function StrokeAnimation({ chars, side, ready }) {
       cancelled = true;
       writers.forEach((writer) => writer?.pauseAnimation?.());
     };
-  }, [chars.join(''), side, ready, run]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [chars.join(''), side, padding, ready, run]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <button type="button" className="card-strokes-replay" onClick={() => setRun((value) => value + 1)} aria-label="Revoir l'animation">

@@ -8,6 +8,7 @@ import { isPlayableAudioUrl } from '../lib/audioUrl.js';
 import { speakHanzi, speakText } from '../lib/ttsFallback.js';
 import PracticeWritingModal from './PracticeWritingModal.jsx';
 import CardStrokes from './CardStrokes.jsx';
+import { prefetchCharData } from '../hooks/useCharData.js';
 import DecomposeSheet from './DecomposeSheet.jsx';
 import { readingsIn, wordPinyinInContext } from '../lib/contextPinyin.js';
 import { getAllWords } from '../utils/database/vocabularyDB.js';
@@ -124,6 +125,12 @@ export default function ModuleFrame({
   const markPass = recognizing ? 'reconnaitre' : undefined;
   // From « Flashcards » to « Reconnaître » the deck is the same: start over too.
   const deckKey = `${trackPass || ''}:${deck.map((word) => word?.id).join('|')}`;
+  // Every fiche's strokes load at once: the next fiche is drawn at once,
+  // without the font showing first (Anna, 2026-12-13).
+  useEffect(() => {
+    prefetchCharData(deck.flatMap((word) => Array.from(word?.hanzi || '')).filter((char) => /[㐀-鿿]/.test(char)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deckKey]);
   const lastDeckKeyRef = useRef(deckKey);
 
   useEffect(() => {
