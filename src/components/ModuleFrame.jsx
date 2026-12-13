@@ -658,22 +658,23 @@ export default function ModuleFrame({
 
           {discovering ? (
             <>
+              {/* No Précédent / Suivant (Anna, 2026-12-13): the child swipes
+                  from card to card; the last card shows the one button, for
+                  « le sens ». Its room is kept on the other cards, so the
+                  fiche never changes size. */}
               <p className="module-discover-step">
-                Découvre les fiches · {position + 1} / {queue.length}
+                {position + 1 < queue.length
+                  ? <>Glisse pour voir la fiche suivante · {position + 1} / {queue.length}</>
+                  : <>Dernière fiche · {position + 1} / {queue.length}</>}
               </p>
-              <div className="module-study-actions module-study-actions-discover">
-                <button type="button" className="module-study-btn module-study-btn-unsure ui-pressable" onClick={discoverPrev} disabled={position === 0}>
-                  ← Précédent
-                </button>
+              <div className="module-study-actions module-study-actions-single">
                 {position + 1 < queue.length ? (
-                  <button type="button" className="module-study-btn module-study-btn-known ui-pressable" onClick={discoverNext}>
-                    Suivant →
+                  <button type="button" className="module-study-btn module-study-btn-known module-study-btn-placeholder" aria-hidden="true" tabIndex={-1}>
+                    &nbsp;
                   </button>
                 ) : (
-                  <button type="button" className="module-study-btn module-study-btn-known ui-pressable" onClick={startMeaning}>
-                    {/* Narrow screens: « Le sens → » (one line, same size). */}
-                    <span className="module-study-btn-long">Maintenant, le sens →</span>
-                    <span className="module-study-btn-short" aria-hidden="true">Le sens →</span>
+                  <button type="button" className="module-study-btn module-study-btn-known module-study-btn-next ui-pressable" onClick={startMeaning}>
+                    Maintenant, le sens →
                   </button>
                 )}
               </div>

@@ -6468,3 +6468,8 @@ body {
   .module-study-btn-short { display: inline; }
   .app-shell-main .module-screen .module-study-actions-discover { grid-template-columns: 1fr 1fr; }
 }
+
+/* Discovery: the last card's « Maintenant, le sens → », its room kept on
+   the others (2026-12-13). */
+.module-study-btn-placeholder { visibility: hidden; }
+.module-study-btn.module-study-btn-next { background: #ff6b6b; color: #fff; }
