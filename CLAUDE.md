@@ -81,6 +81,7 @@ Old screens still in the code but no longer linked from the landing page: `Flash
 - Component files are `.jsx`, no TypeScript
 - CSS is per-component in `src/styles/`
 - Tests: `npm test` (`node --test`, pure modules only; files that import JSON or `import.meta` do not load under node)
+- Screens: `npm run screens -- --base <url>` screenshots the main screens at 5 sizes (iPhone SE, iPhone 13, iPad portrait and landscape, PC) and reports overflow (`screens-out/report.md`); the `screens` GitHub workflow runs it on every push of `cloud-dev` (summary + « screens » artifact). Add a screen to `SCREENS` in `scripts/screens.mjs` when one is reworked
 - Data is bundled at build time; no API calls to a backend
 - The pack files in `src/data/packs/` are the source of truth for published lessons; edit them with `npm run backoffice` (writes the files, "Publier" commits on the current branch, never pushes, refuses `main`)
 - Third-party data, artwork and fonts: keep `public/licenses/THIRD_PARTY_NOTICES.txt` and the credits in `ParentSpacePage.jsx` up to date when adding one

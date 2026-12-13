@@ -1,0 +1,36 @@
+# Screenshots of the main screens at the target sizes on every push of
+# cloud-dev (scripts/screens.mjs). The table goes to the run's summary;
+# the screenshots are the run's « screens » artifact. Report only.
+name: screens
+
+on:
+  push:
+    branches: [cloud-dev]
+  workflow_dispatch:
+
+jobs:
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:share
+      - name: Serve the build
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          npx --yes wait-on@8 http://localhost:4173 --timeout 60000
+      - run: node scripts/screens.mjs --base http://localhost:4173 --out screens-out
+      - if: always()
+        run: cat screens-out/report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: screens-out
+          retention-days: 30
