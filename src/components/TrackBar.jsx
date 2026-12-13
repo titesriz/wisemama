@@ -2,7 +2,8 @@ import { Fragment, useEffect, useRef } from 'react';
 
 const STEPS = {
   lire: { icon: '📖', label: 'Lire' },
-  fiches: { icon: '🃏', label: 'Fiches' },
+  fiches: { icon: '🃏', label: 'Flashcards' },
+  reconnaitre: { icon: '🔍', label: 'Reconnaître' },
   ecriture: { icon: '✏️', label: 'Écriture' },
   evaluation: { icon: '⭐', label: 'Évaluation' },
   relire: { icon: '✅', label: 'Relire' },

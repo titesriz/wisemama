@@ -28,8 +28,10 @@
 
 import { levelTexts } from './lessonLevels.js';
 
-export const TRACK_STEPS = ['lire', 'fiches', 'ecriture', 'evaluation', 'relire'];
-const LEARNING_STEPS = new Set(['fiches', 'ecriture']);
+// fiches = « Flashcards » (face up), then reconnaitre = « Reconnaître »
+// (face down) - Anna, 2026-12-13.
+export const TRACK_STEPS = ['lire', 'fiches', 'reconnaitre', 'ecriture', 'evaluation', 'relire'];
+const LEARNING_STEPS = new Set(['fiches', 'reconnaitre', 'ecriture']);
 
 const HAN = /[㐀-鿿豈-﫿]/u;
 const charCount = (hanzi) => Array.from(String(hanzi || '')).filter((char) => HAN.test(char)).length;

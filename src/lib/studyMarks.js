@@ -10,7 +10,8 @@ import { getProfileEvents, lastFlashcardMarks, logQuizEvent } from './quizLog.js
 
 export const STUDY_MARKS = ['known', 'unsure'];
 
-export function recordStudyMark(profileId, deckId, word, mark) {
+// pass: 'reconnaitre' for a track's « Reconnaître » step (trackProgress.js).
+export function recordStudyMark(profileId, deckId, word, mark, pass) {
   if (!profileId || !word?.hanzi || !STUDY_MARKS.includes(mark)) return;
   logQuizEvent({
     profileId,
@@ -20,6 +21,7 @@ export function recordStudyMark(profileId, deckId, word, mark) {
     questionType: 'flashcard-mark',
     correct: mark === 'known',
     mark,
+    ...(pass ? { pass } : {}),
   });
 }
 

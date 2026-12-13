@@ -6454,6 +6454,8 @@ body {
 .app-shell-main .module-screen .module-top-row .module-card-type-badge,
 .app-shell-main .module-screen .module-top-row .module-progress-counter { flex: 0 0 auto; }
 .app-shell-main .module-screen .module-study-btn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-inline: 8px; }
+/* The square « Retourner la carte » button wraps its label instead. */
+.app-shell-main .module-screen .module-study-btn.module-study-btn-flip { white-space: normal; line-height: 1.15; }
 @media (max-width: 480px) {
   .app-shell-main .module-screen .module-study-btn { font-size: 15px; }
   .app-shell-main .module-screen .module-card-type-badge { font-size: 11px; padding: 4px 10px; }

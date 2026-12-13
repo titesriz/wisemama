@@ -1138,8 +1138,8 @@ export default function App() {
         setTrackText({ level, step, vocabulary: false, pinyinMode: step === 'relire' ? 'none' : text.pinyinMode });
         return;
       }
-      if (step === 'fiches') {
-        setTrackScope({ lessonId: lessonForText.id, level, kind: 'fiches', hanzi: scope.fiches });
+      if (step === 'fiches' || step === 'reconnaitre') {
+        setTrackScope({ lessonId: lessonForText.id, level, kind: step, hanzi: scope.fiches });
         const fresh = new Set(scope.fiches);
         const subset = buildLessonWordSet(lessonForText).filter((word) => fresh.has(word.hanzi));
         setVocabWordSubset(subset.length ? subset : null);
@@ -2592,12 +2592,13 @@ export default function App() {
     return withShell(
       <LessonVocabWordPage
         shellHeader
-        trackCard={trackScope?.kind === 'fiches' && trackScope.lessonId === activeLesson?.id}
+        trackCard={(trackScope?.kind === 'fiches' || trackScope?.kind === 'reconnaitre') && trackScope.lessonId === activeLesson?.id}
+        trackPass={trackScope?.kind}
         onTrackNext={() => {
           // The step after these fiches on the track (Écriture, usually).
           const lesson = lessonOptions.find((entry) => entry.id === trackScope?.lessonId);
           const context = trackContextFor(lesson);
-          const next = context && neighbourStep(context.progress.texts, { level: trackScope.level, step: 'fiches' }, 1);
+          const next = context && neighbourStep(context.progress.texts, { level: trackScope.level, step: trackScope.kind }, 1);
           if (next) goToTrackStep(lesson.id, next.level, next.step);
           else openLessonFromPack(trackScope?.lessonId);
         }}

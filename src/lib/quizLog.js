@@ -124,6 +124,7 @@ export function logQuizEvent({
   mark,
   level,
   hanziList,
+  pass,
 }) {
   if (!profileId || !deckId) return;
   const store = readStore();
@@ -135,6 +136,7 @@ export function logQuizEvent({
     ...(mark !== undefined ? { mark } : {}),
     ...(level !== undefined ? { level } : {}),
     ...(hanziList !== undefined ? { hanziList } : {}),
+    ...(pass !== undefined ? { pass } : {}),
   };
   events.push({ sessionId, charId, questionType, correct, hintUsed, soundReplays, ...extra, timestamp: Date.now() });
   if (events.length > MAX_EVENTS_PER_DECK) {

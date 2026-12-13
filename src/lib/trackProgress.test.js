@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { evaluationCovered, nextEvaluationItems, rewriteAfterFailure, stepScope, stepsDone, trackProgress } from './trackProgress.js';
 import { withVisit } from './trackVisits.js';
 
-const ALL = ['lire', 'fiches', 'ecriture', 'evaluation', 'relire'];
+const ALL = ['lire', 'fiches', 'reconnaitre', 'ecriture', 'evaluation', 'relire'];
 const text1 = { level: 1, newCharacters: ['一', '二'], newWords: [], toWrite: ['一', '二'], evaluation: ['一', '二'], steps: ALL };
 const text2 = { level: 2, newCharacters: [], newWords: ['二十'], toWrite: [], evaluation: ['一', '二', '二十'], steps: ['lire', 'fiches', 'evaluation', 'relire'] };
 const mark = (hanzi) => ({ questionType: 'flashcard-mark', hanzi, mark: 'unsure', correct: false });
@@ -18,6 +18,17 @@ test('nothing done: Continuer opens the first step of text 1', () => {
 test('fiches need a mark on every new item, « À revoir » included', () => {
   assert.equal(stepsDone(text1, { events: [mark('一')] }).fiches, false);
   assert.equal(stepsDone(text1, { events: [mark('一'), mark('二')] }).fiches, true);
+});
+
+test('Reconnaître needs its own marks (pass reconnaitre); they do not count for Flashcards', () => {
+  const seen = (hanzi) => ({ ...mark(hanzi), pass: 'reconnaitre' });
+  const flash = stepsDone(text1, { events: [mark('一'), mark('二')] });
+  assert.equal(flash.reconnaitre, false);
+  const both = stepsDone(text1, { events: [mark('一'), mark('二'), seen('一'), seen('二')] });
+  assert.equal(both.reconnaitre, true);
+  assert.equal(stepsDone(text1, { events: [seen('一'), seen('二')] }).fiches, false);
+  const visits = withVisit({}, 'p', 'l', 1, 'lire', 5).p.l;
+  assert.deepEqual(trackProgress([text1, text2], { visits, events: [mark('一'), mark('二')] }).next, { level: 1, step: 'reconnaitre' });
 });
 
 test('writing needs each character written once, passed', () => {

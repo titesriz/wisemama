@@ -71,6 +71,8 @@ export default function ModuleFrame({
   trackCard = false,
   // A track's fiches: the end of a round offers « Étape suivante » (Anna, 2026-12-13).
   onTrackNext,
+  // 'fiches' (« Flashcards », face up) or 'reconnaitre' (face down).
+  trackPass,
   children,
 }) {
   const sounds = useUiSounds();
@@ -113,10 +115,13 @@ export default function ModuleFrame({
   // with them, stop, or start over - no endless loop (review of 2026-12-08).
   const [passEnd, setPassEnd] = useState(null);
   const [leftUnsure, setLeftUnsure] = useState(0);
-  // A track's fiches are face up, « Je le connais » / « À revoir » on each,
-  // in one pass (Anna, 2026-12-13): no separate first round to look.
-  const faceUp = trackCard;
-  const deckKey = deck.map((word) => word?.id).join('|');
+  // A track's « Flashcards » are face up, « Je le connais » / « À revoir »
+  // on each; « Reconnaître » shows them face down (Anna, 2026-12-13).
+  const recognizing = trackCard && trackPass === 'reconnaitre';
+  const faceUp = trackCard && !recognizing;
+  const markPass = recognizing ? 'reconnaitre' : undefined;
+  // From « Flashcards » to « Reconnaître » the deck is the same: start over too.
+  const deckKey = `${trackPass || ''}:${deck.map((word) => word?.id).join('|')}`;
   const lastDeckKeyRef = useRef(deckKey);
 
   useEffect(() => {
@@ -257,16 +262,18 @@ export default function ModuleFrame({
   // A swipe past the card either direction counts as "knows it" - there's
   // no "previous" concept left once Prec/Suiv are gone (see markKnown).
   // Not while a card is face down: it has to be read and flipped first.
-  const swipeHandlers = useSwipeNav(markKnown, markKnown);
+  // In a track, a swipe is « Je le connais » and is remembered too.
+  const swipeKnown = () => (trackCard ? tapKnown() : markKnown());
+  const swipeHandlers = useSwipeNav(swipeKnown, swipeKnown);
 
   // Only a tap on the buttons is remembered (studyMarks.js, used by the
   // writing selection): swiping through the deck must not clear a "pas sur".
   const tapKnown = () => {
-    recordStudyMark(profile?.id, lessonId, currentWord, 'known');
+    recordStudyMark(profile?.id, lessonId, currentWord, 'known', markPass);
     markKnown();
   };
   const tapUnsure = () => {
-    recordStudyMark(profile?.id, lessonId, currentWord, 'unsure');
+    recordStudyMark(profile?.id, lessonId, currentWord, 'unsure', markPass);
     markUnsure();
   };
 
@@ -680,7 +687,7 @@ export default function ModuleFrame({
           ) : (
             <div className="module-study-actions">
               <button type="button" className="module-study-btn module-study-btn-known ui-pressable" onClick={tapKnown}>
-                {trackCard ? 'Je le connais' : reading ? 'Je savais' : 'Je connais'}
+                {recognizing ? 'Je le savais' : trackCard ? 'Je le connais' : reading ? 'Je savais' : 'Je connais'}
               </button>
               <button type="button" className="module-study-btn module-study-btn-unsure ui-pressable" onClick={tapUnsure}>
                 {trackCard ? 'À revoir' : 'Pas sûr'}

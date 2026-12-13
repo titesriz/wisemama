@@ -4,7 +4,9 @@
  *
  *   lire                once opened from the track (visits, trackVisits.js)
  *   fiches              every new character and word of the text has had
- *                       « Je le savais » or « À revoir » (flashcard-mark)
+ *                       « Je le connais » or « À revoir » (flashcard-mark)
+ *   reconnaitre         the same, card face down (flashcard-mark with
+ *                       pass 'reconnaitre')
  *   ecriture            every character to write has been written once
  *                       (any writing mode, a passed attempt)
  *   evaluation          every item learned so far was answered right in
@@ -97,13 +99,16 @@ export function rewriteAfterFailure(track = [], level = 1, records = [], events 
 export function stepsDone(entry, data = {}) {
   const events = data.events || [];
   const visits = data.visits || {};
-  const marked = new Set(events.filter((event) => event?.questionType === 'flashcard-mark').map((event) => event.hanzi));
+  const marks = events.filter((event) => event?.questionType === 'flashcard-mark');
+  const marked = new Set(marks.filter((event) => event.pass !== 'reconnaitre').map((event) => event.hanzi));
+  const recognized = new Set(marks.filter((event) => event.pass === 'reconnaitre').map((event) => event.hanzi));
   const written = new Set(events.filter((event) => isWriting(event?.questionType) && event.correct).map((event) => event.hanzi));
   const cards = [...(entry?.newCharacters || []), ...(entry?.newWords || [])];
   const level = entry?.level || 1;
   return {
     lire: Boolean(visits.lire),
     fiches: cards.length > 0 && cards.every((hanzi) => marked.has(hanzi)),
+    reconnaitre: cards.length > 0 && cards.every((hanzi) => recognized.has(hanzi)),
     ecriture: (data.rewrite || []).length === 0
       && charsOf(entry?.toWrite).every((hanzi) => written.has(hanzi))
       && ((entry?.toWrite || []).length > 0 || (entry?.steps || []).includes('ecriture')),
@@ -155,12 +160,14 @@ export function trackProgress(track = [], data = {}) {
  */
 export function stepScope(track = [], level = 1, marks = {}) {
   const text = track.find((entry) => entry.level === level);
-  if (!text) return { fiches: [], ecriture: [], evaluation: [] };
+  if (!text) return { fiches: [], reconnaitre: [], ecriture: [], evaluation: [] };
   const earlier = track.filter((entry) => entry.level < level);
   const toReview = (list) => list.filter((hanzi) => marks[hanzi] === 'unsure');
   const unique = (list) => [...new Set(list)];
+  const fiches = unique([...text.newCharacters, ...text.newWords, ...toReview(earlier.flatMap((entry) => [...entry.newCharacters, ...entry.newWords]))]);
   return {
-    fiches: unique([...text.newCharacters, ...text.newWords, ...toReview(earlier.flatMap((entry) => [...entry.newCharacters, ...entry.newWords]))]),
+    fiches,
+    reconnaitre: fiches,
     ecriture: charsOf([...text.toWrite, ...toReview(earlier.flatMap((entry) => entry.toWrite))]),
     // After a failed Évaluation, the Écriture step asks only what it missed
     // (rewriteAfterFailure, passed by the caller as rewrite).
