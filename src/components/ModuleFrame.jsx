@@ -501,6 +501,14 @@ export default function ModuleFrame({
             {currentWord?.french || 'Traduction a venir'}
           </button>
         </div>
+        {mask?.hint ? (
+          // Reconnaître: the hint takes the English line (Anna, 2026-12-13).
+          <div className="module-translation-row">
+            <button type="button" className="module-translation-box module-hint-in-row ui-pressable" onClick={mask.hint.onClick}>
+              {mask.hint.label}
+            </button>
+          </div>
+        ) : (
         <div className="module-translation-row">
           <span className="module-translation-flag" aria-hidden="true">🇬🇧</span>
           <button
@@ -512,6 +520,7 @@ export default function ModuleFrame({
             {currentWord?.english || ''}
           </button>
         </div>
+        )}
       </div>
     </div>
   );
@@ -520,6 +529,7 @@ export default function ModuleFrame({
     french: hintLevel < 1,
     pinyin: hintLevel < 2,
     english: true,
+    hint: { label: ['💡 Indice : le sens', '💡 Indice : le pinyin', '🔊 Indice : le son', '🔊 Réécouter'][hintLevel], onClick: nextHint },
     note: hintUsed ? 'Indice utilisé : cette fiche sera à revoir.' : 'Dis le son et le sens, puis retourne la carte.',
   };
 
@@ -770,17 +780,7 @@ export default function ModuleFrame({
 
           {children && !faceDown ? <div className="module-content-area">{children}</div> : null}
 
-          {faceDown && recognizing ? (
-            <div className="module-study-actions">
-              <button type="button" className="module-study-btn module-study-btn-hint ui-pressable" onClick={nextHint}>
-                {['💡 Indice : le sens', '💡 Indice : le pinyin', '🔊 Indice : le son', '🔊 Réécouter'][hintLevel]}
-              </button>
-              <button type="button" className="module-study-btn module-study-btn-flip ui-pressable" onClick={flipCard}>
-                <span className="module-study-btn-flip-icon" aria-hidden="true">🔄</span>
-                Retourner
-              </button>
-            </div>
-          ) : faceDown ? (
+          {faceDown ? (
             <div className="module-study-actions module-study-actions-single">
               <button
                 type="button"
