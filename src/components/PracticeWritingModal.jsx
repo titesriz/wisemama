@@ -25,6 +25,8 @@ export default function PracticeWritingModal({ hanzi, audioSrc = '', onClose }) 
   const sounds = useUiSounds();
   const chars = Array.from(hanzi || '').filter((char) => /\p{Script=Han}/u.test(char));
   const [index, setIndex] = useState(0);
+  // « Recommencer » draws the same character again.
+  const [attempt, setAttempt] = useState(0);
   const [done, setDone] = useState(false);
   const [failed, setFailed] = useState(false);
   const targetRef = useRef(null);
@@ -93,7 +95,7 @@ export default function PracticeWritingModal({ hanzi, audioSrc = '', onClose }) 
       element.innerHTML = '';
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [char]);
+  }, [char, attempt]);
 
   const last = index + 1 >= chars.length;
 
@@ -119,6 +121,18 @@ export default function PracticeWritingModal({ hanzi, audioSrc = '', onClose }) 
         )}
         <div className="practice-modal-actions">
           {failed ? null : <TianzigeToggle visible={gridVisible} onToggle={toggleGrid} />}
+          {done ? (
+            <button
+              type="button"
+              className="button secondary ui-pressable"
+              onClick={() => {
+                sounds.playTap();
+                setAttempt((prev) => prev + 1);
+              }}
+            >
+              🔄 Recommencer
+            </button>
+          ) : null}
           {(done || failed) && !last ? (
             <button
               type="button"

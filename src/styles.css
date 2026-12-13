@@ -6578,15 +6578,19 @@ body {
 .card-hint { display: grid; justify-items: center; gap: 6px; }
 .card-hint-lines { margin: 0; min-height: 26px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; font-size: 19px; font-weight: 700; color: #2d3436; }
 .card-hint-pinyin { color: #ff6b6b; }
+.card-hint { width: 100%; padding-inline: 16px; box-sizing: border-box; }
+/* As big as « Retourner la carte » under it (Anna, 2026-12-13). */
 .card-hint-btn {
+  width: 100%;
+  min-height: 52px;
   border: 2px solid #ffeaa7;
   background: #fffbea;
   color: #2d3436;
-  border-radius: 999px;
+  border-radius: 16px;
   padding: 6px 16px;
   font: inherit;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 800;
   cursor: pointer;
 }
 
@@ -6611,3 +6615,16 @@ body {
 }
 .writing-setup-start:disabled { opacity: 0.5; cursor: default; }
 .writing-setup-auto-note { margin: 0; font-size: 14px; color: #636e72; text-align: center; }
+
+/* Both faces of a fiche the same height: the face-up one, hidden, under
+   the face-down one (ModuleFrame.jsx). */
+.module-card-stack { display: grid; width: 100%; }
+.module-card-stack > * { grid-area: 1 / 1; }
+.module-card-stack > .module-card-face-down { margin-top: 0; align-content: center; }
+.module-card-ghost { visibility: hidden; pointer-events: none; width: 100%; }
+.module-card-ghost * { animation: none !important; }
+
+/* The fiche's character drawn from its strokes (CardStrokes static). */
+.card-strokes-static { pointer-events: none; }
+.card-strokes-text { font-size: inherit; line-height: 1; }
+.module-hanzi-tool.module-tap-sound { border: 0; background: none; padding: 0; cursor: pointer; }

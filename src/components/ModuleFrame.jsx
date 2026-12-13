@@ -410,6 +410,94 @@ export default function ModuleFrame({
     };
   }, [lessonId, currentWord?.id, currentWord?.audioUrl]);
 
+  // The face-up fiche: shown, or hidden under the face-down one (same height).
+  const faceUpCenter = (
+    <div className="module-card-center wm-enter-fade">
+      {resolvedBeforeHanzi}
+      {/* Tapping the pinyin or the character plays the sound (a word
+          of several characters keeps its per-character gloss). */}
+      <button type="button" className="module-pinyin-large module-tap-sound" onClick={playCardAudio}>
+        {Array.from(currentWord?.hanzi || '').length > 1
+          ? wordPinyinInContext(currentWord.hanzi, currentWord.pinyin)
+          : formatPinyinDisplay(currentWord?.pinyin || '')}
+      </button>
+      {/* The line is always there (empty when there is nothing to
+          say) so the fiche keeps the same size and its buttons stay in
+          place (Anna's test with Eli, 2026-12-09). */}
+      {Array.from(currentWord?.hanzi || '').length === 1 && readingsIn(currentWord.hanzi, getAllWords()).length > 1 ? (
+        <p className="module-other-readings">
+          Se lit aussi : {readingsIn(currentWord.hanzi, getAllWords()).filter((reading) => reading !== formatPinyinDisplay(currentWord.pinyin || '')).join(' · ')}
+        </p>
+      ) : (
+        <p className="module-other-readings module-other-readings-empty" aria-hidden="true">&nbsp;</p>
+      )}
+      {currentWord?.hanzi ? (
+        <div className="card-tools" role="group" aria-label="Outils de la fiche">
+          <button type="button" className={`card-tool ui-pressable${cardTool === 'radical' ? ' is-on' : ''}`} onClick={() => toggleTool('radical')} aria-pressed={cardTool === 'radical'} aria-label="Allumer le radical">
+            <span className="card-tool-radical-glyph" aria-hidden="true">部</span>
+          </button>
+          <button type="button" className={`card-tool ui-pressable${cardTool === 'traits' ? ' is-on' : ''}`} onClick={() => toggleTool('traits')} aria-pressed={cardTool === 'traits'} aria-label="Animer les traits">
+            <span aria-hidden="true">▶️</span>
+          </button>
+          <button type="button" className="card-tool ui-pressable" onClick={() => { sounds.playTap(); setDecomposing(true); }} aria-label="Décomposer le caractère">
+            <span aria-hidden="true">🧩</span>
+          </button>
+          <button type="button" className="card-tool ui-pressable" onClick={() => { sounds.playTap(); setPracticing(true); }} aria-label={`Écrire ${currentWord.hanzi}`}>
+            <span aria-hidden="true">✏️</span>
+          </button>
+        </div>
+      ) : null}
+      {cardTool ? (
+        <div className="module-hanzi-large module-hanzi-tool" style={hanziSizeStyle}>
+          <CardStrokes key={`${currentId}-${cardTool}`} hanzi={currentWord?.hanzi || ''} mode={cardTool} />
+        </div>
+      ) : resolvedHanziContent ? (
+        <div className="module-hanzi-large" style={hanziSizeStyle}>{resolvedHanziContent}</div>
+      ) : (
+        <button
+          type="button"
+          style={hanziSizeStyle}
+          className="module-hanzi-large module-hanzi-tool module-tap-sound"
+          onClick={playCardAudio}
+          aria-label={`${currentWord?.hanzi || ''}, écouter`}
+        >
+          {/* Drawn from its strokes, like the ▶️ animation. */}
+          <CardStrokes key={`${currentId}-static`} hanzi={currentWord?.hanzi || ''} mode="static" />
+        </button>
+      )}
+      {/* Always the same room, hint or not, so the buttons stay put. */}
+      <div className="module-hanzi-hint-slot">{resolvedHanziHint}</div>
+      {/* « M'exercer » is now the ✏️ of the tools column. */}
+      {/* « Corriger la fiche » left the child's fiche (Anna, 2026-12-13):
+          fiches are edited from the lesson editor (Espace parent). */}
+
+      <div className="module-translation-flags">
+        <div className="module-translation-row">
+          <span className="module-translation-flag" aria-hidden="true">🇫🇷</span>
+          <button
+            type="button"
+            className="module-translation-box module-tap-sound"
+            onClick={() => speakText(currentWord?.french, 'fr')}
+            disabled={!currentWord?.french}
+          >
+            {currentWord?.french || 'Traduction a venir'}
+          </button>
+        </div>
+        <div className="module-translation-row">
+          <span className="module-translation-flag" aria-hidden="true">🇬🇧</span>
+          <button
+            type="button"
+            className="module-translation-box module-tap-sound"
+            onClick={() => speakText(currentWord?.english, 'en')}
+            disabled={!currentWord?.english}
+          >
+            {currentWord?.english || ''}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <section className="writing-screen module-screen" aria-label="Module harmonise" ref={sectionRef} style={(isComplete || passEnd) && cardHeight ? { minHeight: cardHeight } : undefined} {...(isComplete || passEnd ? {} : faceDown ? flipSwipe : swipeHandlers)}>
       {shellHeader ? null : (
@@ -620,6 +708,7 @@ export default function ModuleFrame({
       ) : (
         <>
           {faceDown ? (
+            <div className="module-card-stack">
             <div className="module-card-center module-card-face-down wm-enter-fade">
               <p className="module-read-instruction">
                 {hintUsed
@@ -631,7 +720,9 @@ export default function ModuleFrame({
               {readMode === 'pinyin' && currentWord?.pinyin ? (
                 <div className="module-pinyin-large module-pinyin-alone">{formatPinyinDisplay(currentWord.pinyin)}</div>
               ) : (
-                <div className="module-hanzi-large" style={hanziSizeStyle}>{resolvedHanziContent || currentWord?.hanzi}</div>
+                <div className="module-hanzi-large module-hanzi-tool" style={hanziSizeStyle}>
+                  <CardStrokes key={`${currentId}-static`} hanzi={currentWord?.hanzi || ''} mode="static" />
+                </div>
               )}
               {recognizing ? (
                 <div className="card-hint">
@@ -645,92 +736,12 @@ export default function ModuleFrame({
                   </button>
                 </div>
               ) : null}
+              </div>
+              {/* The face-up card, hidden, under the face-down one: both
+                  faces take the same height (Anna, 2026-12-13). */}
+              <div className="module-card-ghost" aria-hidden="true">{faceUpCenter}</div>
             </div>
-          ) : (
-          <div className="module-card-center wm-enter-fade">
-            {resolvedBeforeHanzi}
-            {/* Tapping the pinyin or the character plays the sound (a word
-                of several characters keeps its per-character gloss). */}
-            <button type="button" className="module-pinyin-large module-tap-sound" onClick={playCardAudio}>
-              {Array.from(currentWord?.hanzi || '').length > 1
-                ? wordPinyinInContext(currentWord.hanzi, currentWord.pinyin)
-                : formatPinyinDisplay(currentWord?.pinyin || '')}
-            </button>
-            {/* The line is always there (empty when there is nothing to
-                say) so the fiche keeps the same size and its buttons stay in
-                place (Anna's test with Eli, 2026-12-09). */}
-            {Array.from(currentWord?.hanzi || '').length === 1 && readingsIn(currentWord.hanzi, getAllWords()).length > 1 ? (
-              <p className="module-other-readings">
-                Se lit aussi : {readingsIn(currentWord.hanzi, getAllWords()).filter((reading) => reading !== formatPinyinDisplay(currentWord.pinyin || '')).join(' · ')}
-              </p>
-            ) : (
-              <p className="module-other-readings module-other-readings-empty" aria-hidden="true">&nbsp;</p>
-            )}
-            {currentWord?.hanzi ? (
-              <div className="card-tools" role="group" aria-label="Outils de la fiche">
-                <button type="button" className={`card-tool ui-pressable${cardTool === 'radical' ? ' is-on' : ''}`} onClick={() => toggleTool('radical')} aria-pressed={cardTool === 'radical'} aria-label="Allumer le radical">
-                  <span className="card-tool-radical-glyph" aria-hidden="true">部</span>
-                </button>
-                <button type="button" className={`card-tool ui-pressable${cardTool === 'traits' ? ' is-on' : ''}`} onClick={() => toggleTool('traits')} aria-pressed={cardTool === 'traits'} aria-label="Animer les traits">
-                  <span aria-hidden="true">▶️</span>
-                </button>
-                <button type="button" className="card-tool ui-pressable" onClick={() => { sounds.playTap(); setDecomposing(true); }} aria-label="Décomposer le caractère">
-                  <span aria-hidden="true">🧩</span>
-                </button>
-                <button type="button" className="card-tool ui-pressable" onClick={() => { sounds.playTap(); setPracticing(true); }} aria-label={`Écrire ${currentWord.hanzi}`}>
-                  <span aria-hidden="true">✏️</span>
-                </button>
-              </div>
-            ) : null}
-            {cardTool ? (
-              <div className="module-hanzi-large module-hanzi-tool" style={hanziSizeStyle}>
-                <CardStrokes key={`${currentId}-${cardTool}`} hanzi={currentWord?.hanzi || ''} mode={cardTool} />
-              </div>
-            ) : resolvedHanziContent ? (
-              <div className="module-hanzi-large" style={hanziSizeStyle}>{resolvedHanziContent}</div>
-            ) : (
-              <button
-                type="button"
-                style={hanziSizeStyle}
-                className="module-hanzi-large module-tap-sound"
-                onClick={playCardAudio}
-                aria-label={`${currentWord?.hanzi || ''}, écouter`}
-              >
-                {currentWord?.hanzi}
-              </button>
-            )}
-            {/* Always the same room, hint or not, so the buttons stay put. */}
-            <div className="module-hanzi-hint-slot">{resolvedHanziHint}</div>
-            {/* « M'exercer » is now the ✏️ of the tools column. */}
-            {/* « Corriger la fiche » left the child's fiche (Anna, 2026-12-13):
-                fiches are edited from the lesson editor (Espace parent). */}
-
-            <div className="module-translation-flags">
-              <div className="module-translation-row">
-                <span className="module-translation-flag" aria-hidden="true">🇫🇷</span>
-                <button
-                  type="button"
-                  className="module-translation-box module-tap-sound"
-                  onClick={() => speakText(currentWord?.french, 'fr')}
-                  disabled={!currentWord?.french}
-                >
-                  {currentWord?.french || 'Traduction a venir'}
-                </button>
-              </div>
-              <div className="module-translation-row">
-                <span className="module-translation-flag" aria-hidden="true">🇬🇧</span>
-                <button
-                  type="button"
-                  className="module-translation-box module-tap-sound"
-                  onClick={() => speakText(currentWord?.english, 'en')}
-                  disabled={!currentWord?.english}
-                >
-                  {currentWord?.english || ''}
-                </button>
-              </div>
-            </div>
-          </div>
-          )}
+          ) : faceUpCenter}
 
           {children && !faceDown ? <div className="module-content-area">{children}</div> : null}
 
@@ -763,12 +774,17 @@ export default function ModuleFrame({
           )}
         </>
       )}
-      {decomposing && currentWord?.hanzi ? (
-        <DecomposeSheet hanzi={currentWord.hanzi} onClose={() => setDecomposing(false)} />
-      ) : null}
-      {practicing && currentWord?.hanzi ? (
-        <PracticeWritingModal hanzi={currentWord.hanzi} audioSrc={audioSrc} onClose={() => setPracticing(false)} />
-      ) : null}
+      {/* Touches inside these windows stay there: a stroke written in the
+          ✏️ window is not a swipe of the fiche (it moved to the next card,
+          Anna 2026-12-13). */}
+      <div className="module-card-overlays" onTouchStart={(event) => event.stopPropagation()} onTouchEnd={(event) => event.stopPropagation()}>
+        {decomposing && currentWord?.hanzi ? (
+          <DecomposeSheet hanzi={currentWord.hanzi} onClose={() => setDecomposing(false)} />
+        ) : null}
+        {practicing && currentWord?.hanzi ? (
+          <PracticeWritingModal hanzi={currentWord.hanzi} audioSrc={audioSrc} onClose={() => setPracticing(false)} />
+        ) : null}
+      </div>
     </section>
   );
 }

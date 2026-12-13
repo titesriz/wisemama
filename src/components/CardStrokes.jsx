@@ -11,6 +11,9 @@ const isHan = (char) => /[㐀-鿿豈-﫿]/u.test(char);
  *   mode 'radical'  the radical's strokes lit, the rest drawn
  *   mode 'traits'   the strokes drawn one after the other, character
  *                   after character
+ *   mode 'static'   the character drawn whole: the fiche itself, so it has
+ *                   the very shape of the animation (Anna, 2026-12-13);
+ *                   the text until the strokes are loaded
  * Fills its box (the .module-hanzi-large area): one square per character.
  */
 export default function CardStrokes({ hanzi = '', mode = 'radical' }) {
@@ -32,6 +35,16 @@ export default function CardStrokes({ hanzi = '', mode = 'radical' }) {
     return () => observer.disconnect();
   }, [chars.length]);
 
+  const ready = chars.length > 0 && chars.every((char) => data[char]);
+  if (mode === 'static') {
+    return (
+      <span ref={boxRef} className="card-strokes card-strokes-static" role="img" aria-label={hanzi}>
+        {side > 0 && ready
+          ? chars.map((char, index) => <StrokeFigure key={`${char}-${index}`} data={data[char]} size={side} padding={Math.round(side * 0.06)} />)
+          : <span className="card-strokes-text" aria-hidden="true">{hanzi}</span>}
+      </span>
+    );
+  }
   return (
     <div ref={boxRef} className="card-strokes" aria-label={mode === 'radical' ? `${hanzi}, radical en couleur` : `${hanzi}, ordre des traits`}>
       {side > 0 && mode === 'radical'
