@@ -466,3 +466,143 @@
 .series-list {
   scroll-margin-top: 84px;
 }
+
+/* One question per screen, swiped (SeriesQuizSession.jsx) */
+.series-single .series-body {
+  gap: 8px;
+  padding-top: 10px;
+}
+
+/* The dots already say which question it is. */
+.series-single .series-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.series-single .series-item {
+  padding: 10px;
+  gap: 6px;
+}
+
+.series-single .series-item {
+  max-width: 520px !important;
+}
+
+.series-dots {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.series-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--soft-border, #e8ecff);
+  background: var(--card-bg, #fff);
+  color: var(--text-soft);
+  font-weight: 800;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.series-dot-done {
+  background: #e8ecff;
+  color: var(--accent-indigo, #1f2a5a);
+}
+
+.series-dot-current {
+  border-color: var(--accent-indigo, #1f2a5a);
+  color: var(--accent-indigo, #1f2a5a);
+}
+
+.series-single .series-item {
+  width: 100%;
+  max-width: 420px;
+  animation: series-in 0.2s ease-out;
+}
+
+@keyframes series-in {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .series-single .series-item { animation: none; }
+}
+
+.series-single .series-question {
+  align-self: center;
+  text-align: center;
+}
+
+.series-single .series-prompt-hanzi {
+  font-size: 3.6rem;
+}
+
+/* Big square answers, two by two, sized to fit the screen height too. */
+.series-single .series-options {
+  width: min(100%, 480px, calc(100dvh - 380px));
+  min-width: 196px;
+  gap: 12px;
+}
+
+.series-single .series-option {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  min-height: 0;
+  border-width: 3px;
+  border-radius: 20px;
+  overflow-wrap: anywhere;
+}
+
+.series-single .series-option-hanzi {
+  font-size: clamp(2.4rem, 12vw, 3.6rem);
+}
+
+.series-single .series-option-text {
+  font-size: 1.1rem;
+}
+
+.series-nav {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.series-nav .button:disabled {
+  opacity: 0.35;
+}
+
+/* « ❓ Questions / 🎧 Dictée », the track Évaluation's two modes */
+.series-modes {
+  display: inline-flex;
+  padding: 3px;
+  gap: 3px;
+  border-radius: 999px;
+  background: #e8ecff;
+}
+
+.series-mode {
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  background: transparent;
+  color: var(--accent-indigo, #1f2a5a);
+  cursor: pointer;
+}
+
+.series-mode-active {
+  background: var(--card-bg, #fff);
+  box-shadow: 0 1px 3px rgba(31, 42, 90, 0.18);
+  cursor: default;
+}

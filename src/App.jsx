@@ -548,6 +548,12 @@ export default function App() {
       goToStepAfterTrackScope();
       return;
     }
+    // The Évaluation's dictée done: back to the Évaluation.
+    if (trackScope?.kind === 'dictee' && trackScope.lessonId === activeLessonId) {
+      const lesson = lessonOptions.find((entry) => entry.id === trackScope.lessonId);
+      trackContextFor(lesson)?.openStep(trackScope.level, 'evaluation');
+      return;
+    }
     const currentIndex = lessonOptions.findIndex((l) => l.id === activeLessonId);
     const nextLesson = lessonOptions[currentIndex + 1];
     if (nextLesson) {
@@ -1350,8 +1356,8 @@ export default function App() {
     }
   };
 
-  const startJourneyFromLessonText = (selection = [], mode = 'facile') => {
-    const targetLesson = lessonOptions.find((lesson) => lesson.id === lessonTextLessonId);
+  const startJourneyFromLessonText = (selection = [], mode = 'facile', lessonId = lessonTextLessonId) => {
+    const targetLesson = lessonOptions.find((lesson) => lesson.id === lessonId);
     if (!targetLesson) return;
     const selectedIds = Array.isArray(selection) ? selection.filter(Boolean) : [];
     // Walk `selectedIds` in the order it was given (not targetLesson.cards'
@@ -2564,6 +2570,18 @@ export default function App() {
         // The wrong answers come from the whole lesson, not only the items asked.
         distractorWords={quizScopeSet ? lessonAllWords : null}
         meaningOnly={quizScope?.meaningOnly || null}
+        // « 🎧 Dictée », the Évaluation's other mode: the text's characters
+        // written from their sound, in a shuffled order (Anna, 2026-12-12).
+        onTrackDictation={quizScope ? () => {
+          const text = lessonTrack(activeLesson, trackOptions(activeLesson, getPacks().find((pack) => pack.id === activeLesson.packId)))
+            .find((entry) => entry.level === quizScope.level);
+          const chars = new Set(charsOf(text?.toWrite || []));
+          const ids = (activeLesson.cards || []).filter((card) => card && chars.has(card.hanzi)).map((card) => card.id);
+          if (!ids.length) return;
+          setTrackScope({ lessonId: activeLesson.id, level: quizScope.level, kind: 'dictee', hanzi: [...chars] });
+          setLessonTextLessonId(activeLesson.id);
+          startJourneyFromLessonText([...ids].sort(() => Math.random() - 0.5), 'dictee', activeLesson.id);
+        } : null}
         allowedTypes={quizAllowedTypes || undefined}
         onOpenExercise={(intent) => {
           setLessonEvalFrom(activeLesson?.id || '');

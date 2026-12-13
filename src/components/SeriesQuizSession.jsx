@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import '../styles/lesson-track.css';
 import { useExerciseInProgress } from '../hooks/useExerciseInProgress.js';
+import { useSwipeNav } from '../hooks/useSwipeNav.js';
 import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 import { useUiSounds } from '../hooks/useUiSounds.js';
 import { speakHanzi } from '../lib/ttsFallback.js';
@@ -19,8 +20,9 @@ import {
 import { logSeriesRecord } from '../lib/seriesLog.js';
 
 /**
- * "Évaluation en série": the questions of a deck as one numbered list. The
- * child answers in any order, can change an answer, and taps « Valider »;
+ * "Évaluation en série": the questions of a deck, one per screen. The child
+ * swipes (or taps the dots) between them, answers in any order, can change
+ * an answer, and taps « Valider » on the last one;
  * only then comes the correction, question by question. No hints: it is an
  * evaluation. Each answer goes to the quiz journal (quizLog.js) like in the
  * quiz, plus one short record of the whole evaluation (seriesLog.js).
@@ -44,12 +46,20 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
   // « As-tu relu ? » before the correction: Eli does well when she must
   // reread (Anna's test, 2026-12-09).
   const [askReread, setAskReread] = useState(false);
-  const listRef = useRef(null);
+  // One question per screen (Anna's iPad test, 2026-12-12).
+  const [current, setCurrent] = useState(0);
+  const advanceRef = useRef(null);
+  useEffect(() => () => clearTimeout(advanceRef.current), []);
 
   const total = series.rounds.length;
   const answered = countAnswered(answers, total);
   useExerciseInProgress(answered > 0 && !grade);
   const missing = total - answered;
+  const goTo = (index) => {
+    clearTimeout(advanceRef.current);
+    setCurrent(Math.max(0, Math.min(total - 1, index)));
+  };
+  const swipe = useSwipeNav(() => goTo(current - 1), () => goTo(current + 1));
 
   if (words.length < (deck.minWords || 1)) {
     return <p className="empty">{deck.emptyMessage}</p>;
@@ -57,15 +67,21 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
 
   const choose = (index, optionId) => {
     sounds.playTap();
+    const firstAnswer = answers.chosen[index] === undefined;
     setAnswers((prev) => chooseSeriesAnswer(prev, index, optionId));
     setConfirmMissing(false);
     setAskReread(false);
+    // A first answer moves on by itself; a changed one stays put.
+    clearTimeout(advanceRef.current);
+    if (firstAnswer && index < total - 1) advanceRef.current = setTimeout(() => setCurrent(index + 1), 450);
   };
 
   const validate = () => {
     if (missing > 0 && !confirmMissing) {
       sounds.playTap();
       setConfirmMissing(true);
+      const firstMissing = series.rounds.findIndex((_, index) => answers.chosen[index] === undefined);
+      if (firstMissing >= 0) setCurrent(firstMissing);
       return;
     }
     if (!askReread) {
@@ -102,6 +118,7 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
     setGrade(null);
     setConfirmMissing(false);
     setAskReread(false);
+    setCurrent(0);
     window.scrollTo?.({ top: 0 });
   };
 
@@ -180,42 +197,68 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
     );
   }
 
+  const round = series.rounds[current];
+  const type = round?.questionType;
+  const isText = answerOf(type) === 'translation';
+  const isLast = current === total - 1;
   return (
-    <section className="writing-screen module-screen lesson-quiz-screen series-screen" aria-label={deck.ariaLabel}>
+    <section className="writing-screen module-screen lesson-quiz-screen series-screen series-single" aria-label={deck.ariaLabel} {...swipe}>
       <div className="series-body">
-        <p className="series-title">Évaluation · {answered}/{total} répondues</p>
-        <p className="series-intro">Réponds à toutes les questions. Tu peux changer d'avis avant de valider.</p>
-        <ol ref={listRef} className="series-list">
-          {series.rounds.map((round, index) => {
-            const type = round.questionType;
-            const isText = answerOf(type) === 'translation';
-            return (
-              <li key={index} className={`series-item ${answers.chosen[index] !== undefined ? 'series-item-done' : ''}`}>
-                <p className="series-question">
-                  <span className="series-number">{index + 1}.</span> {promptFor(deck, type, round.correctWord)}
-                </p>
-                <div className="series-prompt">{renderPrompt(round)}</div>
-                <div className="series-options" role="radiogroup" aria-label={`Question ${index + 1}`}>
-                  {round.options.map((option) => {
-                    const selected = answers.chosen[index] === option.id;
-                    return (
-                      <button
-                        key={option.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={selected}
-                        className={`series-option ${isText ? 'series-option-text' : 'series-option-hanzi'} ui-pressable ${selected ? 'selected' : ''}`}
-                        onClick={() => choose(index, option.id)}
-                      >
-                        {optionLabel(option, type)}
-                      </button>
-                    );
-                  })}
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+        <p className="series-title">Question {current + 1}/{total}</p>
+        {/* The Évaluation's two modes; offered until the first answer. */}
+        {deck.onDictation && answered === 0 ? (
+          <div className="series-modes" role="group" aria-label="Mode d'évaluation">
+            <button type="button" className="series-mode series-mode-active" aria-pressed="true">❓ Questions</button>
+            <button type="button" className="series-mode ui-pressable" aria-pressed="false" onClick={() => { sounds.playTap(); deck.onDictation(); }}>🎧 Dictée</button>
+          </div>
+        ) : null}
+        <div className="series-dots" role="group" aria-label="Questions">
+          {series.rounds.map((_, index) => (
+            <button
+              key={index}
+              type="button"
+              className={`series-dot ui-pressable ${answers.chosen[index] !== undefined ? 'series-dot-done' : ''} ${index === current ? 'series-dot-current' : ''}`}
+              onClick={() => { sounds.playTap(); goTo(index); }}
+              aria-label={`Question ${index + 1}${answers.chosen[index] !== undefined ? ', répondue' : ''}`}
+              aria-current={index === current ? 'step' : undefined}
+            >
+              {index + 1}
+            </button>
+          ))}
+        </div>
+        {round ? (
+          <div key={current} className={`series-item ${answers.chosen[current] !== undefined ? 'series-item-done' : ''}`}>
+            <p className="series-question">{promptFor(deck, type, round.correctWord)}</p>
+            <div className="series-prompt">{renderPrompt(round)}</div>
+            <div className="series-options" role="radiogroup" aria-label={`Question ${current + 1}`}>
+              {round.options.map((option) => {
+                const selected = answers.chosen[current] === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    className={`series-option ${isText ? 'series-option-text' : 'series-option-hanzi'} ui-pressable ${selected ? 'selected' : ''}`}
+                    onClick={() => choose(current, option.id)}
+                  >
+                    {optionLabel(option, type)}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
+        <div className="series-nav">
+          <button type="button" className="button secondary" onClick={() => { sounds.playTap(); goTo(current - 1); }} disabled={current === 0}>
+            ← Précédente
+          </button>
+          {isLast ? null : (
+            <button type="button" className="button secondary" onClick={() => { sounds.playTap(); goTo(current + 1); }}>
+              Suivante →
+            </button>
+          )}
+        </div>
         {confirmMissing ? (
           <p className="series-missing">
             {missing === 1 ? 'Il reste 1 question sans réponse.' : `Il reste ${missing} questions sans réponse.`}
@@ -234,18 +277,18 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
                 onClick={() => {
                   sounds.playTap();
                   setAskReread(false);
-                  listRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+                  goTo(0);
                 }}
               >
                 Non, je relis
               </button>
             </div>
           </div>
-        ) : (
+        ) : isLast || answered === total || confirmMissing ? (
           <button type="button" className="button series-validate" onClick={validate}>
             {confirmMissing ? 'Valider quand même' : 'Valider'}
           </button>
-        )}
+        ) : null}
       </div>
     </section>
   );
