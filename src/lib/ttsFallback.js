@@ -79,6 +79,30 @@ function resolveVoice() {
   });
 }
 
+/**
+ * Says an utterance, working around two iPad bugs (Anna, 2026-12-13: no
+ * sound any more when turning a card over):
+ * - cancel() right before speak() can drop the new utterance too: cancel
+ *   only when something is actually speaking or waiting;
+ * - after an interruption the speech can stay paused, silent until
+ *   resumed: resume() first;
+ * and if it has not started 800 ms later, it is asked once more.
+ */
+function say(utterance) {
+  const synth = window.speechSynthesis;
+  let started = false;
+  utterance.addEventListener?.('start', () => { started = true; });
+  if (synth.speaking || synth.pending) synth.cancel();
+  synth.resume?.();
+  synth.speak(utterance);
+  window.setTimeout(() => {
+    if (started || synth.speaking) return;
+    synth.cancel();
+    synth.resume?.();
+    synth.speak(utterance);
+  }, 800);
+}
+
 // Resolved once per page load and reused - undefined means "not resolved
 // yet", null means "resolved, no zh voice available".
 let cachedVoicePromise;
@@ -147,8 +171,7 @@ export function speakHanzi(text) {
     if (voice) utterance.voice = voice;
     utterance.lang = voice?.lang || 'zh-CN';
     utterance.rate = containsThirdTone(value) ? THIRD_TONE_RATE : SPEECH_RATE;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterance);
+    say(utterance);
   } catch {
     // Silent by design - see module comment.
   }
@@ -192,8 +215,7 @@ export async function speakText(text, lang = 'fr') {
       utterance.lang = lang === 'en' ? 'en-GB' : 'fr-FR';
     }
     utterance.rate = 0.9;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterance);
+    say(utterance);
   } catch {
     // Silent by design - see module comment.
   }
