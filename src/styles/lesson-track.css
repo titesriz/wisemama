@@ -117,6 +117,7 @@
   cursor: pointer;
   box-shadow: 0 6px 16px rgba(0, 184, 148, 0.3);
 }
+.lesson-text-reading-check-btn.lesson-text-next-btn { background: #74b9ff; box-shadow: 0 6px 16px rgba(116, 185, 255, 0.35); }
 .lesson-text-reading-check-btn:focus-visible { outline: 3px solid var(--wm-color-info); outline-offset: 2px; }
 
 /* The track page: another lesson, never blocked. */

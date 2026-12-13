@@ -1,4 +1,4 @@
-import { packDisplay } from '../lib/packChoice.js';
+import { orderPacks, packDisplay } from '../lib/packChoice.js';
 import '../styles/pack-pages.css';
 
 /**
@@ -8,11 +8,12 @@ import '../styles/pack-pages.css';
  * a pack with a track, how many lessons are done.
  */
 export default function PackChoicePage({ packs = [], allPacks = [], lessonsOf, doneCountOf, activePackId = '', onChoosePack }) {
+  const { packs: ordered, nextId } = orderPacks(packs, activePackId, allPacks);
   return (
     <section className="pack-choice">
       <h1 className="pack-choice-title">Choisis ton pack</h1>
       <div className="pack-choice-grid">
-        {packs.map((pack) => {
+        {ordered.map((pack) => {
           const { emoji, difficulty, requires } = packDisplay(pack, allPacks);
           const count = lessonsOf(pack.id).length;
           const done = doneCountOf ? doneCountOf(pack.id) : null;
@@ -24,6 +25,7 @@ export default function PackChoicePage({ packs = [], allPacks = [], lessonsOf, d
               onClick={() => onChoosePack?.(pack.id)}
             >
               {pack.id === activePackId ? <span className="pack-choice-current">▶ En cours</span> : null}
+              {pack.id === nextId ? <span className="pack-choice-current pack-choice-next">⭐ Conseillé ensuite</span> : null}
               <span className="pack-choice-emoji" aria-hidden="true">{emoji}</span>
               <strong className="pack-choice-name">{pack.name || pack.id}</strong>
               <span className="pack-choice-facts">

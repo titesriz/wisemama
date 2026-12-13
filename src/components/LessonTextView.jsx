@@ -117,6 +117,10 @@ export default function LessonTextView({
   // Opened from a lesson's track: the lists show only what this text
   // brings ([hanzi]; null: the whole lesson).
   vocabularyOnly = null,
+  // The track's « Lire »: « Étape suivante → » at the end of the text.
+  onNextStep = null,
+  // The track (Anna, 2026-12-13): no vocabulary under the text.
+  hideVocabulary = false,
 }) {
   const { convert } = useScriptMode();
   // A lesson has 1 to 3 levels (texts on its theme, see lessonLevels.js);
@@ -722,11 +726,17 @@ export default function LessonTextView({
                   ✅ Je sais lire sans pinyin
                 </button>
               </div>
+            ) : onNextStep ? (
+              <div className="lesson-text-reading-check">
+                <button type="button" className="lesson-text-reading-check-btn lesson-text-next-btn ui-pressable" onClick={onNextStep}>
+                  Étape suivante →
+                </button>
+              </div>
             ) : null}
           </section>
 
 
-          {coreVocabWords.length > 0 || supplementaryVocabWords.length > 0 ? (
+          {!hideVocabulary && (coreVocabWords.length > 0 || supplementaryVocabWords.length > 0) ? (
             <>
               {/* Between the text and the lists: the translation options in
                   place at the top of the page; once scrolled, the same

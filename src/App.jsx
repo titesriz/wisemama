@@ -89,7 +89,7 @@ import NumbersLadderPage from './components/NumbersLadderPage.jsx';
 import PlaneGamePage from './components/PlaneGamePage.jsx';
 import { getLessonsByOrder } from './utils/lessons/lessonOrder.js';
 import { lessonTrack } from './lib/lessonTrack.js';
-import { nextEvaluationItems, rewriteAfterFailure, stepScope, trackProgress } from './lib/trackProgress.js';
+import { charsOf, nextEvaluationItems, rewriteAfterFailure, stepScope, trackProgress } from './lib/trackProgress.js';
 import { getTrackVisits, recordTrackVisit } from './lib/trackVisits.js';
 import { entryStatus, proofsFromEvents } from './lib/acquisition.js';
 import { getDeckEvents, getProfileEvents, lastFlashcardMarks, logQuizEvent } from './lib/quizLog.js';
@@ -539,6 +539,12 @@ export default function App() {
   };
 
   const handleWritingSessionComplete = () => {
+    // A track's Écriture done: on to its next step, not home and the next
+    // lesson (Anna, 2026-12-13).
+    if (trackScope?.kind === 'ecriture' && trackScope.lessonId === activeLessonId) {
+      goToStepAfterTrackScope();
+      return;
+    }
     const currentIndex = lessonOptions.findIndex((l) => l.id === activeLessonId);
     const nextLesson = lessonOptions[currentIndex + 1];
     if (nextLesson) {
@@ -1200,6 +1206,17 @@ export default function App() {
     openLessonTextView(lessonId);
     context.openStep(level, step);
   };
+
+  // The step after the one on screen (trackScope), e.g. Écriture after
+  // Reconnaître; at the end of the track, the lesson's step in progress.
+  const goToStepAfter = (lessonId, level, step) => {
+    const lesson = lessonOptions.find((entry) => entry.id === lessonId);
+    const context = trackContextFor(lesson);
+    const next = context && neighbourStep(context.progress.texts, { level, step }, 1);
+    if (next) goToTrackStep(lesson.id, next.level, next.step);
+    else openLessonFromPack(lessonId);
+  };
+  const goToStepAfterTrackScope = () => goToStepAfter(trackScope?.lessonId, trackScope?.level, trackScope?.kind);
 
   // A lesson tapped: a track lesson opens its step in progress (Anna,
   // 2026-12-12); finished, or another pack's lesson, its text.
@@ -2132,8 +2149,10 @@ export default function App() {
               level: trackText.level,
               hanziList: (entry?.evaluation || []).filter((hanzi) => entry.text.includes(hanzi)),
             });
-            setTrackText(null);
+            goToStepAfter(lessonForText.id, trackText.level, 'relire');
           } : null}
+          onNextStep={onTrack && trackText.step === 'lire' ? () => goToStepAfter(lessonForText.id, trackText.level, 'lire') : null}
+          hideVocabulary={onTrack}
           lesson={lessonForText}
           lessons={lessonOptions}
           profile={activeProfile}
@@ -2594,14 +2613,7 @@ export default function App() {
         shellHeader
         trackCard={(trackScope?.kind === 'fiches' || trackScope?.kind === 'reconnaitre') && trackScope.lessonId === activeLesson?.id}
         trackPass={trackScope?.kind}
-        onTrackNext={() => {
-          // The step after these fiches on the track (Écriture, usually).
-          const lesson = lessonOptions.find((entry) => entry.id === trackScope?.lessonId);
-          const context = trackContextFor(lesson);
-          const next = context && neighbourStep(context.progress.texts, { level: trackScope.level, step: trackScope.kind }, 1);
-          if (next) goToTrackStep(lesson.id, next.level, next.step);
-          else openLessonFromPack(trackScope?.lessonId);
-        }}
+        onTrackNext={goToStepAfterTrackScope}
         profile={activeProfile}
         lessonId={activeLesson?.id}
         lessonTitle={activeLesson?.title}
@@ -3203,10 +3215,22 @@ export default function App() {
 
   if (standaloneView === STANDALONE_VIEW.LESSON_WRITING_SETUP) {
     const targetLesson = lessonOptions.find((l) => l.id === lessonTextLessonId) || activeLesson;
+    // From the track (Anna, 2026-12-13): only the characters of the text
+    // (and the earlier ones to review), those not yet acquired preselected.
+    let trackWriting = null;
+    if (trackScope?.kind === 'ecriture' && trackScope.lessonId === targetLesson?.id) {
+      const context = trackContextFor(targetLesson);
+      const text = context?.track.find((entry) => entry.level === trackScope.level);
+      const statuses = context ? trackStatusesFor(targetLesson, context) : {};
+      const shown = [...new Set([...charsOf(text?.toWrite || []), ...trackScope.hanzi])];
+      const toLearn = trackScope.hanzi.filter((hanzi) => statuses[hanzi] !== 'acquis');
+      trackWriting = { shown, selected: toLearn.length ? toLearn : trackScope.hanzi };
+    }
     return withShell(
       <LessonWritingSetupPage
         shellHeader
-        initialHanzi={trackScope?.kind === 'ecriture' && trackScope.lessonId === targetLesson?.id ? trackScope.hanzi : null}
+        initialHanzi={trackWriting?.selected || null}
+        onlyHanzi={trackWriting?.shown || null}
         profile={activeProfile}
         lesson={targetLesson}
         lessons={lessonOptions}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { currentLessonOf, lessonSummary, neighbourStep, packDisplay, trackSequence } from './packChoice.js';
+import { currentLessonOf, lessonSummary, neighbourStep, orderPacks, packDisplay, trackSequence } from './packChoice.js';
 
 test('pack buttons: picture, difficulty, the pack needed first', () => {
   const packs = [{ id: 'eli', name: 'Leçons de Eli' }, { id: 'next', name: 'Suite', requires: 'eli' }, { id: 'x', emoji: '🚀', difficulty: 3 }];
@@ -35,4 +35,21 @@ test('a lesson line: not started, in progress, done', () => {
   assert.equal(lessonSummary({ texts, current: 0 }).label, 'Texte 1 · 1 / 3 étapes');
   assert.deepEqual(lessonSummary({ texts: [{ ...texts[0], complete: true }], current: -1 }), { complete: true, label: '✓ Terminée' });
   assert.equal(lessonSummary(null).label, '');
+});
+
+test('orderPacks: the pack in progress, then the one recommended next, then the rest', () => {
+  const packs = [
+    { id: 'hsk1', difficulty: 2 },
+    { id: 'core' },
+    { id: 'eli' },
+    { id: 'after-eli', requires: 'eli' },
+  ];
+  const { packs: ordered, nextId } = orderPacks(packs, 'eli');
+  assert.deepEqual(ordered.map((pack) => pack.id), ['eli', 'after-eli', 'core', 'hsk1']);
+  assert.equal(nextId, 'after-eli');
+  // Nothing requires it: the next by difficulty.
+  assert.deepEqual(orderPacks(packs, 'core').packs.map((pack) => pack.id).slice(0, 2), ['core', 'eli']);
+  // No pack in progress: by difficulty, no recommendation.
+  assert.equal(orderPacks(packs, '').nextId, '');
+  assert.equal(orderPacks(packs, '').packs[0].difficulty, undefined);
 });

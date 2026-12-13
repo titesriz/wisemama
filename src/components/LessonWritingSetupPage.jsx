@@ -15,8 +15,8 @@ function shuffle(list) {
   return next;
 }
 
-// "Sélection" = the cards whose word the child last marked "Pas sûr" on the
-// flashcards (studyMarks.js).
+// The cards whose word the child last marked "Pas sûr" on the flashcards
+// (studyMarks.js): the default choice outside a track.
 function unsureCardIdsOf(lesson, profileId) {
   const cards = (lesson?.cards || []).filter((card) => card?.hanzi);
   const unsure = new Set(getUnsureHanzi(profileId, cards.map((card) => card.hanzi)));
@@ -61,13 +61,20 @@ export default function LessonWritingSetupPage({
   onOpenAvatarEditor,
   shellHeader = false,
   initialHanzi = null,
+  // From a track: only these characters are shown (the text's).
+  onlyHanzi = null,
 }) {
   const [selectedCardIds, setSelectedCardIds] = useState(() => defaultSelection(lesson, profile?.id, initialHanzi));
+  // « Sélection »: the child's own choice, kept when a preset is tapped
+  // (Anna, 2026-12-13: it stayed grey while she was choosing).
+  const [ownSelection, setOwnSelection] = useState(() => [...defaultSelection(lesson, profile?.id, initialHanzi)]);
   const [showLessonPicker, setShowLessonPicker] = useState(false);
   const lessonPickerRef = useRef(null);
 
   useEffect(() => {
-    setSelectedCardIds(defaultSelection(lesson, profile?.id, initialHanzi));
+    const initial = defaultSelection(lesson, profile?.id, initialHanzi);
+    setSelectedCardIds(initial);
+    setOwnSelection([...initial]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lesson?.id, lesson?.cards, profile?.id, initialHanzi?.join('')]);
 
@@ -99,8 +106,10 @@ export default function LessonWritingSetupPage({
     [lesson?.id, lessons],
   );
 
+  const shownKey = onlyHanzi?.join('') || '';
   const vocabulary = useMemo(() => {
-    return (lesson?.cards || []).filter((card) => card?.hanzi).map((card, index) => ({
+    const shown = onlyHanzi?.length ? new Set(onlyHanzi) : null;
+    return (lesson?.cards || []).map((card, index) => ({ card, index })).filter(({ card }) => card?.hanzi && (!shown || shown.has(card.hanzi))).map(({ card, index }) => ({
       id: card.id,
       index,
       hanzi: card.hanzi,
@@ -109,7 +118,8 @@ export default function LessonWritingSetupPage({
       english: card.english || '',
       status: getCharacterStatus(lesson.id, card, progressMap, seenCharsBeforeSet),
     }));
-  }, [lesson?.cards, lesson?.id, progressMap, seenCharsBeforeSet]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lesson?.cards, lesson?.id, progressMap, seenCharsBeforeSet, shownKey]);
 
   const selectedVocabulary = useMemo(
     () => vocabulary.filter((item) => selectedCardIds.has(item.id)),
@@ -136,19 +146,18 @@ export default function LessonWritingSetupPage({
     if (next.has(cardId)) next.delete(cardId);
     else next.add(cardId);
     setSelectedCardIds(next);
+    setOwnSelection([...next]);
   };
-
-  const unsureCardIds = useMemo(() => unsureCardIdsOf(lesson, profile?.id), [lesson, profile?.id]);
 
   const selectionPresets = useMemo(() => {
     const validIds = new Set(vocabulary.map((item) => item.id));
     return [
       { id: 'all', label: 'Tous', ids: vocabulary.map((item) => item.id) },
       { id: 'new', label: 'Nouveaux', ids: newCardIds.filter((id) => validIds.has(id)) },
-      { id: 'saved', label: 'Sélection', ids: unsureCardIds },
+      { id: 'saved', label: 'Sélection', ids: ownSelection.filter((id) => validIds.has(id)) },
       { id: 'none', label: 'Aucun', ids: [] },
     ];
-  }, [vocabulary, newCardIds, unsureCardIds]);
+  }, [vocabulary, newCardIds, ownSelection]);
 
   const activePresetId = useMemo(() => {
     const match = selectionPresets.find((preset) => (

@@ -38,6 +38,7 @@
   font-size: 13px;
   font-weight: 800;
 }
+.pack-choice-next { background: #74b9ff; }
 .pack-choice-emoji { font-size: 72px; line-height: 1.1; }
 .pack-choice-name { font-size: 22px; line-height: 1.2; }
 .pack-choice-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; font-size: 14px; font-weight: 700; }

@@ -22,6 +22,23 @@ export function packDisplay(pack, packs = []) {
   };
 }
 
+/**
+ * The pack choice in order (Anna, 2026-12-13): the pack in progress first,
+ * then the one recommended next (a pack that requires it, else the next
+ * by difficulty), then the others by difficulty. { packs, nextId }.
+ */
+export function orderPacks(packs = [], activeId = '', allPacks = packs) {
+  const level = (pack) => packDisplay(pack, allPacks).difficulty;
+  const byLevel = [...packs].sort((a, b) => level(a) - level(b));
+  const current = packs.find((pack) => pack.id === activeId);
+  if (!current) return { packs: byLevel, nextId: '' };
+  const rest = byLevel.filter((pack) => pack !== current);
+  const next = rest.find((pack) => pack.requires === current.id)
+    || rest.find((pack) => level(pack) >= level(current))
+    || rest[0];
+  return { packs: [current, ...(next ? [next] : []), ...rest.filter((pack) => pack !== next)], nextId: next?.id || '' };
+}
+
 /** The lesson a pack opens on: the one in progress when it is in the pack, else its first. */
 export function currentLessonOf(packLessons = [], activeLessonId = '') {
   if (packLessons.some((lesson) => lesson.id === activeLessonId)) return activeLessonId;

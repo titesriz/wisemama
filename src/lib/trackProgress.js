@@ -73,7 +73,7 @@ export function nextEvaluationItems(entry, records = [], size = 5, shuffle = (li
  */
 // The characters of what is « à écrire »: a word is written character by
 // character.
-const charsOf = (list = []) => [...new Set(list.flatMap((hanzi) => Array.from(String(hanzi || '')).filter((char) => /[㐀-鿿豈-﫿]/u.test(char))))];
+export const charsOf = (list = []) => [...new Set(list.flatMap((hanzi) => Array.from(String(hanzi || '')).filter((char) => /[㐀-鿿豈-﫿]/u.test(char))))];
 
 export function rewriteAfterFailure(track = [], level = 1, records = [], events = []) {
   const mine = records.filter((record) => Number(record?.level) === level);
