@@ -354,22 +354,27 @@
   mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 24px), transparent 100%);
 }
 .trackbar-band::-webkit-scrollbar { display: none; }
+/* A small indication of the text, not a chip (Anna's iPad test,
+   2026-12-12): its name written sideways after a thin line. */
 .trackbar-text {
   flex: 0 0 auto;
   align-self: stretch;
   display: grid;
   place-items: center;
-  padding: 0 8px;
-  margin-left: 6px;
-  border-radius: var(--wm-radius-sm);
-  background: #ff6b6b;
-  color: #fff;
-  font-size: 12px;
+  margin-left: 4px;
+  /* Turned half a turn: its right side shows on the left. */
+  padding-right: 6px;
+  border-right: 2px solid var(--wm-color-border);
+  color: var(--wm-color-text-soft, #8a8fb0);
+  font-size: 10px;
   font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   white-space: nowrap;
-  writing-mode: horizontal-tb;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
 }
-.trackbar-text:first-child { margin-left: 0; }
+.trackbar-text:first-child { margin-left: 0; padding-right: 0; border-right: 0; }
 .trackbar-step { flex: 0 0 68px; display: grid; place-items: center; gap: 1px; padding: 4px 2px; font-size: 20px; line-height: 1.1; }
 .trackbar-step small { font-size: 10px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; max-width: 100%; white-space: nowrap; }
 .trackbar-step.is-done { background: #e8f8ef; border-color: #9fdcb9; }

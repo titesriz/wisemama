@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluationCovered, nextEvaluationItems, rewriteAfterFailure, stepScope, stepsDone, trackProgress } from './trackProgress.js';
+import { evaluationCovered, nextEvaluationItems, rewriteAfterFailure, stepScope, stepsDone, trackProgress, lessonRecap } from './trackProgress.js';
 import { withVisit } from './trackVisits.js';
 
 const ALL = ['lire', 'fiches', 'reconnaitre', 'ecriture', 'evaluation', 'relire'];
@@ -131,4 +131,23 @@ test('writingModeFor: facile first, then the level after the best one written ri
   assert.equal(writingModeFor('一', [w('一', 'facile'), w('一', 'moyen')]), 'difficile');
   assert.equal(writingModeFor('一', [w('一', 'difficile')]), 'difficile');
   assert.equal(writingModeFor('一', [w('二', 'moyen'), w('一', 'dictee')]), 'facile');
+});
+
+test('lessonRecap counts learned items, written characters and the best score per text', () => {
+  const recap = lessonRecap({
+    statuses: { 一: 'acquis', 二: 'acquis', 大家: 'a-revoir', 三: 'nouveau' },
+    chars: ['一', '二', '三', '大', '家'],
+    events: [
+      { hanzi: '一', questionType: 'writing-facile', correct: true },
+      { hanzi: '一', questionType: 'writing-moyen', correct: true },
+      { hanzi: '二', questionType: 'writing-dictee', correct: true },
+      { hanzi: '三', questionType: 'writing-facile', correct: false },
+      { hanzi: '大', questionType: 'char-to-meaning', correct: true },
+      { hanzi: '月', questionType: 'writing-facile', correct: true },
+    ],
+    seriesRecords: [
+      { level: 1, ok: 3, n: 5 }, { level: 1, ok: 5, n: 5 }, { level: 2, ok: 4, n: 5 }, { level: 2, ok: 0, n: 0 },
+    ],
+  });
+  assert.deepEqual(recap, { learned: 2, items: 4, written: 2, chars: 5, score: 9, scoreOf: 10 });
 });

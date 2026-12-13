@@ -191,3 +191,34 @@ export function stepScope(track = [], level = 1, marks = {}) {
     evaluation: [...text.evaluation],
   };
 }
+
+/**
+ * The end-of-lesson recap (Anna's iPad test, 2026-12-12): words learned
+ * (items acquired, of all the track's new items), characters written (the
+ * lesson's characters with at least one written success) and the score of
+ * the Évaluations (each text's best record, added up).
+ */
+export function lessonRecap({ statuses = {}, chars = [], events = [], seriesRecords = [] } = {}) {
+  const items = Object.keys(statuses);
+  const charSet = new Set(chars);
+  const written = new Set(events
+    .filter((event) => event?.correct && charSet.has(event.hanzi) && /^writing-(facile|moyen|difficile|dictee)$/.test(String(event.questionType || '')))
+    .map((event) => event.hanzi));
+  const best = {};
+  seriesRecords.forEach((record) => {
+    const n = Number(record?.n);
+    if (!(n > 0)) return;
+    const key = record.level || 0;
+    const ratio = Number(record.ok) / n;
+    if (!best[key] || ratio > best[key].ok / best[key].n) best[key] = { ok: Number(record.ok), n };
+  });
+  const scores = Object.values(best);
+  return {
+    learned: items.filter((hanzi) => statuses[hanzi] === 'acquis').length,
+    items: items.length,
+    written: written.size,
+    chars: charSet.size,
+    score: scores.reduce((sum, entry) => sum + entry.ok, 0),
+    scoreOf: scores.reduce((sum, entry) => sum + entry.n, 0),
+  };
+}

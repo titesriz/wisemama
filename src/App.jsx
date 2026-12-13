@@ -34,6 +34,7 @@ import RadicalWritingPage from './components/RadicalWritingPage.jsx';
 import RadicalQuizPage from './components/RadicalQuizPage.jsx';
 import HskQuizPage from './components/HskQuizPage.jsx';
 import LessonQuizPage from './components/LessonQuizPage.jsx';
+import LessonRecap from './components/LessonRecap.jsx';
 import MatchSession from './components/MatchSession.jsx';
 import { SERIES_LENGTH } from './lib/seriesEval.js';
 import { askToLeave, isExerciseInProgress } from './lib/exitGuard.js';
@@ -89,7 +90,7 @@ import NumbersLadderPage from './components/NumbersLadderPage.jsx';
 import PlaneGamePage from './components/PlaneGamePage.jsx';
 import { getLessonsByOrder } from './utils/lessons/lessonOrder.js';
 import { lessonTrack } from './lib/lessonTrack.js';
-import { charsOf, nextEvaluationItems, rewriteAfterFailure, stepScope, trackProgress, writingModeFor } from './lib/trackProgress.js';
+import { charsOf, lessonRecap, nextEvaluationItems, rewriteAfterFailure, stepScope, trackProgress, writingModeFor } from './lib/trackProgress.js';
 import { getTrackVisits, recordTrackVisit } from './lib/trackVisits.js';
 import { entryStatus, proofsFromEvents } from './lib/acquisition.js';
 import { getDeckEvents, getProfileEvents, lastFlashcardMarks, logQuizEvent } from './lib/quizLog.js';
@@ -311,6 +312,8 @@ export default function App() {
   // A track's Écriture: each card of the journey with its own mode
   // (writingModeFor), null when the child chose one mode for all.
   const [journeyModes, setJourneyModes] = useState(null);
+  // The lesson whose end-of-lesson recap is on screen (LessonRecap.jsx).
+  const [recapLessonId, setRecapLessonId] = useState('');
   const [unifiedFlowStepIndex, setUnifiedFlowStepIndex] = useState(0);
   const [writingDifficulty, setWritingDifficulty] = useState(1);
   // Mode picked on the writing setup screen; drives the breadcrumb label.
@@ -1223,7 +1226,11 @@ export default function App() {
     const context = trackContextFor(lesson);
     const next = context && neighbourStep(context.progress.texts, { level, step }, 1);
     if (next) goToTrackStep(lesson.id, next.level, next.step);
-    else openLessonFromPack(lessonId);
+    else if (context && !context.progress.next) {
+      // Every step done: the lesson's recap, over its page.
+      openLessonTextView(lessonId);
+      setRecapLessonId(lessonId);
+    } else openLessonFromPack(lessonId);
   };
   const goToStepAfterTrackScope = () => goToStepAfter(trackScope?.lessonId, trackScope?.level, trackScope?.kind);
 
@@ -1305,8 +1312,33 @@ export default function App() {
         {children}
       </AppShell>
       {parentGateModal}
+      {recapOverlay()}
     </>
   );
+
+  function recapOverlay() {
+    if (!recapLessonId) return null;
+    const lesson = lessonOptions.find((entry) => entry.id === recapLessonId);
+    const context = trackContextFor(lesson);
+    if (!context) return null;
+    const recap = lessonRecap({
+      statuses: trackStatusesFor(lesson, context),
+      chars: charsOf(context.track.flatMap((text) => text.toWrite || [])),
+      events: getProfileEvents(context.profileId),
+      seriesRecords: context.seriesRecords,
+    });
+    const packLessons = lessonOptions.filter((entry) => entry.packId === lesson.packId);
+    const nextLesson = packLessons[packLessons.findIndex((entry) => entry.id === lesson.id) + 1];
+    return (
+      <LessonRecap
+        title={lesson.title}
+        recap={recap}
+        nextLessonTitle={nextLesson?.title}
+        onNextLesson={nextLesson ? () => { setRecapLessonId(''); openLessonFromPack(nextLesson.id); } : null}
+        onLessons={() => { setRecapLessonId(''); openLessonTextView(lesson.id); }}
+      />
+    );
+  }
 
   const openLessonTextView = (targetLessonId) => {
     if (!targetLessonId) return;

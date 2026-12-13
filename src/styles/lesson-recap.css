@@ -1,0 +1,129 @@
+/* End of a track lesson (LessonRecap.jsx) */
+.lesson-recap {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(31, 42, 90, 0.45);
+  overflow: hidden;
+}
+
+.lesson-recap-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.lesson-recap-sparkle {
+  position: absolute;
+  top: -20px;
+  border-radius: 2px;
+  opacity: 0;
+  animation-name: lesson-recap-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.lesson-recap-sparkle.is-round {
+  border-radius: 50%;
+}
+
+@keyframes lesson-recap-fall {
+  0% { opacity: 0; transform: translateY(0) rotate(0deg); }
+  10% { opacity: 1; }
+  100% { opacity: 0.9; transform: translateY(105vh) rotate(540deg); }
+}
+
+.lesson-recap-card {
+  position: relative;
+  width: min(100%, 380px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 20px 20px;
+  border-radius: 24px;
+  background: var(--card-bg, #fff);
+  box-shadow: 0 12px 40px rgba(31, 42, 90, 0.3);
+  text-align: center;
+  animation: lesson-recap-pop 0.35s ease-out;
+}
+
+@keyframes lesson-recap-pop {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+
+.lesson-recap-trophy {
+  font-size: 3.2rem;
+  line-height: 1;
+}
+
+.lesson-recap-title {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: var(--accent-indigo, #1f2a5a);
+}
+
+.lesson-recap-lesson {
+  margin: 0;
+  color: var(--text-soft, #6b7192);
+  font-weight: 700;
+}
+
+.lesson-recap-stats {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lesson-recap-stat {
+  display: grid;
+  grid-template-columns: 36px auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #f4f6ff;
+  text-align: left;
+}
+
+.lesson-recap-icon {
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.lesson-recap-value {
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: var(--accent-indigo, #1f2a5a);
+  font-variant-numeric: tabular-nums;
+}
+
+.lesson-recap-label {
+  font-weight: 700;
+  color: var(--text-main, #1f2a5a);
+}
+
+.lesson-recap-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lesson-recap-actions .button {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lesson-recap-card { animation: none; }
+  .lesson-recap-sparkles { display: none; }
+}
