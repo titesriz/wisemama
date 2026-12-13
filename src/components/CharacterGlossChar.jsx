@@ -17,7 +17,8 @@ const TAP_REVEAL_MS = 2500;
 // silently doing nothing, so it's clear at a glance which characters have a
 // definition to show.
 // hidePopover: the lesson text shows a word's bubble instead (tapWord.js).
-export default function CharacterGlossChar({ char, entry, trigger = 'click', className = '', hidePopover = false }) {
+// glyph: what to show instead of the text (the fiche draws its characters).
+export default function CharacterGlossChar({ char, entry, trigger = 'click', className = '', hidePopover = false, glyph = null }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const { mode: scriptMode } = useScriptMode();
@@ -47,7 +48,7 @@ export default function CharacterGlossChar({ char, entry, trigger = 'click', cla
   }, [trigger, open]);
 
   if (!entry) {
-    return <span className={`char-gloss-inert ${className}`}>{char}</span>;
+    return <span className={`char-gloss-inert ${className}`}>{glyph || char}</span>;
   }
 
   // Most characters were never touched by simplification (是, 我, 你...), so
@@ -92,7 +93,7 @@ export default function CharacterGlossChar({ char, entry, trigger = 'click', cla
         setOpen((prev) => !prev);
       }}
     >
-      {primaryChar}
+      {glyph || primaryChar}
       {open ? popover : null}
     </span>
   );

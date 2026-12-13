@@ -20,7 +20,9 @@ const isHan = (char) => /[㐀-鿿豈-﫿]/u.test(char);
  * from one to the other (Anna, 2026-12-13).
  */
 const MARGIN = 0.06;
-export default function CardStrokes({ hanzi = '', mode = 'radical' }) {
+// slots: room for at least that many characters, so the characters of
+// several boxes keep one size (the Évaluation's answers, Anna 2026-12-13).
+export default function CardStrokes({ hanzi = '', mode = 'radical', slots = 1 }) {
   const chars = Array.from(hanzi).filter(isHan);
   const { data, failed } = useCharData(chars);
   const boxRef = useRef(null);
@@ -31,13 +33,13 @@ export default function CardStrokes({ hanzi = '', mode = 'radical' }) {
     if (!box) return undefined;
     const measure = () => {
       const { width, height } = box.getBoundingClientRect();
-      setSide(Math.floor(Math.min(height, width / Math.max(1, chars.length))));
+      setSide(Math.floor(Math.min(height, width / Math.max(1, slots, chars.length))));
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(box);
     return () => observer.disconnect();
-  }, [chars.length]);
+  }, [chars.length, slots]);
 
   const ready = chars.length > 0 && chars.every((char) => data[char]);
   const padding = Math.round(side * MARGIN);

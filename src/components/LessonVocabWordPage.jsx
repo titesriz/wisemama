@@ -1,5 +1,6 @@
 import ModuleFrame from './ModuleFrame.jsx';
 import CharacterGlossChar from './CharacterGlossChar.jsx';
+import CardStrokes from './CardStrokes.jsx';
 import { getCharacter } from '../utils/database/characterDB.js';
 import '../styles/hsk-deck.css';
 
@@ -7,7 +8,9 @@ function renderCompoundHanzi(currentWord) {
   const characters = Array.from(currentWord?.hanzi || '');
   if (characters.length < 2) return null;
   return characters.map((char, index) => (
-    <CharacterGlossChar key={`${char}-${index}`} char={char} entry={getCharacter(char)} trigger="click" />
+    // Drawn as on a one-character fiche (Anna, 2026-12-13), each still
+    // tapped for its meaning.
+    <CharacterGlossChar key={`${char}-${index}`} char={char} entry={getCharacter(char)} trigger="click" glyph={<CardStrokes hanzi={char} mode="static" />} />
   ));
 }
 

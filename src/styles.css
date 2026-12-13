@@ -6660,3 +6660,15 @@ body {
   border-color: #fdcb6e;
   cursor: pointer;
 }
+
+/* A word on its fiche: each character drawn (CardStrokes) in its share of
+   the box, still tapped for its meaning (Anna, 2026-12-13). */
+.module-hanzi-compound > .char-gloss,
+.module-hanzi-compound > .char-gloss-inert {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  opacity: 1;
+}
+.module-hanzi-compound > .char-gloss:hover { background: none; }

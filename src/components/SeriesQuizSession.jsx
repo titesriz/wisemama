@@ -134,6 +134,14 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
 
   const optionLabel = (option, type) => (answerOf(type) === 'translation' ? option.french : convert(option.hanzi));
 
+  // One size for every character of a question: the room of its longest
+  // word (Anna, 2026-12-13), in the question and in the four answers (only
+  // the question when the answers are meanings).
+  const slotsOf = (round) => {
+    const drawn = answerOf(round.questionType) === 'translation' ? [round.correctWord] : [round.correctWord, ...(round.options || [])];
+    return Math.max(1, ...drawn.map((word) => Array.from(word?.hanzi || '').length));
+  };
+
   const renderPrompt = (round) => {
     const word = round.correctWord;
     const prompt = promptOf(round.questionType);
@@ -165,7 +173,7 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
     }
     return (
       <div className="series-prompt-card series-prompt-card-hanzi">
-        <CardStrokes key={word.hanzi} hanzi={word.hanzi} mode="static" />
+        <CardStrokes key={word.hanzi} hanzi={word.hanzi} mode="static" slots={slotsOf(round)} />
       </div>
     );
   };
@@ -274,7 +282,7 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
                         2026-12-13: the same glyph everywhere). */}
                     {isText ? optionLabel(option, type) : (
                       <span className="series-option-glyph" aria-label={option.hanzi}>
-                        <CardStrokes key={option.hanzi} hanzi={convert(option.hanzi)} mode="static" />
+                        <CardStrokes key={option.hanzi} hanzi={convert(option.hanzi)} mode="static" slots={slotsOf(round)} />
                       </span>
                     )}
                   </button>

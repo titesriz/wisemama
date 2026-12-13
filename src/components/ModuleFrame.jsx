@@ -469,8 +469,8 @@ export default function ModuleFrame({
         <div className="module-hanzi-large module-hanzi-tool" style={hanziSizeStyle}>
           <CardStrokes key={`${currentId}-${cardTool}`} hanzi={currentWord?.hanzi || ''} mode={cardTool} />
         </div>
-      ) : resolvedHanziContent ? (
-        <div className="module-hanzi-large" style={hanziSizeStyle}>{resolvedHanziContent}</div>
+      ) : resolvedHanziContent && !mask ? (
+        <div className="module-hanzi-large module-hanzi-tool module-hanzi-compound" style={hanziSizeStyle}>{resolvedHanziContent}</div>
       ) : (
         <button
           type="button"
@@ -484,7 +484,7 @@ export default function ModuleFrame({
         </button>
       )}
       {/* Always the same room, hint or not, so the buttons stay put. */}
-      <div className="module-hanzi-hint-slot">{resolvedHanziHint}</div>
+      <div className="module-hanzi-hint-slot">{mask ? null : resolvedHanziHint}</div>
       {/* « M'exercer » is now the ✏️ of the tools column. */}
       {/* « Corriger la fiche » left the child's fiche (Anna, 2026-12-13):
           fiches are edited from the lesson editor (Espace parent). */}
