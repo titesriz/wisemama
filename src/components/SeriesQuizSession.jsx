@@ -231,6 +231,8 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
           <div key={current} className={`series-item ${answers.chosen[current] !== undefined ? 'series-item-done' : ''}`}>
             <p className="series-question">{promptFor(deck, type, round.correctWord)}</p>
             <div className="series-prompt">{renderPrompt(round)}</div>
+            {/* The squares take the room left on screen (lesson-quiz.css). */}
+            <div className="series-options-box">
             <div className="series-options" role="radiogroup" aria-label={`Question ${current + 1}`}>
               {round.options.map((option) => {
                 const selected = answers.chosen[current] === option.id;
@@ -241,12 +243,14 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
                     role="radio"
                     aria-checked={selected}
                     className={`series-option ${isText ? 'series-option-text' : 'series-option-hanzi'} ui-pressable ${selected ? 'selected' : ''}`}
+                    style={isText ? undefined : { '--len': Array.from(optionLabel(option, type)).length }}
                     onClick={() => choose(current, option.id)}
                   >
                     {optionLabel(option, type)}
                   </button>
                 );
               })}
+            </div>
             </div>
           </div>
         ) : null}
