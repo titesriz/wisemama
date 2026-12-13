@@ -648,3 +648,27 @@
   box-shadow: 0 1px 3px rgba(31, 42, 90, 0.18);
   cursor: default;
 }
+
+/* Listening question: the 🔊 is a square as big as an answer, above the
+   four (Anna, 2026-12-13): three rows of squares in the room left. */
+.series-options-box.has-sound .series-sound-layout {
+  --sq: min(calc((100cqw - 12px) / 2), calc((100cqh - 24px) / 3), 234px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.series-options-box.has-sound .series-sound-btn {
+  width: var(--sq);
+  height: var(--sq);
+  border-radius: 20px;
+  border-width: 3px;
+  font-size: calc(var(--sq) * 0.4);
+  line-height: 1;
+}
+
+.series-single .series-options-box.has-sound .series-options {
+  width: calc(2 * var(--sq) + 12px);
+  height: calc(2 * var(--sq) + 12px);
+}

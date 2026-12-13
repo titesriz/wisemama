@@ -5,6 +5,7 @@ import { useSwipeNav } from '../hooks/useSwipeNav.js';
 import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 import { useUiSounds } from '../hooks/useUiSounds.js';
 import { speakHanzi } from '../lib/ttsFallback.js';
+import { isPlayableAudioUrl } from '../lib/audioUrl.js';
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
 import { answerOf, buildSessionRounds, promptOf } from '../lib/quizEngine.js';
 import { promptFor } from '../lib/quizDecks.js';
@@ -133,10 +134,16 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
           type="button"
           className="series-sound-btn ui-pressable"
           onClick={() => {
-            sounds.playTap();
-            speakHanzi(word.hanzi);
+            // The card's recording when there is one, as on the fiches; else
+            // the device's voice, started inside the tap (iPad).
+            if (isPlayableAudioUrl(word.audioUrl)) {
+              const audio = new Audio(word.audioUrl);
+              audio.play().catch(() => speakHanzi(word.hanzi));
+            } else {
+              speakHanzi(word.hanzi);
+            }
           }}
-          aria-label="Ecouter le mot"
+          aria-label="Écouter le mot"
         >
           🔊
         </button>
@@ -201,6 +208,7 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
   const round = series.rounds[current];
   const type = round?.questionType;
   const isText = answerOf(type) === 'translation';
+  const soundPrompt = Boolean(round) && promptOf(type) === 'sound';
   const isLast = current === total - 1;
   return (
     <section className="writing-screen module-screen lesson-quiz-screen series-screen series-single" aria-label={deck.ariaLabel} {...swipe}>
@@ -230,9 +238,12 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
         {round ? (
           <div key={current} className={`series-item ${answers.chosen[current] !== undefined ? 'series-item-done' : ''}`}>
             <p className="series-question">{promptFor(deck, type, round.correctWord)}</p>
-            <div className="series-prompt">{renderPrompt(round)}</div>
-            {/* The squares take the room left on screen (lesson-quiz.css). */}
-            <div className="series-options-box">
+            {soundPrompt ? null : <div className="series-prompt">{renderPrompt(round)}</div>}
+            {/* The squares take the room left on screen (lesson-quiz.css);
+                the 🔊 is one more square, above them (Anna, 2026-12-13). */}
+            <div className={`series-options-box${soundPrompt ? ' has-sound' : ''}`}>
+            <div className="series-sound-layout">
+            {soundPrompt ? renderPrompt(round) : null}
             <div className="series-options" role="radiogroup" aria-label={`Question ${current + 1}`}>
               {round.options.map((option) => {
                 const selected = answers.chosen[current] === option.id;
@@ -250,6 +261,7 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
                   </button>
                 );
               })}
+            </div>
             </div>
             </div>
           </div>

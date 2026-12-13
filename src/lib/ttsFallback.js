@@ -82,13 +82,19 @@ function resolveVoice() {
 // Resolved once per page load and reused - undefined means "not resolved
 // yet", null means "resolved, no zh voice available".
 let cachedVoicePromise;
+// The voice once resolved (undefined until then), read without waiting.
+let resolvedZhVoice;
 
 function getZhVoice() {
   if (!cachedVoicePromise) {
     cachedVoicePromise = resolveVoice();
+    cachedVoicePromise.then((voice) => { resolvedZhVoice = voice; });
   }
   return cachedVoicePromise;
 }
+
+// Start looking for the voice as soon as the app loads.
+if (typeof window !== 'undefined' && window.speechSynthesis) getZhVoice();
 
 // Looks up a character's own tone via the shared character dictionary
 // (character-database.json, synchronous/localStorage-backed) - the same
@@ -117,10 +123,16 @@ function containsThirdTone(value) {
  * whatever zh voice this browser/OS actually offers. The whole utterance
  * slows down further when it contains a 3rd tone (the tone that reads least
  * clearly otherwise) - one utterance, one rate, no mid-word seam. Fails
- * silently (no sound, no thrown error) if the API or a zh voice isn't
- * available - never lets a TTS problem break the calling UI.
+ * silently (no sound, no thrown error) if the API isn't available - never
+ * lets a TTS problem break the calling UI.
+ *
+ * It speaks at once, inside the tap: the iPad plays no speech started after
+ * waiting (the Évaluation's 🔊 was silent, Anna 2026-12-13). The voice
+ * list is read again at each tap (the iPad may give it late, after the
+ * first look found it empty); without a Chinese voice in it, the device
+ * picks its own voice for zh-CN.
  */
-export async function speakHanzi(text) {
+export function speakHanzi(text) {
   const value = typeof text === 'string' ? text.trim() : '';
   if (!value) return;
   if (typeof window === 'undefined' || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') {
@@ -128,12 +140,12 @@ export async function speakHanzi(text) {
   }
 
   try {
-    const voice = await getZhVoice();
-    if (!voice) return;
+    getZhVoice();
+    const voice = resolvedZhVoice || pickZhVoice(window.speechSynthesis.getVoices());
 
     const utterance = new SpeechSynthesisUtterance(value);
-    utterance.voice = voice;
-    utterance.lang = voice.lang;
+    if (voice) utterance.voice = voice;
+    utterance.lang = voice?.lang || 'zh-CN';
     utterance.rate = containsThirdTone(value) ? THIRD_TONE_RATE : SPEECH_RATE;
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utterance);
