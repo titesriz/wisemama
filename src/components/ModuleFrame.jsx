@@ -113,7 +113,9 @@ export default function ModuleFrame({
   // with them, stop, or start over - no endless loop (review of 2026-12-08).
   const [passEnd, setPassEnd] = useState(null);
   const [leftUnsure, setLeftUnsure] = useState(0);
-  const [discovering, setDiscovering] = useState(trackCard);
+  // A track's fiches are face up, « Je le connais » / « À revoir » on each,
+  // in one pass (Anna, 2026-12-13): no separate first round to look.
+  const faceUp = trackCard;
   const deckKey = deck.map((word) => word?.id).join('|');
   const lastDeckKeyRef = useRef(deckKey);
 
@@ -126,7 +128,6 @@ export default function ModuleFrame({
     setIsComplete(false);
     setPassEnd(null);
     setLeftUnsure(0);
-    setDiscovering(trackCard);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deckKey]);
 
@@ -173,7 +174,7 @@ export default function ModuleFrame({
   }, [readMode]);
 
   const reading = readMode !== 'off';
-  const faceDown = reading && !revealed && !discovering;
+  const faceDown = reading && !revealed && !faceUp;
 
   // These slots depend on whichever word is actually showing right now -
   // which lives in this component's own queue state, not in whatever the
@@ -258,27 +259,6 @@ export default function ModuleFrame({
   // Not while a card is face down: it has to be read and flipped first.
   const swipeHandlers = useSwipeNav(markKnown, markKnown);
 
-  // « Découvrir »: free browsing, back and forth, nothing recorded.
-  const discoverPrev = () => {
-    if (position === 0) return;
-    sounds.playTap();
-    setPosition(position - 1);
-  };
-  const discoverNext = () => {
-    if (position + 1 >= queue.length) return;
-    sounds.playTap();
-    setPosition(position + 1);
-  };
-  const discoverSwipe = useSwipeNav(discoverPrev, discoverNext);
-  // From « Découvrir » to « Le sens »: the whole deck again, from the start.
-  const startMeaning = () => {
-    sounds.playTap();
-    setQueue(idsOf(deck));
-    setPosition(0);
-    setReviewIds([]);
-    setDiscovering(false);
-  };
-
   // Only a tap on the buttons is remembered (studyMarks.js, used by the
   // writing selection): swiping through the deck must not clear a "pas sur".
   const tapKnown = () => {
@@ -298,9 +278,8 @@ export default function ModuleFrame({
       // a convenience only
     }
   }, [autoPlay]);
-  // The discovery pass shows the cards face up: they are read too.
-  const discoveringRef = useRef(discovering);
-  discoveringRef.current = discovering;
+  const faceUpRef = useRef(faceUp);
+  faceUpRef.current = faceUp;
 
   const [practicing, setPracticing] = useState(false);
 
@@ -362,7 +341,7 @@ export default function ModuleFrame({
       setAudioSrc(resolvedSrc);
 
       // Face down, the sound would give the answer away.
-      const faceDownNow = readModeRef.current !== 'off' && !revealedRef.current && !discoveringRef.current;
+      const faceDownNow = readModeRef.current !== 'off' && !revealedRef.current && !faceUpRef.current;
       if (autoPlayRef.current && !isFirstCard && !faceDownNow) {
         if (recordingBlob) {
           const preview = new Audio(objectUrl);
@@ -382,7 +361,7 @@ export default function ModuleFrame({
   }, [lessonId, currentWord?.id, currentWord?.audioUrl]);
 
   return (
-    <section className="writing-screen module-screen" aria-label="Module harmonise" {...(isComplete || passEnd || faceDown ? {} : discovering ? discoverSwipe : swipeHandlers)}>
+    <section className="writing-screen module-screen" aria-label="Module harmonise" {...(isComplete || passEnd || faceDown ? {} : swipeHandlers)}>
       {shellHeader ? null : (
       <div className="writing-top-banner">
         <button
@@ -683,30 +662,7 @@ export default function ModuleFrame({
 
           {children && !faceDown ? <div className="module-content-area">{children}</div> : null}
 
-          {discovering ? (
-            <>
-              {/* No Précédent / Suivant (Anna, 2026-12-13): the child swipes
-                  from card to card; the last card shows the one button, for
-                  « le sens ». Its room is kept on the other cards, so the
-                  fiche never changes size. */}
-              <p className="module-discover-step">
-                {position + 1 < queue.length
-                  ? <>Glisse pour voir la fiche suivante · {position + 1} / {queue.length}</>
-                  : <>Dernière fiche · {position + 1} / {queue.length}</>}
-              </p>
-              <div className="module-study-actions module-study-actions-single">
-                {position + 1 < queue.length ? (
-                  <button type="button" className="module-study-btn module-study-btn-known module-study-btn-placeholder" aria-hidden="true" tabIndex={-1}>
-                    &nbsp;
-                  </button>
-                ) : (
-                  <button type="button" className="module-study-btn module-study-btn-known module-study-btn-next ui-pressable" onClick={startMeaning}>
-                    Maintenant, le sens →
-                  </button>
-                )}
-              </div>
-            </>
-          ) : faceDown ? (
+          {faceDown ? (
             <div className="module-study-actions module-study-actions-single">
               <button
                 type="button"
