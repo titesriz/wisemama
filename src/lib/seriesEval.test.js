@@ -6,6 +6,7 @@ import {
   createSeriesAnswers,
   gradeSeries,
   seriesRecord,
+  nextUnanswered,
 } from './seriesEval.js';
 import { appendSeriesRecord } from './seriesLog.js';
 
@@ -62,4 +63,12 @@ test('the series journal keeps the last records only', () => {
   store = appendSeriesRecord(store, 'p1', 'd2', { at: 9 }, 3);
   assert.equal(store.p1.d1.length, 3);
   assert.equal(store.p1.d2.length, 1);
+});
+
+test('after an answer: the next question without one, then from the start; none when all are answered', () => {
+  const state = { chosen: { 0: 'a', 2: 'c' }, changes: {} };
+  assert.equal(nextUnanswered(state, 5, 0), 1);
+  assert.equal(nextUnanswered(state, 5, 1), 3);
+  assert.equal(nextUnanswered({ chosen: { 0: 'a', 1: 'b', 2: 'c', 4: 'e' }, changes: {} }, 5, 4), 3);
+  assert.equal(nextUnanswered({ chosen: { 0: 'a', 1: 'b', 2: 'c', 3: 'd', 4: 'e' }, changes: {} }, 5, 2), null);
 });

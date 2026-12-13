@@ -27,6 +27,17 @@ export function countAnswered(state, total) {
   return answered;
 }
 
+// The question to go to after answering `index` (Anna, 2026-12-13: the
+// questions follow one another without « Suivante »): the next one without
+// an answer, after it then from the start; null when all are answered.
+export function nextUnanswered(state, total, index) {
+  for (let step = 1; step < total; step += 1) {
+    const candidate = (index + step) % total;
+    if (state.chosen[candidate] === undefined) return candidate;
+  }
+  return null;
+}
+
 // The correction: one item per question, in order. An unanswered question
 // counts as wrong.
 export function gradeSeries(rounds, state) {

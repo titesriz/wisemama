@@ -18,6 +18,7 @@ import {
   countAnswered,
   createSeriesAnswers,
   gradeSeries,
+  nextUnanswered,
   seriesRecord,
 } from '../lib/seriesEval.js';
 import { logSeriesRecord } from '../lib/seriesLog.js';
@@ -74,13 +75,15 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
 
   const choose = (index, optionId) => {
     sounds.playTap();
-    const firstAnswer = answers.chosen[index] === undefined;
-    setAnswers((prev) => chooseSeriesAnswer(prev, index, optionId));
+    const nextAnswers = chooseSeriesAnswer(answers, index, optionId);
+    setAnswers(nextAnswers);
     setConfirmMissing(false);
     setAskReread(false);
-    // A first answer moves on by itself; a changed one stays put.
+    // Every answer moves on by itself to the next question without one
+    // (Anna, 2026-12-13: no « Suivante » to tap); all answered: stay, Valider.
     clearTimeout(advanceRef.current);
-    if (firstAnswer && index < total - 1) advanceRef.current = setTimeout(() => setCurrent(index + 1), 450);
+    const next = nextUnanswered(nextAnswers, total, index);
+    if (next !== null) advanceRef.current = setTimeout(() => setCurrent(next), 450);
   };
 
   const validate = () => {
@@ -276,16 +279,8 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
             </div>
           </div>
         ) : null}
-        <div className="series-nav">
-          <button type="button" className="button secondary" onClick={() => { sounds.playTap(); goTo(current - 1); }} disabled={current === 0}>
-            ← Précédente
-          </button>
-          {isLast ? null : (
-            <button type="button" className="button secondary" onClick={() => { sounds.playTap(); goTo(current + 1); }}>
-              Suivante →
-            </button>
-          )}
-        </div>
+        {/* No « Précédente / Suivante » (Anna, 2026-12-13): an answer moves
+            on by itself; the dots and a swipe go back to a question. */}
         {confirmMissing ? (
           <p className="series-missing">
             {missing === 1 ? 'Il reste 1 question sans réponse.' : `Il reste ${missing} questions sans réponse.`}
