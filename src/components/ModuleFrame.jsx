@@ -417,13 +417,22 @@ export default function ModuleFrame({
     };
   }, [lessonId, currentWord?.id, currentWord?.audioUrl]);
 
-  // The face-up fiche: shown, or hidden under the face-down one (same height).
-  const faceUpCenter = (
-    <div className="module-card-center wm-enter-fade">
+  // The fiche. mask: « Reconnaître » (Anna, 2026-12-13), the same fiche
+  // with what tells the answer covered in place (same size): the pinyin and
+  // the meanings, uncovered by the hints (the meaning, then the pinyin; the
+  // English never), the tools hidden, its note on the readings line.
+  const renderFiche = (mask = null) => (
+    <div className={`module-card-center wm-enter-fade${mask ? ' module-card-masked' : ''}`}>
       {resolvedBeforeHanzi}
       {/* Tapping the pinyin or the character plays the sound (a word
           of several characters keeps its per-character gloss). */}
-      <button type="button" className="module-pinyin-large module-tap-sound" onClick={playCardAudio}>
+      <button
+        type="button"
+        className={`module-pinyin-large module-tap-sound${mask?.pinyin ? ' is-masked' : ''}`}
+        onClick={mask?.pinyin ? undefined : playCardAudio}
+        aria-hidden={mask?.pinyin || undefined}
+        tabIndex={mask?.pinyin ? -1 : undefined}
+      >
         {Array.from(currentWord?.hanzi || '').length > 1
           ? wordPinyinInContext(currentWord.hanzi, currentWord.pinyin)
           : formatPinyinDisplay(currentWord?.pinyin || '')}
@@ -431,7 +440,9 @@ export default function ModuleFrame({
       {/* The line is always there (empty when there is nothing to
           say) so the fiche keeps the same size and its buttons stay in
           place (Anna's test with Eli, 2026-12-09). */}
-      {Array.from(currentWord?.hanzi || '').length === 1 && readingsIn(currentWord.hanzi, getAllWords()).length > 1 ? (
+      {mask ? (
+        <p className="module-other-readings module-card-masked-note">{mask.note}</p>
+      ) : Array.from(currentWord?.hanzi || '').length === 1 && readingsIn(currentWord.hanzi, getAllWords()).length > 1 ? (
         <p className="module-other-readings">
           Se lit aussi : {readingsIn(currentWord.hanzi, getAllWords()).filter((reading) => reading !== formatPinyinDisplay(currentWord.pinyin || '')).join(' · ')}
         </p>
@@ -439,7 +450,7 @@ export default function ModuleFrame({
         <p className="module-other-readings module-other-readings-empty" aria-hidden="true">&nbsp;</p>
       )}
       {currentWord?.hanzi ? (
-        <div className="card-tools" role="group" aria-label="Outils de la fiche">
+        <div className={`card-tools${mask ? ' is-masked-tools' : ''}`} role="group" aria-label="Outils de la fiche" aria-hidden={mask ? true : undefined}>
           <button type="button" className={`card-tool ui-pressable${cardTool === 'radical' ? ' is-on' : ''}`} onClick={() => toggleTool('radical')} aria-pressed={cardTool === 'radical'} aria-label="Allumer le radical">
             <span className="card-tool-radical-glyph" aria-hidden="true">部</span>
           </button>
@@ -465,8 +476,8 @@ export default function ModuleFrame({
           type="button"
           style={hanziSizeStyle}
           className="module-hanzi-large module-hanzi-tool module-tap-sound"
-          onClick={playCardAudio}
-          aria-label={`${currentWord?.hanzi || ''}, écouter`}
+          onClick={mask ? undefined : playCardAudio}
+          aria-label={mask ? currentWord?.hanzi || '' : `${currentWord?.hanzi || ''}, écouter`}
         >
           {/* Drawn from its strokes, like the ▶️ animation. */}
           <CardStrokes key={`${currentId}-static`} hanzi={currentWord?.hanzi || ''} mode="static" />
@@ -483,9 +494,9 @@ export default function ModuleFrame({
           <span className="module-translation-flag" aria-hidden="true">🇫🇷</span>
           <button
             type="button"
-            className="module-translation-box module-tap-sound"
+            className={`module-translation-box module-tap-sound${mask?.french ? ' is-masked' : ''}`}
             onClick={() => speakText(currentWord?.french, 'fr')}
-            disabled={!currentWord?.french}
+            disabled={!currentWord?.french || mask?.french}
           >
             {currentWord?.french || 'Traduction a venir'}
           </button>
@@ -494,9 +505,9 @@ export default function ModuleFrame({
           <span className="module-translation-flag" aria-hidden="true">🇬🇧</span>
           <button
             type="button"
-            className="module-translation-box module-tap-sound"
+            className={`module-translation-box module-tap-sound${mask?.english ? ' is-masked' : ''}`}
             onClick={() => speakText(currentWord?.english, 'en')}
-            disabled={!currentWord?.english}
+            disabled={!currentWord?.english || mask?.english}
           >
             {currentWord?.english || ''}
           </button>
@@ -504,6 +515,13 @@ export default function ModuleFrame({
       </div>
     </div>
   );
+  const faceUpCenter = renderFiche();
+  const recognizeMask = {
+    french: hintLevel < 1,
+    pinyin: hintLevel < 2,
+    english: true,
+    note: hintUsed ? 'Indice utilisé : cette fiche sera à revoir.' : 'Dis le son et le sens, puis retourne la carte.',
+  };
 
   return (
     <section className="writing-screen module-screen" aria-label="Module harmonise" ref={sectionRef} style={(isComplete || passEnd) && cardHeight ? { minHeight: cardHeight } : undefined} {...(isComplete || passEnd ? {} : faceDown ? flipSwipe : swipeHandlers)}>
@@ -714,7 +732,7 @@ export default function ModuleFrame({
         </div>
       ) : (
         <>
-          {faceDown ? (
+          {faceDown && recognizing ? renderFiche(recognizeMask) : faceDown ? (
             <div className="module-card-stack">
             <div className="module-card-center module-card-face-down wm-enter-fade">
               <p className="module-read-instruction">
@@ -752,7 +770,17 @@ export default function ModuleFrame({
 
           {children && !faceDown ? <div className="module-content-area">{children}</div> : null}
 
-          {faceDown ? (
+          {faceDown && recognizing ? (
+            <div className="module-study-actions">
+              <button type="button" className="module-study-btn module-study-btn-hint ui-pressable" onClick={nextHint}>
+                {['💡 Indice : le sens', '💡 Indice : le pinyin', '🔊 Indice : le son', '🔊 Réécouter'][hintLevel]}
+              </button>
+              <button type="button" className="module-study-btn module-study-btn-flip ui-pressable" onClick={flipCard}>
+                <span className="module-study-btn-flip-icon" aria-hidden="true">🔄</span>
+                Retourner
+              </button>
+            </div>
+          ) : faceDown ? (
             <div className="module-study-actions module-study-actions-single">
               <button
                 type="button"

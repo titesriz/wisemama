@@ -6628,3 +6628,38 @@ body {
 .card-strokes-static { pointer-events: none; }
 .card-strokes-text { font-size: inherit; line-height: 1; }
 .module-hanzi-tool.module-tap-sound { border: 0; background: none; padding: 0; cursor: pointer; }
+
+/* « Reconnaître » (Anna, 2026-12-13): the fiche itself, what tells the
+   answer covered in place (same size, nothing moves); the hints uncover
+   the meaning then the pinyin, never the English. */
+.module-card-masked .is-masked {
+  position: relative;
+  color: transparent !important;
+  background: #eef1f6 !important;
+  border-color: #e1e6ee !important;
+  border-radius: 14px;
+  opacity: 1 !important;
+  cursor: default;
+}
+.module-card-masked .module-pinyin-large.is-masked { min-width: 4em; }
+.module-card-masked .is-masked::after {
+  content: '?';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #b2bec3;
+  font-weight: 800;
+}
+.module-card-masked .is-masked-tools { visibility: hidden; }
+.module-card-masked .module-card-masked-note { font-weight: 600; }
+
+/* Its row: « 💡 Indice » and « 🔄 Retourner », like the fiche's two buttons. */
+.module-study-btn.module-study-btn-hint { background: #ffeaa7; }
+.module-study-actions:not(.module-study-actions-single) .module-study-btn-flip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.module-study-actions:not(.module-study-actions-single) .module-study-btn-flip-icon { font-size: 22px; }
