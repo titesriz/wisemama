@@ -2356,6 +2356,16 @@ export default function App() {
         onSuccess={handleWritingSuccess}
         starFlow={Boolean(returnToLessonText && journeyModes)}
         onChangeLevel={switchLessonWritingMode}
+        // The end screen's « Refaire »: only those cards, each at its level.
+        onRedo={(ids) => {
+          const queue = ids.map((id) => activeLesson.cards.findIndex((entry) => entry?.id === id)).filter((index) => index !== -1);
+          if (!queue.length) return;
+          const events = getProfileEvents(activeProfile?.id);
+          setJourneyModes(queue.map((index) => writingModeFor(activeLesson.cards[index]?.hanzi, events)));
+          setLessonJourneyQueue(queue);
+          setLessonJourneyPosition(0);
+          setCardIndex(queue[0]);
+        }}
         onSessionComplete={handleWritingSessionComplete}
         onJourneyRestart={() => {
           setLessonJourneyPosition(0);

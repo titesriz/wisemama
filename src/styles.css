@@ -6761,3 +6761,27 @@ body {
   .writing-level-star { font-size: 22px; }
   .writing-level small { font-size: 9px; }
 }
+
+/* The end of a track's Écriture: the characters still missing stars. */
+.writing-end-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.writing-end-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 2px solid #e7ebf2;
+  border-radius: 14px;
+  background: #fff;
+}
+.writing-end-hanzi { font-size: 34px; line-height: 1.1; color: #2d3436; }
+.writing-end-stars { font-size: 16px; color: #dfe6e9; letter-spacing: 1px; }
+.writing-end-stars .is-on { color: #f9b916; }
