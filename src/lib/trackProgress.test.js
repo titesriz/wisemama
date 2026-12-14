@@ -123,15 +123,29 @@ test('a short Évaluation is topped up with review, never with its own items twi
   assert.deepEqual(evaluationCovered(short, [record]), ['a', 'b', 'c']);
 });
 
-test('writingModeFor: facile first, then the level after the best one written right', async () => {
+test('writingModeFor: facile first, then the level of the first empty star', async () => {
   const { writingModeFor } = await import('./trackProgress.js');
-  const w = (hanzi, mode, correct = true) => ({ questionType: `writing-${mode}`, hanzi, correct });
+  const w = (hanzi, mode, correct = true, mistakes = 0) => ({ questionType: `writing-${mode}`, hanzi, correct, mistakes });
   assert.equal(writingModeFor('一', []), 'facile');
   assert.equal(writingModeFor('一', [w('一', 'facile', false)]), 'facile');
+  assert.equal(writingModeFor('一', [w('一', 'facile', true, 1)]), 'facile');
   assert.equal(writingModeFor('一', [w('一', 'facile')]), 'moyen');
   assert.equal(writingModeFor('一', [w('一', 'facile'), w('一', 'moyen')]), 'difficile');
   assert.equal(writingModeFor('一', [w('一', 'difficile')]), 'difficile');
-  assert.equal(writingModeFor('一', [w('二', 'moyen'), w('一', 'dictee')]), 'facile');
+  assert.equal(writingModeFor('一', [w('二', 'moyen'), w('一', 'dictee')]), 'difficile');
+});
+
+test('writingStars: one per level written without a mistake; the dictée fills the three', async () => {
+  const { writingStars } = await import('./trackProgress.js');
+  const w = (hanzi, mode, mistakes = 0) => ({ questionType: `writing-${mode}`, hanzi, correct: mistakes <= 2, mistakes });
+  assert.equal(writingStars('一', []), 0);
+  assert.equal(writingStars('一', [w('一', 'facile', 1)]), 0);
+  assert.equal(writingStars('一', [w('一', 'facile')]), 1);
+  assert.equal(writingStars('一', [w('一', 'facile'), w('一', 'moyen', 2)]), 1);
+  assert.equal(writingStars('一', [w('一', 'moyen')]), 2);
+  assert.equal(writingStars('一', [w('一', 'difficile')]), 3);
+  assert.equal(writingStars('一', [w('一', 'dictee', 2)]), 3);
+  assert.equal(writingStars('一', [w('二', 'difficile')]), 0);
 });
 
 test('lessonRecap counts learned items, written characters and the best score per text', () => {
@@ -151,4 +165,17 @@ test('lessonRecap counts learned items, written characters and the best score pe
     ],
   });
   assert.deepEqual(recap, { learned: 2, items: 4, written: 2, chars: 5, score: 9, scoreOf: 10 });
+});
+
+test('a text with a Dictée needs it too: every character « à écrire » dictated right', () => {
+  const withDictee = { ...text1, steps: [...text1.steps.filter((step) => step !== 'relire'), 'dictee', 'relire'] };
+  const evaluated = { seriesRecords: [series(1, [['一', 1], ['二', 1]])] };
+  const dictated = (hanzi, correct = true) => ({ questionType: 'writing-dictee', hanzi, correct });
+  const before = trackProgress([withDictee], evaluated);
+  assert.equal(before.texts[0].complete, false);
+  assert.deepEqual(before.next, { level: 1, step: 'lire' });
+  assert.equal(stepsDone(withDictee, { events: [dictated('一'), dictated('二', false)] }).dictee, false);
+  const after = trackProgress([withDictee], { ...evaluated, events: [dictated('一'), dictated('二')] });
+  assert.equal(after.texts[0].done.dictee, true);
+  assert.equal(after.texts[0].complete, true);
 });

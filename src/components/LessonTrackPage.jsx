@@ -12,6 +12,7 @@ const STEP_INFO = {
   reconnaitre: { icon: '🔍', label: 'Reconnaître' },
   ecriture: { icon: '✏️', label: 'Écriture' },
   evaluation: { icon: '⭐', label: 'Évaluation' },
+  dictee: { icon: '🎧', label: 'Dictée' },
   relire: { icon: '✅', label: 'Relire' },
 };
 const STEP_ORDER = Object.keys(STEP_INFO);
@@ -28,7 +29,7 @@ function stepNote(text, step, skipped, index) {
   if (skipped) return somethingNew ? 'que des mots' : 'rien de nouveau';
   if (step === 'fiches' && text.review?.length) return `à revoir : ${text.review.join(' ')}`;
   if (step === 'fiches' || step === 'reconnaitre') return plural(text.newCharacters.length + text.newWords.length, 'carte', 'cartes');
-  if (step === 'ecriture') return plural(writeCount(text), 'caractère', 'caractères');
+  if (step === 'ecriture' || step === 'dictee') return plural(writeCount(text), 'caractère', 'caractères');
   if (step === 'evaluation') {
     const progress = text.covered ? `${text.covered} / ${text.evaluation.length} réussis` : '';
     const scope = index === 0 ? '' : index === 1 ? 'textes 1 + 2' : 'toute la leçon';
@@ -44,6 +45,7 @@ function nextLabel(text, step) {
   if (step === 'fiches') return `Texte ${text.level} · ${plural(text.newCharacters.length + text.newWords.length, 'carte', 'cartes')}, son et sens`;
   if (step === 'reconnaitre') return `Texte ${text.level} · ${plural(text.newCharacters.length + text.newWords.length, 'carte cachée', 'cartes cachées')}`;
   if (step === 'ecriture') return `Texte ${text.level} · ${plural(writeCount(text), 'caractère', 'caractères')}`;
+  if (step === 'dictee') return `Texte ${text.level} · dictée de ${plural(writeCount(text), 'caractère', 'caractères')}`;
   if (step === 'lire') return `Texte ${text.level} · ${PINYIN_LABELS[text.pinyinMode]}`;
   return `Texte ${text.level}`;
 }

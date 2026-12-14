@@ -9,7 +9,8 @@ import { useCharacterStructure } from '../hooks/useCharacterStructure.js';
 import { getTopLevelComponents } from '../lib/characterDecomposition.js';
 import { isDevMode } from '../config.js';
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
-import { createSessionId, logQuizEvent } from '../lib/quizLog.js';
+import { createSessionId, getProfileEvents, logQuizEvent } from '../lib/quizLog.js';
+import { WRITING_LEVELS, writingStars } from '../lib/trackProgress.js';
 import WordCardPopover from './WordCardPopover.jsx';
 import { useTianzigeGrid } from '../hooks/useTianzigeGrid.js';
 import TianzigeToggle from './TianzigeToggle.jsx';
@@ -138,6 +139,11 @@ export default function WritingPractice({
   standalone = false,
   embedded = false,
   onSuccess,
+  // A track's Écriture (Anna, 2026-12-14): three stars a character, one a
+  // level written without a mistake; a star won moves to the next level
+  // (onChangeLevel), the third to the next character.
+  starFlow = false,
+  onChangeLevel,
 }) {
   const [gridVisible, toggleGrid] = useTianzigeGrid();
   const containerRef = useRef(null);
@@ -210,6 +216,15 @@ export default function WritingPractice({
   );
 
   const handleQuizCompleteRef = useRef(null);
+  // The character's stars (writingStars), and the one being won.
+  const [stars, setStars] = useState(0);
+  const [starBurst, setStarBurst] = useState(0);
+  const starTimerRef = useRef(null);
+  useEffect(() => {
+    setStars(starFlow ? writingStars(targetChar, getProfileEvents(profile?.id)) : 0);
+    setStarBurst(0);
+  }, [starFlow, targetChar, profile?.id]);
+  useEffect(() => () => window.clearTimeout(starTimerRef.current), [targetChar, effectiveMode]);
   // One writing session per visit to this screen, for the results journal.
   const writingSessionIdRef = useRef(createSessionId());
 
@@ -239,6 +254,7 @@ export default function WritingPractice({
 
   const handleQuizComplete = ({ totalMistakes = 0 } = {}) => {
     setQuizActive(false);
+    const levelIndex = WRITING_LEVELS.indexOf(effectiveMode);
     // Every attempt goes to the results journal, passed or not (a star
     // needs at most 2 mistakes).
     logQuizEvent({
@@ -275,6 +291,27 @@ export default function WritingPractice({
 
     setIsCharacterDone(true);
     sayWrittenCharacter();
+    if (starFlow && levelIndex >= 0) {
+      window.clearTimeout(starTimerRef.current);
+      if (totalMistakes === 0) {
+        // The star fills, then the board clears for the next level.
+        setStars((prev) => Math.max(prev, levelIndex + 1));
+        setStarBurst(levelIndex + 1);
+        setFeedback('Bravo ! Étoile gagnée.');
+        sounds.playSuccess();
+        onSuccess?.(totalMistakes);
+        starTimerRef.current = window.setTimeout(() => {
+          setStarBurst(0);
+          if (levelIndex < WRITING_LEVELS.length - 1) onChangeLevel?.(WRITING_LEVELS[levelIndex + 1]);
+          else onNext?.();
+        }, 2200);
+      } else {
+        setFeedback("Presque ! Recommence sans erreur pour gagner l'étoile.");
+        sounds.playError();
+        starTimerRef.current = window.setTimeout(() => setRenderKey((prev) => prev + 1), 2200);
+      }
+      return;
+    }
     if (totalMistakes <= 2) {
       setFeedback('Bravo ! Etoile gagnee.');
       sounds.playSuccess();
@@ -790,7 +827,38 @@ export default function WritingPractice({
               </button>
               {/* The 🔊 moved to the action column (Anna, 2026-12-14). */}
             </div>
+            {starFlow ? (
+              <div className="writing-char-stars" aria-label={`${stars} étoile${stars > 1 ? 's' : ''} sur 3`}>
+                {WRITING_LEVELS.map((level, index) => (
+                  <span key={level} className={index < stars ? 'is-on' : ''} aria-hidden="true">★</span>
+                ))}
+              </div>
+            ) : null}
           </div>
+          {starFlow ? (
+            // The level being written, one star each; a tap goes straight
+            // to a level, difficile included (Anna, 2026-12-14).
+            <div className="writing-levels" role="radiogroup" aria-label="Niveau">
+              {WRITING_LEVELS.map((level, index) => (
+                <button
+                  key={level}
+                  type="button"
+                  role="radio"
+                  aria-checked={level === effectiveMode}
+                  className={`writing-level ui-pressable${level === effectiveMode ? ' is-current' : ''}${index < stars ? ' is-won' : ''}${starBurst === index + 1 ? ' is-bursting' : ''}`}
+                  onClick={() => {
+                    if (level === effectiveMode) return;
+                    sounds.playTap();
+                    window.clearTimeout(starTimerRef.current);
+                    onChangeLevel?.(level);
+                  }}
+                >
+                  <span className="writing-level-star" aria-hidden="true">★</span>
+                  <small>{{ facile: 'Facile', moyen: 'Moyen', difficile: 'Difficile' }[level]}</small>
+                </button>
+              ))}
+            </div>
+          ) : null}
           {isDicteeMode ? (
             // Dictation: what to write, without the character - its meaning
             // and its sound.
@@ -1035,6 +1103,12 @@ export default function WritingPractice({
             ref={ghostContainerRef}
           />
           <div className="writer-box writer-box-large" ref={containerRef} />
+          {starBurst ? (
+            <div className="writing-star-burst" aria-live="polite">
+              <span className="writing-star-burst-star" aria-hidden="true">★</span>
+              <span className="writing-star-burst-label">Bravo !</span>
+            </div>
+          ) : null}
         </div>
 
         <div className="writing-action-buttons">

@@ -46,12 +46,12 @@ function lessonContent(lesson, lessons, words) {
 // quiz modes are offered.
 // trackLevel: opened on the « Évaluation » step of a lesson's track - the
 // series starts at once and its record says which text it was for.
-export default function LessonQuizPage({ lessonId, lessonTitle, allowedTypes, lesson, lessons = [], onOpenExercise, onModeChange, trackLevel = 0, onTrackRewrite = null, onTrackDictation = null, distractorWords = null, meaningOnly = null, ...props }) {
+export default function LessonQuizPage({ lessonId, lessonTitle, allowedTypes, lesson, lessons = [], onOpenExercise, onModeChange, trackLevel = 0, onTrackRewrite = null, onTrackDictation = null, trackCoverage = null, distractorWords = null, meaningOnly = null, ...props }) {
   const sounds = useUiSounds();
   const [mode, setMode] = useState(trackLevel ? 'series' : null);
   const deck = {
     ...lessonDeck({ lessonId, lessonTitle, allowedTypes }),
-    ...(trackLevel ? { trackLevel, onRewrite: onTrackRewrite, onDictation: onTrackDictation, distractorPool: distractorWords } : {}),
+    ...(trackLevel ? { trackLevel, onRewrite: onTrackRewrite, onDictation: onTrackDictation, coverage: trackCoverage, distractorPool: distractorWords } : {}),
     // « À reconnaître » (👁️): meaning only, from the character or the sound.
     ...(meaningOnly?.length ? { typesFor: Object.fromEntries(meaningOnly.map((hanzi) => [hanzi, MEANING_TYPES])) } : {}),
   };

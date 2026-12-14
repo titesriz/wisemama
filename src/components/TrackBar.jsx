@@ -6,6 +6,7 @@ const STEPS = {
   reconnaitre: { icon: '🔍', label: 'Reconnaître' },
   ecriture: { icon: '✏️', label: 'Écriture' },
   evaluation: { icon: '⭐', label: 'Évaluation' },
+  dictee: { icon: '🎧', label: 'Dictée' },
   relire: { icon: '✅', label: 'Relire' },
 };
 

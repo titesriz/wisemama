@@ -35,19 +35,30 @@ const isWriting = (type) => String(type || '').startsWith('writing-') || type ==
 const WRITING_LEVELS = ['facile', 'moyen', 'difficile'];
 
 /**
- * The writing mode of a character in a track's Écriture (Anna,
- * 2026-12-13): the level after the highest one it was written right in -
- * facile first, then moyen, then difficile (and difficile again after).
- * The dictée belongs to the Évaluation, not here.
+ * A character's writing stars, 0 to 3 (Anna, 2026-12-14): one per level -
+ * facile, moyen, difficile - written without a single mistake; a harder
+ * level fills the easier ones too. A dictée written right fills all three.
+ */
+export function writingStars(hanzi, events = []) {
+  return events.reduce((top, event) => {
+    if (!event?.correct || event.hanzi !== hanzi) return top;
+    const type = String(event.questionType || '');
+    if (type === 'writing-dictee' || type === 'dictee-writing') return 3;
+    if (Number(event.mistakes || 0) > 0) return top;
+    return Math.max(top, WRITING_LEVELS.indexOf(type.replace('writing-', '')) + 1);
+  }, 0);
+}
+
+/**
+ * The writing mode of a character in a track's Écriture: the level of its
+ * first empty star - facile first, then moyen, then difficile (and
+ * difficile again once the three are won).
  */
 export function writingModeFor(hanzi, events = []) {
-  const best = events.reduce((top, event) => {
-    if (!event?.correct || event.hanzi !== hanzi) return top;
-    const level = WRITING_LEVELS.indexOf(String(event.questionType || '').replace('writing-', ''));
-    return Math.max(top, level);
-  }, -1);
-  return WRITING_LEVELS[Math.min(WRITING_LEVELS.length - 1, best + 1)];
+  return WRITING_LEVELS[Math.min(WRITING_LEVELS.length - 1, writingStars(hanzi, events))];
 }
+
+export { WRITING_LEVELS };
 
 // An Évaluation counts when 4 answers out of 5 (80 %) are right.
 export const PASS_RATIO = 0.8;
@@ -135,6 +146,8 @@ export function stepsDone(entry, data = {}) {
       && ((entry?.toWrite || []).length > 0 || (entry?.steps || []).includes('ecriture')),
     evaluation: (entry?.evaluation || []).length > 0
       && evaluationCovered(entry, data.seriesRecords).length === entry.evaluation.length,
+    // Every character « à écrire » written right in a dictée.
+    dictee: charsOf(entry?.toWrite).length > 0 && charsOf(entry?.toWrite).every((hanzi) => events.some((event) => event?.correct && event.hanzi === hanzi && /^(writing-dictee|dictee-writing)$/.test(String(event.questionType || '')))),
     relire: events.some((event) => event?.questionType === 'text-reading' && Number(event.level) === level && event.correct),
   };
 }
@@ -155,7 +168,8 @@ export function trackProgress(track = [], data = {}) {
     const withSteps = { ...entry, steps };
     const done = stepsDone(withSteps, { ...data, visits: data.visits?.[entry.level], review });
     const covered = evaluationCovered(entry, data.seriesRecords).length;
-    const complete = steps.includes('evaluation') ? done.evaluation : done.relire;
+    // With a Dictée, the text needs it too (Anna, 2026-12-14).
+    const complete = steps.includes('evaluation') ? done.evaluation && (!steps.includes('dictee') || done.dictee) : done.relire;
     return { ...withSteps, done, covered, review, complete };
   });
   const current = texts.findIndex((text) => !text.complete);

@@ -771,3 +771,33 @@
   hyphens: auto;
   line-height: 1.15;
 }
+
+/* « Mots validés 9/14 »: the text's words covered by passed Évaluations. */
+.series-coverage {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 420px;
+  font-size: 0.85rem;
+  color: var(--text-soft);
+}
+.series-coverage-label { font-weight: 700; white-space: nowrap; }
+.series-coverage-track {
+  flex: 1 1 auto;
+  height: 10px;
+  border-radius: 999px;
+  background: #e8ecff;
+  overflow: hidden;
+}
+.series-coverage-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--wm-color-success, #00b894);
+  transition: width 0.4s ease-out;
+}
+.series-coverage-count {
+  color: var(--accent-indigo, #1f2a5a);
+  font-variant-numeric: tabular-nums;
+}

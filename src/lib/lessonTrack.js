@@ -10,6 +10,9 @@
  *                 characters, and words when marked ✏️ (written character
  *                 by character)
  *   evaluation    on everything learned so far in the lesson
+ *   dictee        the text's characters « à écrire », written from their
+ *                 sound (Anna, 2026-12-14: its own step, not a mode of the
+ *                 Évaluation, so the child's flow is not cut)
  *   relire        read the text again, then « Je sais lire sans pinyin »
  *
  * (No « vocabulaire » step since 2026-12-13: the text's page already shows
@@ -30,7 +33,7 @@ import { levelTexts } from './lessonLevels.js';
 
 // fiches = « Flashcards » (face up), then reconnaitre = « Reconnaître »
 // (face down) - Anna, 2026-12-13.
-export const TRACK_STEPS = ['lire', 'fiches', 'reconnaitre', 'ecriture', 'evaluation', 'relire'];
+export const TRACK_STEPS = ['lire', 'fiches', 'reconnaitre', 'ecriture', 'evaluation', 'dictee', 'relire'];
 const LEARNING_STEPS = new Set(['fiches', 'reconnaitre', 'ecriture']);
 
 const HAN = /[㐀-鿿豈-﫿]/u;
@@ -113,7 +116,7 @@ export function lessonTrack(lesson, options = {}) {
       levels,
       evaluation: [...learned],
       steps: TRACK_STEPS.filter((step) => {
-        if (step === 'ecriture') return writing;
+        if (step === 'ecriture' || step === 'dictee') return writing;
         if (step === 'evaluation') return learned.length > 0;
         return somethingNew || !LEARNING_STEPS.has(step);
       }),

@@ -6681,3 +6681,83 @@ body {
   opacity: 1;
 }
 .module-hanzi-compound > .char-gloss:hover { background: none; }
+
+/* A track's Écriture (Anna, 2026-12-14): three stars a character, one a
+   level written without a mistake. Under the character, the stars won; next
+   to it, the three levels (the current one framed), tapped to change. */
+.writing-char-stars {
+  display: flex;
+  gap: 2px;
+  font-size: 18px;
+  line-height: 1;
+  color: #dfe6e9;
+}
+.writing-char-stars .is-on { color: #f9b916; }
+.writing-levels {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+.writing-level {
+  width: 64px;
+  border: 2px solid #e7ebf2;
+  border-radius: 14px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 2px;
+  cursor: pointer;
+  color: #636e72;
+}
+.writing-level small { font-size: 11px; font-weight: 700; }
+.writing-level-star { font-size: 28px; line-height: 1; color: #dfe6e9; }
+.writing-level.is-won .writing-level-star { color: #f9b916; }
+.writing-level.is-current { border-color: #ff6b6b; background: #fff5f5; color: #d63031; }
+.writing-level.is-bursting .writing-level-star { animation: writing-star-pop 0.6s ease-out; }
+@keyframes writing-star-pop {
+  0% { transform: scale(0.4); }
+  60% { transform: scale(1.5); }
+  100% { transform: scale(1); }
+}
+/* « Bravo » : a big star over the board, then it clears. */
+.writing-star-burst {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.55);
+  border-radius: inherit;
+}
+.writing-star-burst-star {
+  font-size: min(160px, 40cqmin, 38vmin);
+  line-height: 1;
+  color: #f9b916;
+  text-shadow: 0 4px 18px rgba(249, 185, 22, 0.45);
+  animation: writing-star-in 0.7s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.writing-star-burst-label {
+  font-size: 28px;
+  font-weight: 800;
+  color: #d63031;
+}
+@keyframes writing-star-in {
+  0% { transform: scale(0) rotate(-120deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .writing-star-burst-star, .writing-level.is-bursting .writing-level-star { animation: none; }
+}
+@media (max-width: 480px) {
+  .writing-level { width: 48px; padding: 4px 1px; border-radius: 12px; }
+  .writing-level-star { font-size: 22px; }
+  .writing-level small { font-size: 9px; }
+}

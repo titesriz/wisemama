@@ -90,7 +90,7 @@ import NumbersLadderPage from './components/NumbersLadderPage.jsx';
 import PlaneGamePage from './components/PlaneGamePage.jsx';
 import { getLessonsByOrder } from './utils/lessons/lessonOrder.js';
 import { lessonTrack } from './lib/lessonTrack.js';
-import { charsOf, lessonRecap, nextEvaluationItems, stepScope, trackProgress, writingModeFor } from './lib/trackProgress.js';
+import { charsOf, evaluationCovered, lessonRecap, nextEvaluationItems, stepScope, trackProgress, writingModeFor } from './lib/trackProgress.js';
 import { getTrackVisits, recordTrackVisit } from './lib/trackVisits.js';
 import { entryStatus, proofsFromEvents } from './lib/acquisition.js';
 import { getDeckEvents, getProfileEvents, lastFlashcardMarks, logQuizEvent } from './lib/quizLog.js';
@@ -551,10 +551,9 @@ export default function App() {
       goToStepAfterTrackScope();
       return;
     }
-    // The Évaluation's dictée done: back to the Évaluation.
+    // The Dictée step done: on to the next step.
     if (trackScope?.kind === 'dictee' && trackScope.lessonId === activeLessonId) {
-      const lesson = lessonOptions.find((entry) => entry.id === trackScope.lessonId);
-      trackContextFor(lesson)?.openStep(trackScope.level, 'evaluation');
+      goToStepAfterTrackScope();
       return;
     }
     const currentIndex = lessonOptions.findIndex((l) => l.id === activeLessonId);
@@ -1184,6 +1183,16 @@ export default function App() {
         setEnteredApp(false);
         return;
       }
+      // « 🎧 Dictée » (Anna, 2026-12-14: a step of its own): the text's
+      // characters « à écrire », written from their sound, shuffled.
+      if (step === 'dictee') {
+        const chars = new Set(charsOf(text.toWrite || []));
+        const ids = (lessonForText.cards || []).filter((card) => card && chars.has(card.hanzi)).map((card) => card.id);
+        if (!ids.length) return;
+        setTrackScope({ lessonId: lessonForText.id, level, kind: 'dictee', hanzi: [...chars] });
+        startJourneyFromLessonText([...ids].sort(() => Math.random() - 0.5), 'dictee', lessonForText.id);
+        return;
+      }
       if (step === 'ecriture') {
         setTrackScope({ lessonId: lessonForText.id, level, kind: 'ecriture', hanzi: scope.ecriture });
         setStandaloneView(STANDALONE_VIEW.LESSON_WRITING_SETUP);
@@ -1203,7 +1212,9 @@ export default function App() {
         ...track.flatMap((entry) => Object.keys(entry.levels).filter((key) => entry.levels[key] === 'reconnaitre')),
         ...earlier.filter((item) => item.level === 'reconnaitre').map((item) => item.hanzi),
       ]);
-      setTrackScope({ lessonId: lessonForText.id, level, kind: 'evaluation', hanzi, review: earlier.filter((item) => hanzi.includes(item.hanzi)), meaningOnly: hanzi.filter((item) => recognize.has(item)) });
+      // The text's words validated so far, for its counter (Anna, 2026-12-14).
+      const coverage = { covered: evaluationCovered(text, seriesRecords), total: text?.evaluation || [] };
+      setTrackScope({ lessonId: lessonForText.id, level, kind: 'evaluation', hanzi, coverage, review: earlier.filter((item) => hanzi.includes(item.hanzi)), meaningOnly: hanzi.filter((item) => recognize.has(item)) });
       setLessonEvalFrom('');
       setQuizAllowedTypes(null);
       setLessonQuizResetKey((prev) => prev + 1);
@@ -1459,6 +1470,12 @@ export default function App() {
   }, [journeyModes, lessonJourneyPosition]);
 
   const switchLessonWritingMode = (mode) => {
+    // A track's Écriture: only this character changes level (its stars).
+    if (journeyModes) {
+      setJourneyModes((prev) => prev.map((entry, index) => (index === lessonJourneyPosition ? mode : entry)));
+      setShowWritingModeSwitcher(false);
+      return;
+    }
     setJourneyModes(null);
     setLessonWritingMode(mode);
     setWritingDifficulty(WRITING_MODE_DIFFICULTY[mode] || 1);
@@ -2337,6 +2354,8 @@ export default function App() {
         onPrev={returnToLessonText ? goPrevInLessonJourney : goPrev}
         onNext={returnToLessonText ? goNextInLessonJourney : goNext}
         onSuccess={handleWritingSuccess}
+        starFlow={Boolean(returnToLessonText && journeyModes)}
+        onChangeLevel={switchLessonWritingMode}
         onSessionComplete={handleWritingSessionComplete}
         onJourneyRestart={() => {
           setLessonJourneyPosition(0);
@@ -2602,6 +2621,7 @@ export default function App() {
       <LessonQuizPage
         key={`${activeLesson?.id || 'none'}:${quizAllowedTypes ? quizAllowedTypes.join(',') : 'all'}:${lessonQuizResetKey}:${quizScope?.level || 0}`}
         trackLevel={quizScope?.level || 0}
+        trackCoverage={quizScope?.coverage || null}
         // A failed Évaluation: back to the fiches of what it missed (the
         // track reads the record just logged).
         onTrackRewrite={quizScope ? () => goToTrackStep(activeLesson.id, quizScope.level, 'fiches') : null}
@@ -2624,18 +2644,7 @@ export default function App() {
         // The wrong answers come from the whole lesson, not only the items asked.
         distractorWords={quizScopeSet ? lessonAllWords : null}
         meaningOnly={quizScope?.meaningOnly || null}
-        // « 🎧 Dictée », the Évaluation's other mode: the text's characters
-        // written from their sound, in a shuffled order (Anna, 2026-12-12).
-        onTrackDictation={quizScope ? () => {
-          const text = lessonTrack(activeLesson, trackOptions(activeLesson, getPacks().find((pack) => pack.id === activeLesson.packId)))
-            .find((entry) => entry.level === quizScope.level);
-          const chars = new Set(charsOf(text?.toWrite || []));
-          const ids = (activeLesson.cards || []).filter((card) => card && chars.has(card.hanzi)).map((card) => card.id);
-          if (!ids.length) return;
-          setTrackScope({ lessonId: activeLesson.id, level: quizScope.level, kind: 'dictee', hanzi: [...chars] });
-          setLessonTextLessonId(activeLesson.id);
-          startJourneyFromLessonText([...ids].sort(() => Math.random() - 0.5), 'dictee', activeLesson.id);
-        } : null}
+        // The Dictée is its own step now (2026-12-14): no mode switch here.
         allowedTypes={quizAllowedTypes || undefined}
         onOpenExercise={(intent) => {
           setLessonEvalFrom(activeLesson?.id || '');

@@ -25,6 +25,8 @@ export default function WritingOnlyPage({
   onSuccess,
   onJourneyRestart,
   onSessionComplete,
+  starFlow = false,
+  onChangeLevel,
 }) {
   const [showEndScreen, setShowEndScreen] = useState(false);
 
@@ -82,6 +84,8 @@ export default function WritingOnlyPage({
         shellHeader={shellHeader}
         standalone
         onSuccess={onSuccess}
+        starFlow={starFlow}
+        onChangeLevel={onChangeLevel}
       />
     </section>
   );

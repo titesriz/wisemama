@@ -164,6 +164,28 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
     window.scrollTo?.({ top: 0 });
   };
 
+  // The text's words validated (Anna, 2026-12-14): « 9/14 » - each word
+  // answered right in a passed Évaluation (trackProgress.evaluationCovered);
+  // after the correction, with this one's.
+  const coverage = deck.coverage?.total?.length ? deck.coverage : null;
+  const coveredNow = (() => {
+    if (!coverage) return 0;
+    const covered = new Set(coverage.covered);
+    if (grade && grade.total && grade.correct / grade.total >= 0.8) {
+      grade.items.forEach((item) => { if (item.correct) covered.add(item.round.correctWord.hanzi); });
+    }
+    return coverage.total.filter((hanzi) => covered.has(hanzi)).length;
+  })();
+  const coverageBar = coverage ? (
+    <div className="series-coverage" aria-label={`Mots validés : ${coveredNow} sur ${coverage.total.length}`}>
+      <span className="series-coverage-label">Mots validés</span>
+      <span className="series-coverage-track" aria-hidden="true">
+        <span className="series-coverage-fill" style={{ width: `${(100 * coveredNow) / coverage.total.length}%` }} />
+      </span>
+      <strong className="series-coverage-count">{coveredNow}/{coverage.total.length}</strong>
+    </div>
+  ) : null;
+
   const optionLabel = (option, type) => (answerOf(type) === 'translation' ? option.french : convert(option.hanzi));
 
   // One size for every character of a question: the room of its longest
@@ -216,6 +238,7 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
         <div className="series-body">
           <p className="series-title">Correction</p>
           <p className="lesson-quiz-results-score">{grade.correct}/{grade.total}</p>
+          {coverageBar}
           <ol className="series-list">
             {grade.items.map((item) => {
               const word = item.round.correctWord;
@@ -264,6 +287,7 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
     <section className="writing-screen module-screen lesson-quiz-screen series-screen series-single series-stack" aria-label={deck.ariaLabel}>
       <div className="series-body">
         <p className="series-title">Question {current + 1}/{total}</p>
+        {coverageBar}
         {/* The Évaluation's two modes; offered until the first answer. */}
         {deck.onDictation && answered === 0 ? (
           <div className="series-modes" role="group" aria-label="Mode d'évaluation">
