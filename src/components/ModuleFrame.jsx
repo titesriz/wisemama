@@ -341,7 +341,9 @@ export default function ModuleFrame({
     setDecomposing(false);
     setUncovered({});
     setHeardSound(false);
-  }, [currentId]);
+    // A new round too: a fiche « à revoir » comes back with its « ? »
+    // covered, even the same one (it looped, Anna 2026-12-14).
+  }, [currentId, queue]);
   const toggleTool = (tool) => {
     sounds.playTap();
     setCardTool((current) => (current === tool ? null : tool));
