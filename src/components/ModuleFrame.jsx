@@ -24,7 +24,8 @@ const READ_MODES = [
   { id: 'pinyin', label: 'Lire : pinyin' },
 ];
 const READ_MODE_KEY = 'wisemama-read-aloud-mode';
-const AUTO_PLAY_KEY = 'wisemama-card-autoplay';
+// v2: « Son » on by default (Anna, 2026-12-14); off only once turned off.
+const AUTO_PLAY_KEY = 'wisemama-card-autoplay-v2';
 
 function loadReadMode() {
   try {
@@ -85,9 +86,9 @@ export default function ModuleFrame({
   // « Son »: every card landed on is read; the choice is kept (Anna, 2026-12-12).
   const [autoPlay, setAutoPlay] = useState(() => {
     try {
-      return localStorage.getItem(AUTO_PLAY_KEY) === 'on';
+      return localStorage.getItem(AUTO_PLAY_KEY) !== 'off';
     } catch {
-      return false;
+      return true;
     }
   });
   const autoPlayRef = useRef(false);
@@ -312,15 +313,20 @@ export default function ModuleFrame({
   // The fiche's tools (Anna, 2026-12-13): 'radical' or 'traits' drawn in
   // place of the character, « Décomposer » as a card over the fiche.
   const [cardTool, setCardTool] = useState(null);
-  // « Reconnaître »: up to 3 hints - the meaning, the pinyin, the sound;
-  // one used and the card is « à revoir » (Anna, 2026-12-13).
-  const [hintLevel, setHintLevel] = useState(0);
-  const hintUsed = recognizing && hintLevel > 0;
-  const nextHint = () => {
-    const level = Math.min(3, hintLevel + 1);
-    if (level === 3) playCardAudio();
+  // « Reconnaître » (Anna, 2026-12-14): the pinyin, the French and the
+  // English each under a « ? » the child taps to uncover; the sound too
+  // (🔊). Any of them used and the card is « à revoir »; the three
+  // uncovered and the card counts as turned over.
+  const [uncovered, setUncovered] = useState({});
+  const [heardSound, setHeardSound] = useState(false);
+  const hintLevel = Object.keys(uncovered).length;
+  const hintUsed = recognizing && (hintLevel > 0 || heardSound);
+  const uncover = (part) => {
+    if (uncovered[part]) return;
+    const next = { ...uncovered, [part]: true };
+    setUncovered(next);
+    if (Object.keys(next).length >= 3) flipCard();
     else sounds.playTap();
-    setHintLevel(level);
   };
   // The end of a round keeps the fiche's size (Anna, 2026-12-13).
   const sectionRef = useRef(null);
@@ -333,7 +339,8 @@ export default function ModuleFrame({
   useEffect(() => {
     setCardTool(null);
     setDecomposing(false);
-    setHintLevel(0);
+    setUncovered({});
+    setHeardSound(false);
   }, [currentId]);
   const toggleTool = (tool) => {
     sounds.playTap();
@@ -429,9 +436,8 @@ export default function ModuleFrame({
       <button
         type="button"
         className={`module-pinyin-large module-tap-sound${mask?.pinyin ? ' is-masked' : ''}`}
-        onClick={mask?.pinyin ? undefined : playCardAudio}
-        aria-hidden={mask?.pinyin || undefined}
-        tabIndex={mask?.pinyin ? -1 : undefined}
+        onClick={mask?.pinyin ? () => uncover('pinyin') : playCardAudio}
+        aria-label={mask?.pinyin ? 'Montrer le pinyin' : undefined}
       >
         {Array.from(currentWord?.hanzi || '').length > 1
           ? wordPinyinInContext(currentWord.hanzi, currentWord.pinyin)
@@ -450,7 +456,24 @@ export default function ModuleFrame({
         <p className="module-other-readings module-other-readings-empty" aria-hidden="true">&nbsp;</p>
       )}
       {currentWord?.hanzi ? (
-        <div className={`card-tools${mask ? ' is-masked-tools' : ''}`} role="group" aria-label="Outils de la fiche" aria-hidden={mask ? true : undefined}>
+        <div className={`card-tools${mask ? ' is-masked-tools' : ''}`} role="group" aria-label="Outils de la fiche">
+          {/* « Son », first and round (Anna, 2026-12-14): on, every card
+              landed on is read. In Reconnaître it plays the sound, a hint. */}
+          {mask ? (
+            <button type="button" className="card-tool card-tool-sound ui-pressable" onClick={() => { setHeardSound(true); playCardAudio(); }} aria-label="Écouter (indice)">
+              <span aria-hidden="true">🔊</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={`card-tool card-tool-sound ui-pressable${autoPlay ? ' is-on' : ''}`}
+              onClick={toggleAutoPlay}
+              aria-pressed={autoPlay}
+              aria-label={autoPlay ? 'Son activé' : 'Son coupé'}
+            >
+              <span aria-hidden="true">{autoPlay ? '🔊' : '🔇'}</span>
+            </button>
+          )}
           <button type="button" className={`card-tool ui-pressable${cardTool === 'radical' ? ' is-on' : ''}`} onClick={() => toggleTool('radical')} aria-pressed={cardTool === 'radical'} aria-label="Allumer le radical">
             <span className="card-tool-radical-glyph" aria-hidden="true">部</span>
           </button>
@@ -495,42 +518,34 @@ export default function ModuleFrame({
           <button
             type="button"
             className={`module-translation-box module-tap-sound${mask?.french ? ' is-masked' : ''}`}
-            onClick={() => speakText(currentWord?.french, 'fr')}
-            disabled={!currentWord?.french || mask?.french}
+            onClick={mask?.french ? () => uncover('french') : () => speakText(currentWord?.french, 'fr')}
+            disabled={!currentWord?.french}
+            aria-label={mask?.french ? 'Montrer le français' : undefined}
           >
             {currentWord?.french || 'Traduction a venir'}
           </button>
         </div>
-        {mask?.hint ? (
-          // Reconnaître: the hint takes the English line (Anna, 2026-12-13).
-          <div className="module-translation-row">
-            <button type="button" className="module-translation-box module-hint-in-row ui-pressable" onClick={mask.hint.onClick}>
-              {mask.hint.label}
-            </button>
-          </div>
-        ) : (
         <div className="module-translation-row">
           <span className="module-translation-flag" aria-hidden="true">🇬🇧</span>
           <button
             type="button"
             className={`module-translation-box module-tap-sound${mask?.english ? ' is-masked' : ''}`}
-            onClick={() => speakText(currentWord?.english, 'en')}
-            disabled={!currentWord?.english || mask?.english}
+            onClick={mask?.english ? () => uncover('english') : () => speakText(currentWord?.english, 'en')}
+            disabled={!currentWord?.english}
+            aria-label={mask?.english ? "Montrer l'anglais" : undefined}
           >
             {currentWord?.english || ''}
           </button>
         </div>
-        )}
       </div>
     </div>
   );
   const faceUpCenter = renderFiche();
   const recognizeMask = {
-    french: hintLevel < 1,
-    pinyin: hintLevel < 2,
-    english: true,
-    hint: { label: ['💡 Indice : le sens', '💡 Indice : le pinyin', '🔊 Indice : le son', '🔊 Réécouter'][hintLevel], onClick: nextHint },
-    note: hintUsed ? 'Indice utilisé : cette fiche sera à revoir.' : 'Dis le son et le sens, puis retourne la carte.',
+    french: !uncovered.french,
+    pinyin: !uncovered.pinyin,
+    english: !uncovered.english,
+    note: hintUsed ? 'Indice utilisé : cette fiche sera à revoir.' : 'Dis le son et le sens. Touche un « ? » pour un indice.',
   };
 
   return (
@@ -626,18 +641,7 @@ export default function ModuleFrame({
         {!isComplete && !passEnd && queue.length ? (
           <div className="module-progress-counter">{position + 1}/{queue.length}</div>
         ) : null}
-        <div className="writing-sound-controls">
-          <button
-            type="button"
-            className={`writing-sound-btn ui-pressable ${autoPlay ? 'active' : ''}`}
-            onClick={toggleAutoPlay}
-            disabled={faceDown || (!audioSrc && !currentWord?.hanzi)}
-            aria-pressed={autoPlay}
-          >
-            Son
-            <span className="writing-sound-btn-tick" aria-hidden="true">{autoPlay ? '🔈' : '🔇'}</span>
-          </button>
-        </div>
+        {/* « Son » moved to the fiche's tools column (Anna, 2026-12-14). */}
         {audioSrc ? <audio ref={audioRef} src={audioSrc} preload="auto" /> : null}
       </div>
 
@@ -759,18 +763,6 @@ export default function ModuleFrame({
                   <CardStrokes key={`${currentId}-static`} hanzi={currentWord?.hanzi || ''} mode="static" />
                 </div>
               )}
-              {recognizing ? (
-                <div className="card-hint">
-                  <p className="card-hint-lines" aria-live="polite">
-                    {hintLevel >= 1 ? <span>{currentWord?.french || currentWord?.english || '—'}</span> : null}
-                    {hintLevel >= 2 ? <span className="card-hint-pinyin">{formatPinyinDisplay(currentWord?.pinyin || '')}</span> : null}
-                    {hintLevel === 0 ? <span className="card-hint-empty">&nbsp;</span> : null}
-                  </p>
-                  <button type="button" className="card-hint-btn ui-pressable" onClick={nextHint}>
-                    {['💡 Indice : le sens', '💡 Indice : le pinyin', '🔊 Indice : le son', '🔊 Réécouter'][hintLevel]}
-                  </button>
-                </div>
-              ) : null}
               </div>
               {/* The face-up card, hidden, under the face-down one: both
                   faces take the same height (Anna, 2026-12-13). */}

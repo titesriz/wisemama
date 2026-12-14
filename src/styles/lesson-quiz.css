@@ -708,3 +708,66 @@
 .series-single .series-option.series-option-hanzi { padding: 0; }
 /* Chosen: the square turns indigo, the drawn character white. */
 .series-option.selected .stroke-figure-on { fill: #fff; }
+
+/* The questions one under the other (Anna, 2026-12-14): half a screen
+   each, the scroll stopping with a card in the middle; the question
+   square beside the four answers. */
+.series-stack .series-scroller {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 2px;
+  box-sizing: border-box;
+}
+.series-stack .series-scroller > .series-item {
+  flex: none;
+  width: 100%;
+  max-width: 760px !important;
+  /* Two a screen; on a small phone, one (its squares stay big enough). */
+  height: max(calc(50cqh - 10px), min(calc(100cqh - 16px), 360px));
+  scroll-snap-align: center;
+  animation: none;
+  box-sizing: border-box;
+}
+.series-stack .series-item-current {
+  box-shadow: 0 4px 14px rgba(31, 42, 90, 0.16);
+}
+.series-stack .series-question {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.series-stack .series-number {
+  font-weight: 800;
+  color: var(--accent-indigo, #1f2a5a);
+}
+.series-stack .series-options-box.has-prompt .series-prompt-layout {
+  --sq: min(calc((100cqw - 24px) / 3), calc((100cqh - 12px) / 2), 210px);
+  flex-direction: row;
+}
+.series-stack .series-end {
+  flex: none;
+  min-height: calc(30cqh);
+  scroll-snap-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+/* A meaning answer: whole words, smaller in a small square. */
+.series-stack .series-option.series-option-text {
+  font-size: clamp(0.72rem, calc(var(--sq) * 0.15), 1.3rem);
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: auto;
+  line-height: 1.15;
+}

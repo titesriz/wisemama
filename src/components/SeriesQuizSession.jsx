@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import '../styles/lesson-track.css';
 import { useExerciseInProgress } from '../hooks/useExerciseInProgress.js';
-import { useSwipeNav } from '../hooks/useSwipeNav.js';
 import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 import { useUiSounds } from '../hooks/useUiSounds.js';
 import { speakHanzi } from '../lib/ttsFallback.js';
@@ -24,9 +23,10 @@ import {
 import { logSeriesRecord } from '../lib/seriesLog.js';
 
 /**
- * "Évaluation en série": the questions of a deck, one per screen. The child
- * swipes (or taps the dots) between them, answers in any order, can change
- * an answer, and taps « Valider » on the last one;
+ * "Évaluation en série": the questions of a deck, one under the other, two
+ * cards a screen, the one in the middle snapped to the centre (Anna,
+ * 2026-12-14). The child scrolls (or taps the dots), answers in any order,
+ * can change an answer, and taps « Valider » under the last one;
  * only then comes the correction, question by question. No hints: it is an
  * evaluation. Each answer goes to the quiz journal (quizLog.js) like in the
  * quiz, plus one short record of the whole evaluation (seriesLog.js).
@@ -50,10 +50,17 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
   // « As-tu relu ? » before the correction: Eli does well when she must
   // reread (Anna's test, 2026-12-09).
   const [askReread, setAskReread] = useState(false);
-  // One question per screen (Anna's iPad test, 2026-12-12).
+  // The question in the middle of the list (its dot is marked).
   const [current, setCurrent] = useState(0);
   const advanceRef = useRef(null);
-  useEffect(() => () => clearTimeout(advanceRef.current), []);
+  const scrollerRef = useRef(null);
+  const itemRefs = useRef([]);
+  const endRef = useRef(null);
+  const scrollFrameRef = useRef(0);
+  useEffect(() => () => {
+    clearTimeout(advanceRef.current);
+    cancelAnimationFrame(scrollFrameRef.current);
+  }, []);
 
   const total = series.rounds.length;
   // The characters asked and answered are drawn: their strokes load at once.
@@ -63,11 +70,34 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
   const answered = countAnswered(answers, total);
   useExerciseInProgress(answered > 0 && !grade);
   const missing = total - answered;
+  const centre = (element) => element?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
   const goTo = (index) => {
     clearTimeout(advanceRef.current);
-    setCurrent(Math.max(0, Math.min(total - 1, index)));
+    const target = Math.max(0, Math.min(total - 1, index));
+    setCurrent(target);
+    centre(itemRefs.current[target]);
   };
-  const swipe = useSwipeNav(() => goTo(current - 1), () => goTo(current + 1));
+  // Which card is in the middle, as the list scrolls.
+  const onScroll = () => {
+    cancelAnimationFrame(scrollFrameRef.current);
+    scrollFrameRef.current = requestAnimationFrame(() => {
+      const box = scrollerRef.current?.getBoundingClientRect();
+      if (!box) return;
+      const middle = box.top + box.height / 2;
+      let best = 0;
+      let bestDistance = Infinity;
+      itemRefs.current.forEach((element, index) => {
+        if (!element) return;
+        const rect = element.getBoundingClientRect();
+        const distance = Math.abs(rect.top + rect.height / 2 - middle);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = index;
+        }
+      });
+      setCurrent(best);
+    });
+  };
 
   if (words.length < (deck.minWords || 1)) {
     return <p className="empty">{deck.emptyMessage}</p>;
@@ -82,8 +112,9 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
     // Every answer moves on by itself to the next question without one
     // (Anna, 2026-12-13: no « Suivante » to tap); all answered: stay, Valider.
     clearTimeout(advanceRef.current);
+    // All answered: down to « Valider ».
     const next = nextUnanswered(nextAnswers, total, index);
-    if (next !== null) advanceRef.current = setTimeout(() => setCurrent(next), 450);
+    advanceRef.current = setTimeout(() => (next !== null ? goTo(next) : centre(endRef.current)), 450);
   };
 
   const validate = () => {
@@ -91,7 +122,7 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
       sounds.playTap();
       setConfirmMissing(true);
       const firstMissing = series.rounds.findIndex((_, index) => answers.chosen[index] === undefined);
-      if (firstMissing >= 0) setCurrent(firstMissing);
+      if (firstMissing >= 0) goTo(firstMissing);
       return;
     }
     if (!askReread) {
@@ -129,6 +160,7 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
     setConfirmMissing(false);
     setAskReread(false);
     setCurrent(0);
+    scrollerRef.current?.scrollTo?.({ top: 0 });
     window.scrollTo?.({ top: 0 });
   };
 
@@ -228,12 +260,8 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
     );
   }
 
-  const round = series.rounds[current];
-  const type = round?.questionType;
-  const isText = answerOf(type) === 'translation';
-  const isLast = current === total - 1;
   return (
-    <section className="writing-screen module-screen lesson-quiz-screen series-screen series-single" aria-label={deck.ariaLabel} {...swipe}>
+    <section className="writing-screen module-screen lesson-quiz-screen series-screen series-single series-stack" aria-label={deck.ariaLabel}>
       <div className="series-body">
         <p className="series-title">Question {current + 1}/{total}</p>
         {/* The Évaluation's two modes; offered until the first answer. */}
@@ -257,17 +285,27 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
             </button>
           ))}
         </div>
-        {round ? (
-          <div key={current} className={`series-item ${answers.chosen[current] !== undefined ? 'series-item-done' : ''}`}>
-            <p className="series-question">{promptFor(deck, type, round.correctWord)}</p>
-            {/* The squares take the room left on screen (lesson-quiz.css);
-                the question is one more square, above them (Anna, 2026-12-13). */}
+        {/* The questions one under the other, half a screen each; the
+            scroll stops with a card in the middle (Anna, 2026-12-14). */}
+        <div className="series-scroller" ref={scrollerRef} onScroll={onScroll}>
+        {series.rounds.map((round, index) => {
+          const type = round.questionType;
+          const isText = answerOf(type) === 'translation';
+          return (
+          <div
+            key={index}
+            ref={(element) => { itemRefs.current[index] = element; }}
+            className={`series-item ${answers.chosen[index] !== undefined ? 'series-item-done' : ''} ${index === current ? 'series-item-current' : ''}`}
+          >
+            <p className="series-question"><span className="series-number">{index + 1}/{total}</span> {promptFor(deck, type, round.correctWord)}</p>
+            {/* The question is a square as big as an answer, beside the
+                four (lesson-quiz.css). */}
             <div className="series-options-box has-prompt">
             <div className="series-prompt-layout">
             {renderPrompt(round)}
-            <div className="series-options" role="radiogroup" aria-label={`Question ${current + 1}`}>
+            <div className="series-options" role="radiogroup" aria-label={`Question ${index + 1}`}>
               {round.options.map((option) => {
-                const selected = answers.chosen[current] === option.id;
+                const selected = answers.chosen[index] === option.id;
                 return (
                   <button
                     key={option.id}
@@ -276,7 +314,7 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
                     aria-checked={selected}
                     className={`series-option ${isText ? 'series-option-text' : 'series-option-hanzi'} ui-pressable ${selected ? 'selected' : ''}`}
                     style={isText ? undefined : { '--len': Array.from(optionLabel(option, type)).length }}
-                    onClick={() => choose(current, option.id)}
+                    onClick={() => choose(index, option.id)}
                   >
                     {/* A character answer is drawn as on its fiche (Anna,
                         2026-12-13: the same glyph everywhere). */}
@@ -292,9 +330,11 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
             </div>
             </div>
           </div>
-        ) : null}
-        {/* No « Précédente / Suivante » (Anna, 2026-12-13): an answer moves
-            on by itself; the dots and a swipe go back to a question. */}
+          );
+        })}
+        <div className="series-end" ref={endRef}>
+        {/* No « Précédente / Suivante » (Anna, 2026-12-13): an answer
+            scrolls on by itself; « Valider » waits under the last one. */}
         {confirmMissing ? (
           <p className="series-missing">
             {missing === 1 ? 'Il reste 1 question sans réponse.' : `Il reste ${missing} questions sans réponse.`}
@@ -320,11 +360,13 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
               </button>
             </div>
           </div>
-        ) : isLast || answered === total || confirmMissing ? (
+        ) : (
           <button type="button" className="button series-validate" onClick={validate}>
             {confirmMissing ? 'Valider quand même' : 'Valider'}
           </button>
-        ) : null}
+        )}
+        </div>
+        </div>
       </div>
     </section>
   );

@@ -788,15 +788,7 @@ export default function WritingPractice({
                   <span className="writing-char-reveal-label">Voir le caractere</span>
                 )}
               </button>
-              <button
-                type="button"
-                className="writing-char-reveal-sound ui-pressable"
-                onClick={playCardAudio}
-                disabled={!audioSrc && !targetChar}
-                aria-label="Ecouter le son"
-              >
-                🔊
-              </button>
+              {/* The 🔊 moved to the action column (Anna, 2026-12-14). */}
             </div>
           </div>
           {isDicteeMode ? (
@@ -1046,6 +1038,16 @@ export default function WritingPractice({
         </div>
 
         <div className="writing-action-buttons">
+          {/* « Son » above the grid button, easy to tap (Anna, 2026-12-14). */}
+          <button
+            type="button"
+            className="writing-action-btn writing-action-sound ui-pressable"
+            onClick={playCardAudio}
+            disabled={!audioSrc && !targetChar}
+          >
+            <span aria-hidden="true">🔊</span>
+            <small>Son</small>
+          </button>
           <TianzigeToggle visible={gridVisible} onToggle={toggleGrid} variant="action" />
           {showGuideAndAnimate ? (
           <button type="button" className="writing-action-btn ui-pressable" onClick={showStrokeOrder}>
