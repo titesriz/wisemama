@@ -828,37 +828,32 @@ export default function WritingPractice({
               {/* The 🔊 moved to the action column (Anna, 2026-12-14). */}
             </div>
             {starFlow ? (
-              <div className="writing-char-stars" aria-label={`${stars} étoile${stars > 1 ? 's' : ''} sur 3`}>
+              // Its three stars, one a level (Anna, 2026-12-14), are also the
+              // level picker: the current one ringed, a tap goes straight to
+              // a level (difficile included). One small row, so the strokes
+              // keep their room on a phone.
+              <div className="writing-char-stars" role="radiogroup" aria-label={`Niveau, ${stars} étoile${stars > 1 ? 's' : ''} sur 3`}>
                 {WRITING_LEVELS.map((level, index) => (
-                  <span key={level} className={index < stars ? 'is-on' : ''} aria-hidden="true">★</span>
+                  <button
+                    key={level}
+                    type="button"
+                    role="radio"
+                    aria-checked={level === effectiveMode}
+                    aria-label={`${{ facile: 'Facile', moyen: 'Moyen', difficile: 'Difficile' }[level]}${index < stars ? ', étoile gagnée' : ''}`}
+                    className={`writing-char-star ui-pressable${index < stars ? ' is-on' : ''}${level === effectiveMode ? ' is-current' : ''}${starBurst === index + 1 ? ' is-bursting' : ''}`}
+                    onClick={() => {
+                      if (level === effectiveMode) return;
+                      sounds.playTap();
+                      window.clearTimeout(starTimerRef.current);
+                      onChangeLevel?.(level);
+                    }}
+                  >
+                    ★
+                  </button>
                 ))}
               </div>
             ) : null}
           </div>
-          {starFlow ? (
-            // The level being written, one star each; a tap goes straight
-            // to a level, difficile included (Anna, 2026-12-14).
-            <div className="writing-levels" role="radiogroup" aria-label="Niveau">
-              {WRITING_LEVELS.map((level, index) => (
-                <button
-                  key={level}
-                  type="button"
-                  role="radio"
-                  aria-checked={level === effectiveMode}
-                  className={`writing-level ui-pressable${level === effectiveMode ? ' is-current' : ''}${index < stars ? ' is-won' : ''}${starBurst === index + 1 ? ' is-bursting' : ''}`}
-                  onClick={() => {
-                    if (level === effectiveMode) return;
-                    sounds.playTap();
-                    window.clearTimeout(starTimerRef.current);
-                    onChangeLevel?.(level);
-                  }}
-                >
-                  <span className="writing-level-star" aria-hidden="true">★</span>
-                  <small>{{ facile: 'Facile', moyen: 'Moyen', difficile: 'Difficile' }[level]}</small>
-                </button>
-              ))}
-            </div>
-          ) : null}
           {isDicteeMode ? (
             // Dictation: what to write, without the character - its meaning
             // and its sound.

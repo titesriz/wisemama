@@ -6688,36 +6688,24 @@ body {
 .writing-char-stars {
   display: flex;
   gap: 2px;
-  font-size: 18px;
+}
+.writing-char-star {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: none;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
   line-height: 1;
   color: #dfe6e9;
-}
-.writing-char-stars .is-on { color: #f9b916; }
-.writing-levels {
-  flex: 0 0 auto;
-  display: flex;
-  gap: 6px;
-  align-items: stretch;
-}
-.writing-level {
-  width: 64px;
-  border: 2px solid #e7ebf2;
-  border-radius: 14px;
-  background: #fff;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 6px 2px;
   cursor: pointer;
-  color: #636e72;
 }
-.writing-level small { font-size: 11px; font-weight: 700; }
-.writing-level-star { font-size: 28px; line-height: 1; color: #dfe6e9; }
-.writing-level.is-won .writing-level-star { color: #f9b916; }
-.writing-level.is-current { border-color: #ff6b6b; background: #fff5f5; color: #d63031; }
-.writing-level.is-bursting .writing-level-star { animation: writing-star-pop 0.6s ease-out; }
+.writing-char-star.is-on { color: #f9b916; }
+.writing-char-star.is-current { border-color: #ff6b6b; background: #fff5f5; }
+.writing-char-star.is-bursting { animation: writing-star-pop 0.6s ease-out; }
 @keyframes writing-star-pop {
   0% { transform: scale(0.4); }
   60% { transform: scale(1.5); }
@@ -6754,13 +6742,9 @@ body {
   100% { transform: scale(1) rotate(0); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .writing-star-burst-star, .writing-level.is-bursting .writing-level-star { animation: none; }
+  .writing-star-burst-star, .writing-char-star.is-bursting { animation: none; }
 }
-@media (max-width: 480px) {
-  .writing-level { width: 48px; padding: 4px 1px; border-radius: 12px; }
-  .writing-level-star { font-size: 22px; }
-  .writing-level small { font-size: 9px; }
-}
+
 
 /* The end of a track's Écriture: the characters still missing stars. */
 .writing-end-list {
