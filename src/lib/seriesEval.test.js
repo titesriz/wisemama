@@ -7,6 +7,7 @@ import {
   gradeSeries,
   seriesRecord,
   nextUnanswered,
+  spreadSoundRounds,
 } from './seriesEval.js';
 import { appendSeriesRecord } from './seriesLog.js';
 
@@ -71,4 +72,15 @@ test('after an answer: the next question without one, then from the start; none 
   assert.equal(nextUnanswered(state, 5, 1), 3);
   assert.equal(nextUnanswered({ chosen: { 0: 'a', 1: 'b', 2: 'c', 4: 'e' }, changes: {} }, 5, 4), 3);
   assert.equal(nextUnanswered({ chosen: { 0: 'a', 1: 'b', 2: 'c', 3: 'd', 4: 'e' }, changes: {} }, 5, 2), null);
+});
+
+test('spreadSoundRounds: never two sound questions in a row when it can be helped', () => {
+  const isSound = (round) => round.startsWith('S');
+  const adjacent = (list) => list.some((round, index) => index > 0 && isSound(round) && isSound(list[index - 1]));
+  assert.deepEqual(spreadSoundRounds(['O1', 'S1', 'S2', 'O2', 'O3'], isSound), ['O1', 'S1', 'O2', 'S2', 'O3']);
+  assert.deepEqual(spreadSoundRounds(['O1', 'O2', 'S1', 'S2'], isSound), ['O1', 'S1', 'O2', 'S2']);
+  assert.deepEqual(spreadSoundRounds(['S1', 'S2', 'S3', 'O1', 'O2'], isSound), ['S1', 'O1', 'S2', 'O2', 'S3']);
+  assert.equal(adjacent(spreadSoundRounds(['S1', 'S2', 'O1', 'O2', 'O3'], isSound)), false);
+  assert.deepEqual(spreadSoundRounds(['O1', 'O2', 'O3'], isSound), ['O1', 'O2', 'O3']);
+  assert.equal(spreadSoundRounds(['S1', 'S2', 'S3', 'S4', 'O1'], isSound).length, 5);
 });

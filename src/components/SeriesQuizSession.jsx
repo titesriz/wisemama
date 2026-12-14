@@ -19,6 +19,7 @@ import {
   gradeSeries,
   nextUnanswered,
   seriesRecord,
+  spreadSoundRounds,
 } from '../lib/seriesEval.js';
 import { logSeriesRecord } from '../lib/seriesLog.js';
 
@@ -41,7 +42,10 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
   const newSeries = () => ({
     id: createSessionId(),
     startedAt: Date.now(),
-    rounds: buildSessionRounds(words, deck.types, { ...deck.session, rounds: SERIES_LENGTH, pool: deck.distractorPool, typesFor: deck.typesFor }),
+    rounds: spreadSoundRounds(
+      buildSessionRounds(words, deck.types, { ...deck.session, rounds: SERIES_LENGTH, pool: deck.distractorPool, typesFor: deck.typesFor }),
+      (round) => promptOf(round.questionType) === 'sound',
+    ),
   });
   const [series, setSeries] = useState(newSeries);
   const [answers, setAnswers] = useState(createSeriesAnswers);

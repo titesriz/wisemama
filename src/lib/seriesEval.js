@@ -76,3 +76,22 @@ export function seriesRecord({ sessionId, grade, startedAt, endedAt, level }) {
     ]),
   };
 }
+
+// Two questions show at once on a tablet (Anna, 2026-12-14): never two
+// sound questions in a row, so only one of them plays. Keeps the order
+// otherwise; when there are too many sound questions to keep them apart,
+// as few side by side as possible.
+export function spreadSoundRounds(rounds = [], isSound = () => false) {
+  const rest = [...rounds];
+  const out = [];
+  while (rest.length) {
+    const sounds = rest.filter(isSound).length;
+    const others = rest.length - sounds;
+    const lastIsSound = out.length > 0 && isSound(out[out.length - 1]);
+    let pick = 0;
+    if (lastIsSound && others > 0) pick = rest.findIndex((round) => !isSound(round));
+    else if (!lastIsSound && sounds > others) pick = rest.findIndex(isSound);
+    out.push(rest.splice(pick, 1)[0]);
+  }
+  return out;
+}
