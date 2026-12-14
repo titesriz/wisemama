@@ -70,6 +70,28 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
   const answered = countAnswered(answers, total);
   useExerciseInProgress(answered > 0 && !grade);
   const missing = total - answered;
+  // The card's recording when there is one, as on the fiches; else the
+  // device's voice.
+  const playWord = (word) => {
+    if (!word) return;
+    if (isPlayableAudioUrl(word.audioUrl)) {
+      const audio = new Audio(word.audioUrl);
+      audio.play().catch(() => speakHanzi(word.hanzi));
+    } else {
+      speakHanzi(word.hanzi);
+    }
+  };
+  // A sound question that comes to the middle plays its sound (Anna,
+  // 2026-12-14), once it stays there a moment (not while scrolling past),
+  // unless already answered.
+  useEffect(() => {
+    if (grade) return undefined;
+    const round = series.rounds[current];
+    if (!round || promptOf(round.questionType) !== 'sound' || answers.chosen[current] !== undefined) return undefined;
+    const timer = window.setTimeout(() => playWord(round.correctWord), 350);
+    return () => window.clearTimeout(timer);
+  }, [current, series, grade]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const centre = (element) => element?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
   const goTo = (index) => {
     clearTimeout(advanceRef.current);
@@ -204,16 +226,7 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
         <button
           type="button"
           className="series-sound-btn ui-pressable"
-          onClick={() => {
-            // The card's recording when there is one, as on the fiches; else
-            // the device's voice, started inside the tap (iPad).
-            if (isPlayableAudioUrl(word.audioUrl)) {
-              const audio = new Audio(word.audioUrl);
-              audio.play().catch(() => speakHanzi(word.hanzi));
-            } else {
-              speakHanzi(word.hanzi);
-            }
-          }}
+          onClick={() => playWord(word)}
           aria-label="Écouter le mot"
         >
           🔊
