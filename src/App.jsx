@@ -1186,7 +1186,11 @@ export default function App() {
       // « 🎧 Dictée » (Anna, 2026-12-14: a step of its own): the text's
       // characters « à écrire », written from their sound, shuffled.
       if (step === 'dictee') {
-        const chars = new Set(charsOf(text.toWrite || []));
+        // What is not dictated right yet first; all of it once it all is.
+        const all = charsOf(text.toWrite || []);
+        const dictatedRight = new Set(getProfileEvents(profileId).filter((event) => event?.correct && event.questionType === 'writing-dictee').map((event) => event.hanzi));
+        const pending = all.filter((char) => !dictatedRight.has(char));
+        const chars = new Set(pending.length ? pending : all);
         const ids = (lessonForText.cards || []).filter((card) => card && chars.has(card.hanzi)).map((card) => card.id);
         if (!ids.length) return;
         setTrackScope({ lessonId: lessonForText.id, level, kind: 'dictee', hanzi: [...chars] });
@@ -2366,6 +2370,20 @@ export default function App() {
           setLessonJourneyPosition(0);
           setCardIndex(queue[0]);
         }}
+        // The dictée's missed characters, practised again from facile with
+        // their stars, then back to the Dictée (Anna, 2026-12-14).
+        onPractice={(ids) => {
+          const queue = ids.map((id) => activeLesson.cards.findIndex((entry) => entry?.id === id)).filter((index) => index !== -1);
+          if (!queue.length) return;
+          setTrackScope((prev) => (prev ? { ...prev, kind: 'ecriture', returnTo: 'dictee' } : prev));
+          setJourneyModes(queue.map(() => 'facile'));
+          setLessonWritingMode('facile');
+          setWritingDifficulty(WRITING_MODE_DIFFICULTY.facile);
+          setLessonJourneyQueue(queue);
+          setLessonJourneyPosition(0);
+          setCardIndex(queue[0]);
+        }}
+        endNextLabel={trackScope?.returnTo === 'dictee' ? 'Refaire la dictée →' : undefined}
         onSessionComplete={handleWritingSessionComplete}
         onJourneyRestart={() => {
           setLessonJourneyPosition(0);

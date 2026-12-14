@@ -220,6 +220,8 @@ export default function WritingPractice({
   const [stars, setStars] = useState(0);
   const [starBurst, setStarBurst] = useState(0);
   const starTimerRef = useRef(null);
+  // A dictée hint shown for this attempt (reset with the board).
+  const dicteeHintRef = useRef(false);
   useEffect(() => {
     setStars(starFlow ? writingStars(targetChar, getProfileEvents(profile?.id)) : 0);
     setStarBurst(0);
@@ -264,7 +266,8 @@ export default function WritingPractice({
       charId: card?.id || targetChar,
       hanzi: targetChar,
       questionType: isRadicalMode ? 'writing-structure' : `writing-${effectiveMode}`,
-      correct: totalMistakes <= 2,
+      correct: totalMistakes <= 2 && !dicteeHintRef.current,
+      hintUsed: dicteeHintRef.current,
       mistakes: totalMistakes,
     });
     if (isRadicalMode) {
@@ -310,6 +313,11 @@ export default function WritingPractice({
         sounds.playError();
         starTimerRef.current = window.setTimeout(() => setRenderKey((prev) => prev + 1), 2200);
       }
+      return;
+    }
+    if (dicteeHintRef.current) {
+      setFeedback('Avec l’indice : ce caractère sera à repratiquer.');
+      sounds.playError();
       return;
     }
     if (totalMistakes <= 2) {
@@ -463,6 +471,7 @@ export default function WritingPractice({
 
     ghostWriterRef.current = ghostWriter;
     writerRef.current = writer;
+    dicteeHintRef.current = false;
     setCurrentStrokeIndex(0);
     setMistakesByStroke({});
     setIsCharacterDone(false);
@@ -475,10 +484,17 @@ export default function WritingPractice({
 
     writer.quiz({
       leniency: 1,
-      showHintAfterMisses: writingDifficulty === 1 ? 1 : writingDifficulty === 2 ? 3 : false,
+      // Dictée: still nothing after 3 tries on a stroke, its hint shows -
+      // and the character is not validated (Anna, 2026-12-14).
+      showHintAfterMisses: writingDifficulty === 1 ? 1 : writingDifficulty === 2 || effectiveMode === 'dictee' ? 3 : false,
       onMistake: (strokeData) => {
         const strokeNum = strokeData?.strokeNum ?? 0;
         setMistakesByStroke((prev) => ({ ...prev, [strokeNum]: (prev[strokeNum] || 0) + 1 }));
+        if (effectiveMode === 'dictee' && (strokeData?.mistakesOnStroke || 0) >= 3) {
+          dicteeHintRef.current = true;
+          setFeedback('Indice : suis le trait. Ce caractère ne sera pas validé.');
+          return;
+        }
         setFeedback(isRadicalMode ? 'Continue, tu es presque sur ce composant.' : 'Continue, tu es presque.');
       },
       onCorrectStroke: (strokeData) => {
@@ -502,7 +518,7 @@ export default function WritingPractice({
         containerRef.current.innerHTML = '';
       }
     };
-  }, [targetChar, renderKey, canvasSize, isRadicalMode, activeComponentExercise, fullCharData, writingDifficulty]);
+  }, [targetChar, renderKey, canvasSize, isRadicalMode, activeComponentExercise, fullCharData, writingDifficulty, effectiveMode]);
 
   const showStrokeOrder = async () => {
     sounds.playTap();

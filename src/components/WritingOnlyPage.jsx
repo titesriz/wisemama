@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import WritingPractice from './WritingPractice.jsx';
 import { getProfileEvents } from '../lib/quizLog.js';
 import { writingStars } from '../lib/trackProgress.js';
@@ -30,9 +30,14 @@ export default function WritingOnlyPage({
   starFlow = false,
   onChangeLevel,
   onRedo,
+  onPractice,
+  endNextLabel = 'Étape suivante →',
 }) {
   const [showEndScreen, setShowEndScreen] = useState(false);
   useEffect(() => setShowEndScreen(false), [journeyQueue]);
+  // When this run started: its dictée results are the answers given since.
+  const startedAt = useMemo(() => Date.now(), [journeyQueue]);
+  const isDictee = journeyMode && writingMode === 'dictee';
 
   const effectiveIndex = journeyMode && journeyQueue.length
     ? journeyQueue[journeyPosition] ?? journeyQueue[0] ?? 0
@@ -44,7 +49,7 @@ export default function WritingOnlyPage({
   const isLastJourneyCard = journeyMode && journeyQueue.length > 0 && journeyPosition >= journeyQueue.length - 1;
 
   const handleNext = () => {
-    if (isLastJourneyCard && starFlow) {
+    if (isLastJourneyCard && (starFlow || isDictee)) {
       setShowEndScreen(true);
     } else if (isLastJourneyCard) {
       onSessionComplete?.();
@@ -60,6 +65,52 @@ export default function WritingOnlyPage({
         <button type="button" className="button secondary" onClick={onBack}>
           Retour
         </button>
+      </section>
+    );
+  }
+
+  // A dictée done (Anna, 2026-12-14): each character right or not (a hint
+  // used, or skipped, is not); the missed ones are practised again in the
+  // Écriture, from facile, with their stars.
+  if (showEndScreen && isDictee) {
+    const events = getProfileEvents(profile?.id);
+    const results = journeyQueue.map((index) => activeLesson.cards?.[index]).filter(Boolean).map((entry) => {
+      const char = Array.from(entry.hanzi || '')[0] || '';
+      const last = events
+        .filter((event) => event?.hanzi === char && event.questionType === 'writing-dictee' && (event.timestamp || 0) >= startedAt)
+        .pop();
+      return { card: entry, char, right: Boolean(last?.correct) };
+    });
+    const missed = results.filter((item) => !item.right);
+    return (
+      <section className="writing-only-page">
+        <div className="module-complete-screen writing-end-screen wm-enter-fade">
+          <div className="module-complete-emoji" aria-hidden="true">{missed.length ? '🎧' : '🎉'}</div>
+          <h2>Dictée : {results.length - missed.length}/{results.length}</h2>
+          <p>
+            {missed.length
+              ? (missed.length === 1 ? 'Un caractère est à repratiquer.' : `${missed.length} caractères sont à repratiquer.`)
+              : 'Tous les caractères sont justes !'}
+          </p>
+          <ul className="writing-end-list">
+            {results.map((item) => (
+              <li key={item.card.id} className={`writing-end-item ${item.right ? 'is-right' : 'is-missed'}`}>
+                <span className="writing-end-hanzi">{item.char}</span>
+                <span className="writing-end-verdict">{item.right ? '✓' : '✗'}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="module-complete-actions">
+            {missed.length ? (
+              <button type="button" className="button" onClick={() => onPractice?.(missed.map((item) => item.card.id))}>
+                {missed.length === 1 ? 'Repratiquer le caractère' : `Repratiquer les ${missed.length}`}
+              </button>
+            ) : null}
+            <button type="button" className={missed.length ? 'button secondary' : 'button'} onClick={() => onSessionComplete?.()}>
+              Étape suivante →
+            </button>
+          </div>
+        </div>
       </section>
     );
   }
@@ -101,7 +152,7 @@ export default function WritingOnlyPage({
               </button>
             ) : null}
             <button type="button" className={unfinished.length ? 'button secondary' : 'button'} onClick={() => onSessionComplete?.()}>
-              Étape suivante →
+              {endNextLabel}
             </button>
           </div>
         </div>

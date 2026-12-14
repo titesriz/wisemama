@@ -6769,3 +6769,8 @@ body {
 .writing-end-hanzi { font-size: 34px; line-height: 1.1; color: #2d3436; }
 .writing-end-stars { font-size: 16px; color: #dfe6e9; letter-spacing: 1px; }
 .writing-end-stars .is-on { color: #f9b916; }
+.writing-end-verdict { font-size: 18px; font-weight: 800; }
+.writing-end-item.is-right { border-color: #00b894; }
+.writing-end-item.is-right .writing-end-verdict { color: #00b894; }
+.writing-end-item.is-missed { border-color: #ff7675; background: #fff5f5; }
+.writing-end-item.is-missed .writing-end-verdict { color: #d63031; }
