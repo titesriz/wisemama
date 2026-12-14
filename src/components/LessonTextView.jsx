@@ -23,51 +23,6 @@ function isChineseChar(char) {
   return /[\u3400-\u9fff]/.test(char);
 }
 
-function wait(ms) {
-  return new Promise((resolve) => {
-    window.setTimeout(resolve, ms);
-  });
-}
-
-function playAudioUrl(url) {
-  return new Promise((resolve) => {
-    const audio = new Audio(url);
-    const cleanup = () => {
-      audio.onended = null;
-      audio.onerror = null;
-    };
-    audio.onended = () => {
-      cleanup();
-      resolve();
-    };
-    audio.onerror = () => {
-      cleanup();
-      resolve();
-    };
-    audio.play().catch(() => {
-      cleanup();
-      resolve();
-    });
-  });
-}
-
-function speakText(text) {
-  return new Promise((resolve) => {
-    const synth = window.speechSynthesis;
-    if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
-      resolve();
-      return;
-    }
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'zh-CN';
-    utterance.rate = 0.85;
-    utterance.pitch = 1;
-    utterance.onend = resolve;
-    utterance.onerror = resolve;
-    synth.speak(utterance);
-  });
-}
-
 function getCardProgressStars(lessonId, cardId, progressMap) {
   const key = `${lessonId}:${cardId}`;
   return Number(progressMap?.[key] || 0);
@@ -158,7 +113,6 @@ export default function LessonTextView({
     return () => window.clearTimeout(timer);
   }, [focusVocabulary, lesson?.id, initialLevel]);
   const [manuallyToggledIds, setManuallyToggledIds] = useState(() => new Set());
-  const [playingSentenceIndex, setPlayingSentenceIndex] = useState(-1);
   const [showWritingSheet, setShowWritingSheet] = useState(false);
   // The picker can be opened from the AppShell header (outside this
   // component's own DOM subtree) when shellHeader is on, so its open state
@@ -437,25 +391,6 @@ export default function LessonTextView({
     lesson?.vocabularyOrder,
     allLevelsSource,
   );
-
-  const playSentence = async (sentence, sentenceIndex) => {
-    if (!sentence || playingSentenceIndex >= 0) return;
-    setPlayingSentenceIndex(sentenceIndex);
-    const chars = Array.from(sentence).filter((char) => isChineseChar(char));
-
-    for (const char of chars) {
-      const entry = cardByHanzi.get(char);
-      const card = entry?.card;
-      if (card?.audioUrl) {
-        await playAudioUrl(card.audioUrl);
-      } else {
-        await speakText(char);
-      }
-      await wait(120);
-    }
-
-    setPlayingSentenceIndex(-1);
-  };
 
   const toggleCharPinyin = (cardId) => {
     setManuallyToggledIds((prev) => {
