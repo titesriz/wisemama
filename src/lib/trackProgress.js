@@ -38,13 +38,15 @@ const WRITING_LEVELS = ['facile', 'moyen', 'difficile'];
  * A character's writing stars, 0 to 3 (Anna, 2026-12-14): one per level -
  * facile, moyen, difficile - written without a single mistake; a harder
  * level fills the easier ones too. A dictée written right fills all three.
+ * An attempt won within the tolerance (writingTolerance) is logged with
+ * star: true and counts despite its mistakes.
  */
 export function writingStars(hanzi, events = []) {
   return events.reduce((top, event) => {
     if (!event?.correct || event.hanzi !== hanzi) return top;
     const type = String(event.questionType || '');
     if (type === 'writing-dictee' || type === 'dictee-writing') return 3;
-    if (Number(event.mistakes || 0) > 0) return top;
+    if (Number(event.mistakes || 0) > 0 && event.star !== true) return top;
     return Math.max(top, WRITING_LEVELS.indexOf(type.replace('writing-', '')) + 1);
   }, 0);
 }
@@ -59,6 +61,21 @@ export function writingModeFor(hanzi, events = []) {
 }
 
 export { WRITING_LEVELS };
+
+// A track's Écriture gives at most 5 tries per level, then moves on.
+export const WRITING_MAX_TRIES = 5;
+
+/**
+ * Mistakes allowed for a star at this level and try, 1-based (Anna,
+ * 2026-12-15): facile none; moyen 1 from the 2nd try; difficile 1 from
+ * the 2nd try and 2 from the 3rd, won « with a warning » (warn) when it
+ * took mistakes.
+ */
+export function writingTolerance(level, attempt) {
+  if (level === 'moyen') return attempt >= 2 ? 1 : 0;
+  if (level === 'difficile') return attempt >= 3 ? 2 : attempt >= 2 ? 1 : 0;
+  return 0;
+}
 
 // An Évaluation counts when 4 answers out of 5 (80 %) are right.
 export const PASS_RATIO = 0.8;

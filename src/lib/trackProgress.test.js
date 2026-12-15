@@ -146,6 +146,16 @@ test('writingStars: one per level written without a mistake; the dictée fills t
   assert.equal(writingStars('一', [w('一', 'difficile')]), 3);
   assert.equal(writingStars('一', [w('一', 'dictee', 2)]), 3);
   assert.equal(writingStars('一', [w('二', 'difficile')]), 0);
+  // Won within the tolerance: the star counts despite the mistakes.
+  assert.equal(writingStars('一', [{ ...w('一', 'difficile', 2), star: true }]), 3);
+  assert.equal(writingStars('一', [{ ...w('一', 'moyen', 1), star: false }]), 0);
+});
+
+test('writingTolerance: facile none, moyen 1 from the 2nd try, difficile 2 from the 3rd', async () => {
+  const { writingTolerance } = await import('./trackProgress.js');
+  assert.deepEqual([1, 2, 3, 5].map((n) => writingTolerance('facile', n)), [0, 0, 0, 0]);
+  assert.deepEqual([1, 2, 3, 5].map((n) => writingTolerance('moyen', n)), [0, 1, 1, 1]);
+  assert.deepEqual([1, 2, 3, 5].map((n) => writingTolerance('difficile', n)), [0, 1, 2, 2]);
 });
 
 test('lessonRecap counts learned items, written characters and the best score per text', () => {

@@ -6726,6 +6726,22 @@ body {
   font-weight: 800;
   color: #d63031;
 }
+.writing-star-burst.is-miss .writing-star-burst-label { color: #e17055; }
+.writing-star-burst-note {
+  max-width: 86%;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #ffffff;
+  font-size: 17px;
+  font-weight: 700;
+  color: #2d3436;
+  text-align: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+.writing-star-burst-note.is-warn {
+  background: #fff4d6;
+  color: #9a5b00;
+}
 @keyframes writing-star-in {
   0% { transform: scale(0) rotate(-120deg); opacity: 0; }
   100% { transform: scale(1) rotate(0); opacity: 1; }

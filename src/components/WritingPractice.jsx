@@ -10,7 +10,7 @@ import { getTopLevelComponents } from '../lib/characterDecomposition.js';
 import { isDevMode } from '../config.js';
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
 import { createSessionId, getProfileEvents, logQuizEvent } from '../lib/quizLog.js';
-import { WRITING_LEVELS, writingStars } from '../lib/trackProgress.js';
+import { WRITING_LEVELS, WRITING_MAX_TRIES, writingStars, writingTolerance } from '../lib/trackProgress.js';
 import WordCardPopover from './WordCardPopover.jsx';
 import { useTianzigeGrid } from '../hooks/useTianzigeGrid.js';
 import TianzigeToggle from './TianzigeToggle.jsx';
@@ -219,14 +219,22 @@ export default function WritingPractice({
   // The character's stars (writingStars), and the one being won.
   const [stars, setStars] = useState(0);
   const [starBurst, setStarBurst] = useState(0);
+  // The line under the burst (tolerance, warning) or over a missed try.
+  const [starNote, setStarNote] = useState(null);
   const starTimerRef = useRef(null);
   // A dictée hint shown for this attempt (reset with the board).
   const dicteeHintRef = useRef(false);
+  // Tries at this character and level, for the tolerance (writingTolerance).
+  const attemptRef = useRef(0);
   useEffect(() => {
     setStars(starFlow ? writingStars(targetChar, getProfileEvents(profile?.id)) : 0);
     setStarBurst(0);
+    setStarNote(null);
   }, [starFlow, targetChar, profile?.id]);
-  useEffect(() => () => window.clearTimeout(starTimerRef.current), [targetChar, effectiveMode]);
+  useEffect(() => {
+    attemptRef.current = 0;
+    return () => window.clearTimeout(starTimerRef.current);
+  }, [targetChar, effectiveMode]);
   // One writing session per visit to this screen, for the results journal.
   const writingSessionIdRef = useRef(createSessionId());
 
@@ -257,6 +265,9 @@ export default function WritingPractice({
   const handleQuizComplete = ({ totalMistakes = 0 } = {}) => {
     setQuizActive(false);
     const levelIndex = WRITING_LEVELS.indexOf(effectiveMode);
+    const inStarFlow = starFlow && levelIndex >= 0 && !isRadicalMode;
+    const attempt = inStarFlow ? (attemptRef.current += 1) : 0;
+    const starWon = inStarFlow && totalMistakes <= writingTolerance(effectiveMode, attempt);
     // Every attempt goes to the results journal, passed or not (a star
     // needs at most 2 mistakes).
     logQuizEvent({
@@ -269,6 +280,7 @@ export default function WritingPractice({
       correct: totalMistakes <= 2 && !dicteeHintRef.current,
       hintUsed: dicteeHintRef.current,
       mistakes: totalMistakes,
+      ...(inStarFlow ? { star: starWon } : {}),
     });
     if (isRadicalMode) {
       if (totalMistakes <= 2) {
@@ -294,24 +306,43 @@ export default function WritingPractice({
 
     setIsCharacterDone(true);
     sayWrittenCharacter();
-    if (starFlow && levelIndex >= 0) {
+    if (inStarFlow) {
       window.clearTimeout(starTimerRef.current);
-      if (totalMistakes === 0) {
+      if (starWon) {
         // The star fills, then the board clears for the next level.
         setStars((prev) => Math.max(prev, levelIndex + 1));
         setStarBurst(levelIndex + 1);
-        setFeedback('Bravo ! Étoile gagnée.');
+        const note = totalMistakes === 0
+          ? null
+          : effectiveMode === 'difficile' && totalMistakes >= 2
+            ? { text: `Attention : ${totalMistakes} erreurs. Regarde bien l’ordre des traits.`, warn: true }
+            : { text: `Avec ${totalMistakes} erreur, c’est validé.` };
+        setStarNote(note);
+        setFeedback(note?.text || 'Bravo ! Étoile gagnée.');
         sounds.playSuccess();
         onSuccess?.(totalMistakes);
         starTimerRef.current = window.setTimeout(() => {
           setStarBurst(0);
+          setStarNote(null);
           if (levelIndex < WRITING_LEVELS.length - 1) onChangeLevel?.(WRITING_LEVELS[levelIndex + 1]);
           else onNext?.();
         }, 2200);
-      } else {
-        setFeedback("Presque ! Recommence sans erreur pour gagner l'étoile.");
+      } else if (attempt >= WRITING_MAX_TRIES) {
+        // 5 tries: on to the next character; the end screen offers it again.
+        const text = '5 essais : on passe au suivant. Tu pourras le refaire à la fin.';
+        setStarNote({ text, miss: true });
+        setFeedback(text);
         sounds.playError();
-        starTimerRef.current = window.setTimeout(() => setRenderKey((prev) => prev + 1), 2200);
+        starTimerRef.current = window.setTimeout(() => { setStarNote(null); onNext?.(); }, 2600);
+      } else {
+        const allowed = writingTolerance(effectiveMode, attempt + 1);
+        const text = allowed
+          ? `Essai ${attempt + 1}/${WRITING_MAX_TRIES} : ${allowed} erreur${allowed > 1 ? 's' : ''} acceptée${allowed > 1 ? 's' : ''}.`
+          : `Essai ${attempt + 1}/${WRITING_MAX_TRIES} : sans erreur pour l’étoile.`;
+        setStarNote({ text, miss: true });
+        setFeedback(text);
+        sounds.playError();
+        starTimerRef.current = window.setTimeout(() => { setStarNote(null); setRenderKey((prev) => prev + 1); }, 2200);
       }
       return;
     }
@@ -1114,10 +1145,13 @@ export default function WritingPractice({
             ref={ghostContainerRef}
           />
           <div className="writer-box writer-box-large" ref={containerRef} />
-          {starBurst ? (
-            <div className="writing-star-burst" aria-live="polite">
-              <span className="writing-star-burst-star" aria-hidden="true">★</span>
-              <span className="writing-star-burst-label">Bravo !</span>
+          {starBurst || starNote?.miss ? (
+            <div className={`writing-star-burst${starNote?.miss ? ' is-miss' : ''}`} aria-live="polite">
+              {starNote?.miss ? null : <span className="writing-star-burst-star" aria-hidden="true">★</span>}
+              <span className="writing-star-burst-label">{starNote?.miss ? 'Presque !' : 'Bravo !'}</span>
+              {starNote ? (
+                <span className={`writing-star-burst-note${starNote.warn ? ' is-warn' : ''}`}>{starNote.text}</span>
+              ) : null}
             </div>
           ) : null}
         </div>
