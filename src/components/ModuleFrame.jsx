@@ -204,9 +204,10 @@ export default function ModuleFrame({
   const resolvedTypeLabel = isCompoundWord ? (compoundLabel || singleLabel) : singleLabel;
 
   const advance = (markedUnsure) => {
-    const updatedReview = markedUnsure && !reviewIds.includes(currentId)
-      ? [...reviewIds, currentId]
-      : reviewIds;
+    // « Je le connais » after a swipe back takes the fiche out of « à revoir ».
+    const updatedReview = markedUnsure
+      ? (reviewIds.includes(currentId) ? reviewIds : [...reviewIds, currentId])
+      : reviewIds.filter((id) => id !== currentId);
     const nextPosition = position + 1;
     if (nextPosition < queue.length) {
       setReviewIds(updatedReview);
@@ -269,12 +270,23 @@ export default function ModuleFrame({
     advance(true);
   };
 
-  // A swipe past the card either direction counts as "knows it" - there's
-  // no "previous" concept left once Prec/Suiv are gone (see markKnown).
-  // Not while a card is face down: it has to be read and flipped first.
-  // In a track, a swipe is « Je le connais » and is remembered too.
-  const swipeKnown = () => (trackCard ? tapKnown() : markKnown());
-  const swipeHandlers = useSwipeNav(swipeKnown, swipeKnown);
+  // Flashcards (Anna, 2026-12-15): a swipe to the left goes to the next
+  // fiche and leaves this one « à revoir » (only « Je le connais » says it
+  // is known); a swipe to the right comes back to the previous fiche.
+  // Reconnaître, once the card is turned over: a swipe is still « Je le
+  // connais ». Not while a card is face down: it has to be read and
+  // flipped first.
+  const swipeBack = () => {
+    if (position <= 0) return;
+    sounds.playTap();
+    setPosition(position - 1);
+  };
+  const swipeOn = () => {
+    if (recognizing) tapKnown();
+    else if (trackCard) tapUnsure();
+    else markUnsure();
+  };
+  const swipeHandlers = useSwipeNav(recognizing ? swipeOn : swipeBack, swipeOn);
   // Face down, a swipe turns the card over (Anna, 2026-12-13).
   const flipCard = () => {
     setRevealed(true);
@@ -686,7 +698,7 @@ export default function ModuleFrame({
             </button>
             {trackCard ? (
               <button type="button" className="button secondary" onClick={goTrackNext}>
-                Étape suivante →
+                {faceUp ? 'Passer à Reconnaître →' : 'Étape suivante →'}
               </button>
             ) : (
               <>
