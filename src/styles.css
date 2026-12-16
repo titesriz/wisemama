@@ -3244,23 +3244,6 @@ body {
 /* The zones of « Écrire par zone » (structure.css .structure-parts-zone). */
 .writer-zone { fill: none; stroke: #b9c0d6; stroke-width: 2; stroke-dasharray: 8 6; }
 .writer-zone.is-active { fill: rgba(255, 107, 107, 0.12); stroke: #ff6b6b; stroke-width: 3; }
-.writer-zone-caption {
-  position: absolute;
-  left: 50%;
-  bottom: 6px;
-  transform: translateX(-50%);
-  z-index: 4;
-  margin: 0;
-  padding: 3px 12px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.92);
-  font-size: 16px;
-  font-weight: 700;
-  color: #2d3436;
-  white-space: nowrap;
-  pointer-events: none;
-}
-.writer-zone-part { font-family: var(--wm-font-hanzi); font-size: 20px; }
 .writing-action-btn.writing-action-structure.is-on { border-color: #4ecdc4; background: #e8fbf9; }
 
 .writer-ghost-layer {

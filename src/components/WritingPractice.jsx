@@ -1185,22 +1185,14 @@ export default function WritingPractice({
           />
           {structureOn && placed ? (
             <svg className="writer-structure-layer" aria-hidden="true">
-              {structureGuide.boxes.map((box, zone) => (
-                <rect
-                  key={zone}
-                  className={`writer-zone${zone === activeZone ? ' is-active' : ''}`}
-                  rx="8"
-                  {...zoneRect(box, placed)}
-                />
-              ))}
+              {/* A guide (Anna, 2026-12-16): only the zone of the part being
+                  written, the next one once it is done; no sentence. */}
+              {activeZone >= 0 ? (
+                <rect className="writer-zone is-active" rx="8" {...zoneRect(structureGuide.boxes[activeZone], placed)} />
+              ) : null}
             </svg>
           ) : null}
           <div className="writer-box writer-box-large" ref={containerRef} />
-          {structureOn && activeZone >= 0 ? (
-            <p className="writer-zone-caption" aria-live="polite">
-              Écris <span className="writer-zone-part">{structureGuide.labels[activeZone]}</span> {structureGuide.words[activeZone]}
-            </p>
-          ) : null}
           {starBurst || starNote?.miss ? (
             <div className={`writing-star-burst${starNote?.miss ? ' is-miss' : ''}`} aria-live="polite">
               {starNote?.miss ? null : <span className="writing-star-burst-star" aria-hidden="true">★</span>}
