@@ -3,6 +3,7 @@ import AvatarRenderer from './AvatarRenderer.jsx';
 import { formatPinyinDisplay } from '../lib/pinyinDisplay.js';
 import { getAllSeenCharsBefore, getLessonsByOrder } from '../utils/lessons/lessonOrder.js';
 import { getUnsureHanzi } from '../lib/studyMarks.js';
+import LessonWritingSheet from './printables/LessonWritingSheet.jsx';
 
 const WRITING_LEVELS = ['facile', 'moyen', 'difficile'];
 
@@ -124,6 +125,8 @@ export default function LessonWritingSetupPage({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lesson?.cards, lesson?.id, progressMap, seenCharsBeforeSet, shownKey]);
 
+  // The 田字格 sheet of the chosen characters (Anna, 2026-12-16).
+  const [showSheet, setShowSheet] = useState(false);
   const selectedVocabulary = useMemo(
     () => vocabulary.filter((item) => selectedCardIds.has(item.id)),
     [selectedCardIds, vocabulary],
@@ -295,6 +298,21 @@ export default function LessonWritingSetupPage({
             ? 'Sélectionne au moins 1 caractère'
             : `${selectedVocabulary.length} caractère${selectedVocabulary.length !== 1 ? 's' : ''} sélectionné${selectedVocabulary.length !== 1 ? 's' : ''}`}
         </p>
+        <button
+          type="button"
+          className="writing-setup-sheet-btn ui-pressable"
+          onClick={() => setShowSheet(true)}
+          disabled={selectedVocabulary.length === 0}
+        >
+          🖨️ Feuille d'écriture (PDF)
+        </button>
+        {showSheet ? (
+          <LessonWritingSheet
+            lesson={lesson}
+            onlyHanzi={selectedVocabulary.map((item) => item.hanzi)}
+            onClose={() => setShowSheet(false)}
+          />
+        ) : null}
         {autoMode ? (
           <div className="writing-setup-auto">
             <button

@@ -21,10 +21,13 @@ const isOneChineseChar = (value) => Array.from(String(value || '')).length === 1
 /**
  * Rows of the writing sheet: the lesson's characters (not its words), in
  * the order of its fiches, without the ones Anna hid, each once.
+ * onlyHanzi (the characters chosen in Écriture): just those, each
+ * character of a word apart; one the lesson does not list comes last,
+ * without pinyin.
  */
-export function buildWritingSheetRows(lesson) {
+export function buildWritingSheetRows(lesson, onlyHanzi = null) {
   const seen = new Set();
-  return buildLessonWordSet(lesson)
+  const rows = buildLessonWordSet(lesson)
     .filter((entry) => isOneChineseChar(entry?.hanzi))
     .filter((entry) => (seen.has(entry.hanzi) ? false : seen.add(entry.hanzi)))
     .map((entry) => ({
@@ -32,4 +35,10 @@ export function buildWritingSheetRows(lesson) {
       pinyin: String(entry.pinyin || ''),
       meaning: String(entry.french || entry.english || ''),
     }));
+  if (!onlyHanzi) return rows;
+  const wanted = [...new Set(onlyHanzi.flatMap((word) => Array.from(String(word || ''))).filter(isOneChineseChar))];
+  const byHanzi = new Map(rows.map((row) => [row.hanzi, row]));
+  const listed = rows.filter((row) => wanted.includes(row.hanzi));
+  const extra = wanted.filter((hanzi) => !byHanzi.has(hanzi)).map((hanzi) => ({ hanzi, pinyin: '', meaning: '' }));
+  return [...listed, ...extra];
 }

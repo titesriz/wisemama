@@ -89,6 +89,35 @@
   color: #c7c7c7;
 }
 
+/* The stroke order above a row: small boxes, wrapping when there are many strokes. */
+.ws-guide {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1mm;
+}
+
+.ws-guide-box {
+  position: relative;
+  width: 8mm;
+  height: 8mm;
+}
+
+.ws-guide-box svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ws-guide-number {
+  position: absolute;
+  top: 0.2mm;
+  left: 0.6mm;
+  font-family: var(--wm-font-base);
+  font-size: 2mm;
+  line-height: 1;
+  color: #777777;
+}
+
 .ws-empty {
   font-family: var(--wm-font-base);
   font-size: 4mm;

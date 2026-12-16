@@ -6588,6 +6588,21 @@ body {
 .module-screen[style*="min-height"] > .module-complete-screen { flex: 1; margin: 0 auto; align-content: center; padding-bottom: 24px; }
 
 /* A track's Écriture: one « Commencer », the mode is each character's. */
+/* Secondary: the sheet of the chosen characters, under the count. */
+.writing-setup-sheet-btn {
+  display: block;
+  margin: -8px 0 16px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 2px solid #d7dee6;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #2d3436;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.writing-setup-sheet-btn:disabled { opacity: 0.5; cursor: default; }
 .writing-setup-auto { display: grid; justify-items: center; gap: 8px; margin-top: 12px; }
 .writing-setup-start {
   min-width: 220px;

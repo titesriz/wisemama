@@ -12,6 +12,13 @@ const lesson = {
   vocabulary: [{ hanzi: '猫狗', pinyin: 'māo gǒu', french: 'chats et chiens' }],
 };
 
+test('writing sheet of the chosen characters: lesson order, a word split, unknown ones last', () => {
+  assert.deepEqual(buildWritingSheetRows(lesson, ['鸟', '猫', '龙', '，']).map((row) => row.hanzi), ['猫', '鸟', '龙']);
+  assert.deepEqual(buildWritingSheetRows(lesson, ['猫狗']).map((row) => row.hanzi), ['猫', '狗']);
+  assert.deepEqual(buildWritingSheetRows(lesson, ['龙'])[0], { hanzi: '龙', pinyin: '', meaning: '' });
+  assert.deepEqual(buildWritingSheetRows(lesson, []), []);
+});
+
 test('writing sheet: one row per character, words and punctuation left out', () => {
   assert.deepEqual(buildWritingSheetRows(lesson), [
     { hanzi: '猫', pinyin: 'māo', meaning: 'chat' },
