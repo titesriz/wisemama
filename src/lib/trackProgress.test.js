@@ -189,3 +189,20 @@ test('a text with a Dictée needs it too: every character « à écrire » dicta
   assert.equal(after.texts[0].done.dictee, true);
   assert.equal(after.texts[0].complete, true);
 });
+
+test('« 🃏 À revoir » in Relire: Relire and the tapped cards of Reconnaître to do again', () => {
+  const seen = (hanzi) => ({ ...mark(hanzi), pass: 'reconnaitre' });
+  const read = { questionType: 'text-reading', level: 1, correct: true };
+  const review = (list) => ({ questionType: 'text-review', level: 1, correct: false, hanziList: list });
+  const before = [seen('一'), seen('二'), read];
+  assert.equal(stepsDone(text1, { events: before }).relire, true);
+  const after = stepsDone(text1, { events: [...before, review(['二'])] });
+  assert.equal(after.relire, false);
+  assert.equal(after.reconnaitre, false);
+  const again = stepsDone(text1, { events: [...before, review(['二']), seen('二')] });
+  assert.equal(again.reconnaitre, true);
+  assert.equal(again.relire, false);
+  assert.equal(stepsDone(text1, { events: [...before, review(['二']), seen('二'), read] }).relire, true);
+  // A review of another text changes nothing here.
+  assert.equal(stepsDone(text1, { events: [...before, { ...review(['二']), level: 2 }] }).relire, true);
+});

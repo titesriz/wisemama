@@ -803,13 +803,17 @@ export default function LessonTextView({
             <div ref={endMarkerRef} className="lesson-text-end-marker" aria-hidden="true" />
             {onConfirmReading ? (
               <div className="lesson-text-reading-check">
-                <button
-                  type="button"
-                  className="lesson-text-reading-check-btn ui-pressable"
-                  onClick={validateReading(onConfirmReading)}
-                >
-                  ✅ Je sais lire sans pinyin
-                </button>
+                {/* A character tapped for its pinyin: only « À revoir »
+                    (Anna, 2026-12-16). */}
+                {onReviewTapped && tapped.length > 0 ? null : (
+                  <button
+                    type="button"
+                    className="lesson-text-reading-check-btn ui-pressable"
+                    onClick={validateReading(onConfirmReading)}
+                  >
+                    ✅ Je sais lire sans pinyin
+                  </button>
+                )}
                 {onReviewTapped && tapped.length > 0 ? (
                   <button
                     type="button"

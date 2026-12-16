@@ -19,7 +19,10 @@
  *                       each is marked « Je le connais », even for a text
  *                       without that step.
  *   relire              « Je sais lire sans pinyin » for this text
- *                       ('text-reading' event with its level)
+ *                       ('text-reading' event with its level), not
+ *                       followed by a « 🃏 À revoir » ('text-review'),
+ *                       which also takes the tapped cards out of
+ *                       Reconnaître until they are seen again there
  *
  * The steps are free: the child may go straight to the Évaluation when she
  * already knows the text. So a text counts as done once its Évaluation is
@@ -150,11 +153,21 @@ export function stepsDone(entry, data = {}) {
   const events = data.events || [];
   const visits = data.visits || {};
   const marks = events.filter((event) => event?.questionType === 'flashcard-mark');
+  const level = entry?.level || 1;
   const marked = new Set(marks.filter((event) => event.pass !== 'reconnaitre').map((event) => event.hanzi));
-  const recognized = new Set(marks.filter((event) => event.pass === 'reconnaitre').map((event) => event.hanzi));
+  // « 🃏 À revoir » in Relire ('text-review' event, Anna 2026-12-16): what
+  // the child tapped is to recognize again, and Relire to do again.
+  // Events are in the order they happened.
+  const readingEvents = events.filter((event) => /^text-(reading|review)$/.test(String(event?.questionType || '')) && Number(event.level) === level);
+  const lastReview = events.lastIndexOf(readingEvents.filter((event) => event.questionType === 'text-review').pop());
+  const reviewed = lastReview >= 0 ? (events[lastReview].hanziList || []) : [];
+  const toRecognizeAgain = (hanzi) => reviewed.some((item) => item === hanzi || item.includes(hanzi) || hanzi.includes(item));
+  const recognized = new Set(events
+    .filter((event, index) => event?.questionType === 'flashcard-mark' && event.pass === 'reconnaitre'
+      && (index > lastReview || !toRecognizeAgain(event.hanzi)))
+    .map((event) => event.hanzi));
   const written = new Set(events.filter((event) => isWriting(event?.questionType) && event.correct).map((event) => event.hanzi));
   const cards = [...(entry?.newCharacters || []), ...(entry?.newWords || [])];
-  const level = entry?.level || 1;
   return {
     lire: Boolean(visits.lire),
     fiches: (data.review || []).length === 0 && cards.length > 0 && cards.every((hanzi) => marked.has(hanzi)),
@@ -165,7 +178,7 @@ export function stepsDone(entry, data = {}) {
       && evaluationCovered(entry, data.seriesRecords).length === entry.evaluation.length,
     // Every character « à écrire » written right in a dictée.
     dictee: charsOf(entry?.toWrite).length > 0 && charsOf(entry?.toWrite).every((hanzi) => events.some((event) => event?.correct && event.hanzi === hanzi && /^(writing-dictee|dictee-writing)$/.test(String(event.questionType || '')))),
-    relire: events.some((event) => event?.questionType === 'text-reading' && Number(event.level) === level && event.correct),
+    relire: Boolean(readingEvents.filter((event) => event.questionType === 'text-review' || event.correct).pop()?.questionType === 'text-reading'),
   };
 }
 

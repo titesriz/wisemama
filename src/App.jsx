@@ -2259,7 +2259,19 @@ export default function App() {
           readingStep={onTrack ? trackText.step : null}
           toneOnly={onTrack && trackText.step === 'relire'}
           onReviewTapped={onTrack && trackText.step === 'relire'
-            ? (hanzi) => goToTrackStep(lessonForText.id, trackText.level, 'fiches', { hanzi, returnTo: 'relire' })
+            ? (hanzi) => {
+              // Reconnaître and Relire to do again (trackProgress.stepsDone).
+              logQuizEvent({
+                profileId: activeProfile?.id,
+                deckId: lessonForText.id,
+                charId: `text-${trackText.level}`,
+                questionType: 'text-review',
+                correct: false,
+                level: trackText.level,
+                hanziList: hanzi,
+              });
+              goToTrackStep(lessonForText.id, trackText.level, 'fiches', { hanzi, returnTo: 'relire' });
+            }
             : null}
           lesson={lessonForText}
           lessons={lessonOptions}
