@@ -2653,6 +2653,14 @@ export default function App() {
         // A failed Évaluation: back to the fiches of what it missed (the
         // track reads the record just logged).
         onTrackRewrite={quizScope ? () => goToTrackStep(activeLesson.id, quizScope.level, 'fiches') : null}
+        // « Nouvelle évaluation » from the track: the step opened again, so
+        // its words and its counter count the Évaluation just done (it used
+        // to replay the same words with the counter of the first opening).
+        onTrackNewEvaluation={quizScope ? () => {
+          setLessonQuizResetKey((prev) => prev + 1);
+          goToTrackStep(activeLesson.id, quizScope.level, 'evaluation');
+        } : null}
+        onTrackNext={quizScope ? () => goToStepAfter(activeLesson.id, quizScope.level, 'evaluation') : null}
         shellHeader
         profile={activeProfile}
         lessonId={activeLesson?.id}

@@ -292,7 +292,17 @@ export default function SeriesQuizSession({ deck, profile, words = [] }) {
               </button>
             </div>
           ) : null}
-          <button type="button" className={deck.onRewrite && grade.correct / grade.total < 0.8 ? 'button secondary' : 'button'} onClick={restart}>
+          {/* The text's words all validated: on to the next step. */}
+          {deck.onNext && coverage && coveredNow === coverage.total.length ? (
+            <button type="button" className="button" onClick={() => { sounds.playTap(); deck.onNext(); }}>
+              Étape suivante →
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className={(deck.onRewrite && grade.correct / grade.total < 0.8) || (deck.onNext && coverage && coveredNow === coverage.total.length) ? 'button secondary' : 'button'}
+            onClick={deck.onNewEvaluation ? () => { sounds.playTap(); deck.onNewEvaluation(); } : restart}
+          >
             Nouvelle évaluation
           </button>
         </div>
