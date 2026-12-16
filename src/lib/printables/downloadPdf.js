@@ -7,6 +7,7 @@
 import { PDF_CONTENT, PDF_PAGE, paginateBlocks, pdfFileName } from './pdfPages.js';
 
 const SCALE = 2; // about 200 dpi on A4: sharp on paper, a few MB at most
+const BOTTOM_PAD_PX = 4;
 
 export async function downloadPaperPdf(paper, title) {
   const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')]);
@@ -42,8 +43,13 @@ export async function downloadPaperPdf(paper, title) {
   });
 
   const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
-  pages.forEach((page, index) => {
-    const sliceHeight = Math.round((page.bottom - page.top) * SCALE);
+  // A few pixels under each page's last row: cut right at its bottom, the
+  // grid's last line (1 px, rounded) could fall out (Anna, 2026-12-16:
+  // « le dernier trait de la grille n'existe pas »). Rows are 4 mm apart.
+  const paperHeight = paperBox.height;
+  pages.forEach((rawPage, index) => {
+    const page = { top: rawPage.top, bottom: Math.min(paperHeight, rawPage.bottom + BOTTOM_PAD_PX) };
+    const sliceHeight = Math.ceil((page.bottom - page.top) * SCALE);
     const slice = document.createElement('canvas');
     slice.width = Math.round(contentWidth * SCALE);
     slice.height = Math.max(1, sliceHeight);
