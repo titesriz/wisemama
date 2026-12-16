@@ -7,6 +7,7 @@ import { getParentModel } from '../lib/audioStore.js';
 import { primeSound, speakHanzi } from '../lib/ttsFallback.js';
 import { useCharacterStructure } from '../hooks/useCharacterStructure.js';
 import { getTopLevelComponents } from '../lib/characterDecomposition.js';
+import { parseWriterTransform, structureParts } from '../lib/structureGuide.js';
 import { isDevMode } from '../config.js';
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
 import { createSessionId, getProfileEvents, logQuizEvent } from '../lib/quizLog.js';
@@ -146,6 +147,10 @@ export default function WritingPractice({
   onChangeLevel,
 }) {
   const [gridVisible, toggleGrid] = useTianzigeGrid();
+  // « Structure » (Anna, 2026-12-16): the parts in colour and the stroke
+  // numbers on the grid; it stays on from one character to the next.
+  const [showStructure, setShowStructure] = useState(false);
+  const [writerTransform, setWriterTransform] = useState('');
   const containerRef = useRef(null);
   const ghostContainerRef = useRef(null);
   const fullGhostContainerRef = useRef(null);
@@ -746,6 +751,27 @@ export default function WritingPractice({
   // Facile keeps every aid; the other modes strip them progressively.
   const showGuideAndAnimate = effectiveMode === 'facile';
   const isDicteeMode = effectiveMode === 'dictee';
+  const structureGuide = useMemo(
+    () => (fullCharData ? structureParts(structure, fullCharData.strokes.length) : null),
+    [structure, fullCharData],
+  );
+  const canShowStructure = !isDicteeMode && !isRadicalMode;
+  const structureOn = showStructure && canShowStructure && Boolean(structureGuide);
+  // The writer's own placement of the 1024 box, read once it has drawn.
+  useEffect(() => {
+    if (!structureOn) return undefined;
+    const timer = window.setTimeout(() => {
+      const group = [...(containerRef.current?.querySelectorAll('svg g') || [])]
+        .find((el) => /scale\(/.test(el.getAttribute('transform') || ''));
+      setWriterTransform(group?.getAttribute('transform') || '');
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [structureOn, targetChar, renderKey, canvasSize, fullCharData]);
+  const placed = structureOn ? parseWriterTransform(writerTransform) : null;
+  const toggleStructure = () => {
+    sounds.playTap();
+    setShowStructure((prev) => !prev);
+  };
   // Moyen: a single comment in the guide's slot, shown once the character is written.
   // It names the stroke that gave the most trouble.
   const worstStrokeEntry = Object.entries(mistakesByStroke).sort((a, b) => b[1] - a[1])[0];
@@ -1151,7 +1177,33 @@ export default function WritingPractice({
             style={{ display: showModel ? 'block' : 'none' }}
             ref={ghostContainerRef}
           />
+          {structureOn && placed ? (
+            <svg className="writer-structure-layer" aria-hidden="true">
+              <g transform={writerTransform}>
+                {fullCharData.strokes.map((path, stroke) => {
+                  const part = structureGuide.parts.find((item) => item.index === structureGuide.strokePart[stroke]);
+                  return <path key={stroke} d={path} fill={part?.color || '#b2bec3'} fillOpacity="0.45" />;
+                })}
+              </g>
+              {fullCharData.medians.map((median, stroke) => {
+                const [x, y] = placed.place(median[0] || [0, 0]);
+                return (
+                  <g key={stroke} className="writer-structure-number">
+                    <circle cx={x} cy={y} r="11" />
+                    <text x={x} y={y} dy="0.35em" textAnchor="middle">{stroke + 1}</text>
+                  </g>
+                );
+              })}
+            </svg>
+          ) : null}
           <div className="writer-box writer-box-large" ref={containerRef} />
+          {structureOn && structureGuide.parts.length > 1 ? (
+            <div className="writer-structure-parts" aria-label="Parties du caractère">
+              {structureGuide.parts.map((part) => (
+                <span key={part.index} className="writer-structure-part" style={{ borderColor: part.color, background: `${part.color}33` }}>{part.label}</span>
+              ))}
+            </div>
+          ) : null}
           {starBurst || starNote?.miss ? (
             <div className={`writing-star-burst${starNote?.miss ? ' is-miss' : ''}`} aria-live="polite">
               {starNote?.miss ? null : <span className="writing-star-burst-star" aria-hidden="true">★</span>}
@@ -1175,6 +1227,18 @@ export default function WritingPractice({
             <small>Son</small>
           </button>
           <TianzigeToggle visible={gridVisible} onToggle={toggleGrid} variant="action" />
+          {canShowStructure ? (
+            <button
+              type="button"
+              className={`writing-action-btn writing-action-structure ui-pressable${structureOn ? ' is-on' : ''}`}
+              onClick={toggleStructure}
+              aria-pressed={structureOn}
+              disabled={!structureGuide}
+            >
+              <span aria-hidden="true">🧩</span>
+              <small>Structure</small>
+            </button>
+          ) : null}
           {showGuideAndAnimate ? (
           <button type="button" className="writing-action-btn ui-pressable" onClick={showStrokeOrder}>
             <span>▶️</span>
