@@ -2289,7 +2289,9 @@ export default function App() {
             : [{ label: 'Leçons', onClick: () => navigateTo(SCREEN.HUB_LESSONS) }, { label: lessonForText.title || 'Leçon' }],
           scope: { type: 'lesson', lessonId: lessonForText.id },
           activeHub: 'lessons',
-          headerAction: {
+          // In a track, « 🗂️ Leçons » of the bottom bar changes lesson; this
+          // one listed every lesson, not the pack's (Anna, 2026-12-16).
+          headerAction: onTrack ? null : {
             icon: '🗂️',
             label: 'Changer de leçon',
             onClick: () => setShowLessonTextPicker((prev) => !prev),
