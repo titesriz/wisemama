@@ -418,13 +418,20 @@ export default function WritingPractice({
     setShowCelebration(false);
   }, [lessonId, card?.id, hanzi]);
 
+  // The strip follows the stroke being written; a new character (its
+  // steps arrive once its data loads) starts back at stroke 1.
   useEffect(() => {
+    if (currentStrokeIndex === 0) {
+      const strip = strokeStepRefs.current[0]?.parentElement;
+      if (strip) strip.scrollLeft = 0;
+      return;
+    }
     strokeStepRefs.current[currentStrokeIndex]?.scrollIntoView({
       behavior: 'smooth',
       inline: 'center',
       block: 'nearest',
     });
-  }, [currentStrokeIndex]);
+  }, [currentStrokeIndex, strokePreviewSteps]);
 
   useEffect(() => {
     setShowModel(writingDifficulty === 1);
@@ -695,7 +702,7 @@ export default function WritingPractice({
         <div
           key={step.index}
           ref={(el) => { strokeStepRefs.current[step.index] = el; }}
-          className={`radical-stroke-step ${step.index === currentStrokeIndex && !showCelebration ? 'radical-stroke-step-current' : ''}`}
+          className={`radical-stroke-step ${step.index === currentStrokeIndex && !showCelebration && !isCharacterDone ? 'radical-stroke-step-current' : ''}`}
         >
           <svg viewBox="0 0 92 92" className="radical-stroke-step-canvas" aria-label={`Trait ${step.index + 1}`}>
             <rect x="1" y="1" width="90" height="90" rx="14" fill="#fff" stroke="#e7ebf2" />
@@ -708,7 +715,7 @@ export default function WritingPractice({
                     key={`${step.index}-${strokeIndex}`}
                     d={strokePath}
                     fill={
-                      step.index === currentStrokeIndex && strokeIndex === step.index
+                      step.index === currentStrokeIndex && strokeIndex === step.index && !isCharacterDone
                         ? '#ff6b6b'
                         : '#111111'
                     }
