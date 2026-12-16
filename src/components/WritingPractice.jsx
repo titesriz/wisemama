@@ -7,7 +7,8 @@ import { getParentModel } from '../lib/audioStore.js';
 import { primeSound, speakHanzi } from '../lib/ttsFallback.js';
 import { useCharacterStructure } from '../hooks/useCharacterStructure.js';
 import { getTopLevelComponents } from '../lib/characterDecomposition.js';
-import { parseWriterTransform, structureParts } from '../lib/structureGuide.js';
+import { parseWriterTransform, structureZones, zoneRect } from '../lib/structureGuide.js';
+import { findCharacterStructure } from '../lib/characterStructure.js';
 import { isDevMode } from '../config.js';
 import { useScriptMode } from '../context/ScriptModeContext.jsx';
 import { createSessionId, getProfileEvents, logQuizEvent } from '../lib/quizLog.js';
@@ -431,11 +432,12 @@ export default function WritingPractice({
       if (strip) strip.scrollLeft = 0;
       return;
     }
-    strokeStepRefs.current[currentStrokeIndex]?.scrollIntoView({
-      behavior: 'smooth',
-      inline: 'center',
-      block: 'nearest',
-    });
+    // Only the strip scrolls: scrollIntoView also slid the whole page sideways.
+    const step = strokeStepRefs.current[currentStrokeIndex];
+    const strip = step?.parentElement;
+    if (step && strip) {
+      strip.scrollTo({ left: step.offsetLeft - strip.offsetLeft - (strip.clientWidth - step.offsetWidth) / 2, behavior: 'smooth' });
+    }
   }, [currentStrokeIndex, strokePreviewSteps]);
 
   useEffect(() => {
@@ -751,9 +753,11 @@ export default function WritingPractice({
   // Facile keeps every aid; the other modes strip them progressively.
   const showGuideAndAnimate = effectiveMode === 'facile';
   const isDicteeMode = effectiveMode === 'dictee';
+  // The zones of « Écrire par zone » (structure.css look, structureGuide.js);
+  // null for a character with a single part: the button is then greyed.
   const structureGuide = useMemo(
-    () => (fullCharData ? structureParts(structure, fullCharData.strokes.length) : null),
-    [structure, fullCharData],
+    () => (fullCharData && structure ? structureZones(targetChar, fullCharData, findCharacterStructure) : null),
+    [targetChar, structure, fullCharData],
   );
   const canShowStructure = !isDicteeMode && !isRadicalMode;
   const structureOn = showStructure && canShowStructure && Boolean(structureGuide);
@@ -768,6 +772,8 @@ export default function WritingPractice({
     return () => window.clearTimeout(timer);
   }, [structureOn, targetChar, renderKey, canvasSize, fullCharData]);
   const placed = structureOn ? parseWriterTransform(writerTransform) : null;
+  // The zone of the stroke being written, lit (none once written).
+  const activeZone = structureOn && !isCharacterDone ? (structureGuide.groups[currentStrokeIndex] ?? -1) : -1;
   const toggleStructure = () => {
     sounds.playTap();
     setShowStructure((prev) => !prev);
@@ -1179,30 +1185,21 @@ export default function WritingPractice({
           />
           {structureOn && placed ? (
             <svg className="writer-structure-layer" aria-hidden="true">
-              <g transform={writerTransform}>
-                {fullCharData.strokes.map((path, stroke) => {
-                  const part = structureGuide.parts.find((item) => item.index === structureGuide.strokePart[stroke]);
-                  return <path key={stroke} d={path} fill={part?.color || '#b2bec3'} fillOpacity="0.45" />;
-                })}
-              </g>
-              {fullCharData.medians.map((median, stroke) => {
-                const [x, y] = placed.place(median[0] || [0, 0]);
-                return (
-                  <g key={stroke} className="writer-structure-number">
-                    <circle cx={x} cy={y} r="11" />
-                    <text x={x} y={y} dy="0.35em" textAnchor="middle">{stroke + 1}</text>
-                  </g>
-                );
-              })}
+              {structureGuide.boxes.map((box, zone) => (
+                <rect
+                  key={zone}
+                  className={`writer-zone${zone === activeZone ? ' is-active' : ''}`}
+                  rx="8"
+                  {...zoneRect(box, placed)}
+                />
+              ))}
             </svg>
           ) : null}
           <div className="writer-box writer-box-large" ref={containerRef} />
-          {structureOn && structureGuide.parts.length > 1 ? (
-            <div className="writer-structure-parts" aria-label="Parties du caractère">
-              {structureGuide.parts.map((part) => (
-                <span key={part.index} className="writer-structure-part" style={{ borderColor: part.color, background: `${part.color}33` }}>{part.label}</span>
-              ))}
-            </div>
+          {structureOn && activeZone >= 0 ? (
+            <p className="writer-zone-caption" aria-live="polite">
+              Écris <span className="writer-zone-part">{structureGuide.labels[activeZone]}</span> {structureGuide.words[activeZone]}
+            </p>
           ) : null}
           {starBurst || starNote?.miss ? (
             <div className={`writing-star-burst${starNote?.miss ? ' is-miss' : ''}`} aria-live="polite">

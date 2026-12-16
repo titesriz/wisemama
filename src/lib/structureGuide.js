@@ -1,34 +1,31 @@
-// « Structure » on the writing screen (Anna, 2026-12-16): the advanced
-// guide drawn on the character's grid - each part of the character in its
-// own colour, the number of each stroke where it starts. Pure helpers,
+// « Structure » on the writing screen (Anna, 2026-12-16): the dashed zones
+// of « Écrire par zone » drawn on the character's grid - one dashed box
+// per part, the one of the stroke being written lit, and « Écris 女 à
+// gauche ». Computed exactly as StructureWriteSession does. Pure helpers,
 // tested with `node --test`; WritingPractice draws them.
 
-import { getTopLevelComponents } from './characterDecomposition.js';
-
-// Pale enough to write over, distinct enough to tell the parts apart.
-export const PART_COLORS = ['#ff9f43', '#4ecdc4', '#a29bfe', '#fd79a8', '#55efc4', '#fdcb6e'];
+import { classifyStructure } from './structureKinds.js';
+import { TRACE_KINDS, strokeGroups, separatorLines } from './structureTrace.js';
+import { zoneBoxes, zoneLabels, zoneWords } from './structureParts.js';
 
 /**
- * The parts of a character and, for each stroke, the part it belongs to
- * (-1 when the data does not say). structure: character-structure.json
- * entry ({ decomposition, matches }); strokeCount: hanzi-writer's.
+ * The zones of a character, or null when it has none to show (a single
+ * part, interlocked parts like 我, unclear data). charData: hanzi-writer's
+ * ({ medians }); structureOf: findCharacterStructure.
+ * Returns { labels, groups (zone of each stroke, -1 none), boxes, words }.
  */
-export function structureParts(structure, strokeCount = 0) {
-  const parts = getTopLevelComponents(structure?.decomposition || '')
-    .map((part) => ({ index: part.index, label: part.label }));
-  const matches = Array.isArray(structure?.matches) ? structure.matches : [];
-  const known = new Set(parts.map((part) => part.index));
-  const strokePart = Array.from({ length: strokeCount }, (_, stroke) => {
-    const match = matches[stroke];
-    const part = Array.isArray(match) ? match[0] : null;
-    return Number.isInteger(part) && known.has(part) ? part : -1;
-  });
-  // Only the parts that own a stroke, in the order they are written.
-  const used = parts
-    .filter((part) => strokePart.includes(part.index))
-    .sort((a, b) => strokePart.indexOf(a.index) - strokePart.indexOf(b.index))
-    .map((part, order) => ({ ...part, color: PART_COLORS[order % PART_COLORS.length] }));
-  return { parts: used, strokePart };
+export function structureZones(hanzi, charData, structureOf) {
+  if (!hanzi || !charData || !structureOf) return null;
+  const classified = classifyStructure(hanzi, structureOf);
+  if (!classified || classified.uncertain) return null;
+  const labels = zoneLabels(classified);
+  if (labels.length < 2 || labels.some((label) => label.includes('？'))) return null;
+  const { groups, count } = strokeGroups(structureOf(hanzi), classified, structureOf);
+  if (count !== labels.length) return null;
+  if (TRACE_KINDS.includes(classified.kind) && !separatorLines(charData, groups, count, classified.kind)) return null;
+  const boxes = zoneBoxes(charData, groups, count);
+  if (!boxes) return null;
+  return { labels, groups, boxes, words: zoneWords(classified.kind, boxes) };
 }
 
 /**
@@ -40,4 +37,11 @@ export function parseWriterTransform(transform = '') {
   if (numbers.length < 3) return null;
   const [x, y, scale] = numbers;
   return { x, y, scale, place: ([px, py]) => [x + scale * px, y - scale * py] };
+}
+
+/** A zone box (data coordinates) as an SVG rect on the board. */
+export function zoneRect(box, placed) {
+  const [x1, y1] = placed.place([box.minX, box.maxY]);
+  const [x2, y2] = placed.place([box.maxX, box.minY]);
+  return { x: x1, y: y1, width: x2 - x1, height: y2 - y1 };
 }
