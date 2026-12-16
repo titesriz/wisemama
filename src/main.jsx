@@ -5,6 +5,7 @@ import { LessonsProvider } from './context/LessonsContext.jsx';
 import { ModeProvider } from './context/ModeContext.jsx';
 import { ScriptModeProvider } from './context/ScriptModeContext.jsx';
 import { loadCharacterStructure } from './lib/characterStructure.js';
+import { primeSound } from './lib/ttsFallback.js';
 import './styles/variables-css.css';
 import './styles/micro-interactions.css';
 import './styles.css';
@@ -21,6 +22,10 @@ root.render(
     </AvatarProvider>
   </ModeProvider>,
 );
+
+// iOS lets speech play from code only once it has been started inside a tap:
+// the first tap anywhere does it, so a sound played on arrival (dictée) works.
+document.addEventListener('click', () => primeSound(), { once: true, capture: true });
 
 // The character structure data is not needed to start; fetch it once the
 // first screen is up, so it is usually there before a writing screen opens.

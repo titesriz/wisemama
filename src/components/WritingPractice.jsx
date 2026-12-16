@@ -760,6 +760,22 @@ export default function WritingPractice({
     [targetChar, structure, fullCharData],
   );
   const canShowStructure = !isDicteeMode && !isRadicalMode;
+  // Dictée: arriving on a character plays its sound, once (Anna, 2026-12-16).
+  // Waits for the recording to be resolved (a new audioSrc re-arms the timer).
+  const dicteeSaidRef = useRef('');
+  useEffect(() => {
+    if (!isDicteeMode || !targetChar || dicteeSaidRef.current === targetChar) return undefined;
+    const timer = window.setTimeout(() => {
+      dicteeSaidRef.current = targetChar;
+      if (audioRef.current) {
+        audioRef.current.currentTime = 0;
+        audioRef.current.play().catch(() => speakHanzi(targetChar));
+        return;
+      }
+      speakHanzi(targetChar);
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [isDicteeMode, targetChar, audioSrc]);
   const structureOn = showStructure && canShowStructure && Boolean(structureGuide);
   // The writer's own placement of the 1024 box, read once it has drawn.
   useEffect(() => {
